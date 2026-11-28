@@ -1,0 +1,534 @@
+openapi: 3.1.0
+info:
+  title: Agentic Telecom Core CRM
+  version: 0.1.0
+  description: Standalone CRM API for the local synthetic-data PoC.
+servers:
+  - url: http://127.0.0.1:8080
+    description: Local Core CRM
+tags:
+  - name: Health
+    description: Database connectivity checks.
+  - name: Customers
+    description: Customer lookup and confirmed creation.
+  - name: Registration drafts
+    description: Draft validation, editing, and duplicate review.
+  - name: Transactions
+    description: Recovery of successful confirmation results.
+security:
+  - ToolBearer: []
+paths:
+  /api/health:
+    get:
+      tags: [Health]
+      operationId: getHealth
+      summary: Check PostgreSQL connectivity
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Database query succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status]
+                properties:
+                  status: { type: string, const: UP }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/customers:
+    get:
+      tags: [Customers]
+      operationId: searchCustomers
+      summary: Search customers
+      description: Supply at least one criterion. All supplied criteria must match. The list is capped at ten results.
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: name
+          in: query
+          description: Case-insensitive literal substring of the normalized name.
+          schema: { type: string, maxLength: 120 }
+          example: Priya Sen
+        - name: mobile
+          in: query
+          description: Exact match after mobile normalization.
+          schema: { type: string, maxLength: 32 }
+        - name: customerRef
+          in: query
+          description: Exact match after trimming and uppercasing.
+          schema: { type: string, maxLength: 64 }
+          example: CRM-000001
+      responses:
+        '200':
+          description: Bounded search results. An empty list indicates no matches.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerSearch' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+    post:
+      tags: [Customers]
+      operationId: confirmCustomerCreation
+      summary: Confirm the reviewed registration draft
+      description: >-
+        Submit the approved draft version. Retain the same transaction ID and idempotency key for retries.
+        An identical successful replay returns the original 201 result.
+      security:
+        - TrustedActionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConfirmRequest' }
+      responses:
+        '201':
+          description: Registration committed or an existing successful confirmation replayed.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            Location:
+              description: Relative path to the new customer detail.
+              schema: { type: string, example: /api/customers/a0000000-0000-4000-8000-000000000001 }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreationResult' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/customers/{id}:
+    get:
+      tags: [Customers]
+      operationId: getCustomer
+      summary: Get permitted customer details
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: Customer details, including primary address and default billing account when present.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerDetail' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/customers/validate:
+    post:
+      tags: [Registration drafts]
+      operationId: createRegistrationDraft
+      summary: Validate and save a registration draft
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateDraftRequest' }
+            example:
+              attributes:
+                fullName: Meera Rao
+                mobile: '202 555 0184'
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/drafts/{id}:
+    parameters:
+      - $ref: '#/components/parameters/ResourceId'
+      - $ref: '#/components/parameters/CsrSession'
+      - $ref: '#/components/parameters/CorrelationId'
+    get:
+      tags: [Registration drafts]
+      operationId: getRegistrationDraft
+      summary: Get the current version and state of an owned draft
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+    patch:
+      tags: [Registration drafts]
+      operationId: updateRegistrationDraft
+      summary: Update and revalidate an owned draft
+      description: Omitted attributes are preserved. Null clears an attribute. A supplied address replaces the entire address.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateDraftRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/drafts/{id}/duplicate-review:
+    post:
+      tags: [Registration drafts]
+      operationId: reviewDuplicateCandidates
+      summary: Record a CSR decision about possible duplicates
+      description: Supply the current draft version and the entire candidate set. A hard identity duplicate cannot be overridden.
+      security:
+        - TrustedActionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DuplicateReviewRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/transactions/{id}:
+    get:
+      tags: [Transactions]
+      operationId: getCreationTransaction
+      summary: Retrieve an owned successful confirmation
+      description: A 404 means there is no visible successful transaction yet. Retry the original confirmation with the same key and transaction ID if the outcome is uncertain.
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      responses:
+        '200':
+          description: The recorded successful creation result.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CreationResult' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+components:
+  securitySchemes:
+    ToolBearer:
+      type: http
+      scheme: bearer
+      description: Use the backend's CRM_TOOL_TOKEN.
+    TrustedActionBearer:
+      type: http
+      scheme: bearer
+      description: Use the separate CRM_TRUSTED_ACTION_TOKEN.
+  parameters:
+    ResourceId:
+      name: id
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    CsrSession:
+      name: X-CSR-Session
+      in: header
+      required: true
+      description: Opaque CSR session reference. Reuse it for operations on the same draft and transaction.
+      schema: { type: string, minLength: 1, maxLength: 128 }
+      example: apidog-test-01
+    CorrelationId:
+      name: X-Correlation-Id
+      in: header
+      description: Optional request trace UUID. The backend generates a UUID when omitted or malformed.
+      schema: { type: string, format: uuid }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: UUID allocated before the first confirmation and reused on retry.
+      schema: { type: string, format: uuid }
+  headers:
+    CorrelationId:
+      required: true
+      schema: { type: string, format: uuid }
+  responses:
+    Draft:
+      description: Current draft, including validation and duplicate findings.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Draft' }
+    InvalidRequest:
+      description: Malformed or unsupported input. Code INVALID_REQUEST.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Unauthorized:
+      description: Code INVALID_CREDENTIALS or SESSION_REQUIRED.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Forbidden:
+      description: The service token cannot perform this operation. Code FORBIDDEN.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    NotFound:
+      description: Code CUSTOMER_NOT_FOUND, DRAFT_NOT_FOUND, or TRANSACTION_NOT_FOUND, depending on the operation.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    Conflict:
+      description: Draft state, version, duplicate findings, idempotency key, or transaction ID conflict.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ConflictError' }
+    ValidationFailed:
+      description: A search criterion failed validation. Code VALIDATION_FAILED.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    InternalError:
+      description: Unexpected internal database error. Code INTERNAL_ERROR.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+    DatabaseUnavailable:
+      description: The database could not be reached or the operation timed out. Code DATABASE_UNAVAILABLE.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiError' }
+  schemas:
+    CustomerSummary:
+      type: object
+      required: [id, customerRef, fullName, mobileMasked]
+      properties:
+        id: { type: string, format: uuid }
+        customerRef: { type: string }
+        fullName: { type: string }
+        mobileMasked: { type: string, example: '******0101' }
+    CustomerSearch:
+      type: object
+      required: [items, hasMore]
+      properties:
+        items:
+          type: array
+          maxItems: 10
+          items: { $ref: '#/components/schemas/CustomerSummary' }
+        hasMore: { type: boolean }
+    AddressInput:
+      type: [object, 'null']
+      additionalProperties: false
+      properties:
+        line1: { type: [string, 'null'], maxLength: 120 }
+        line2: { type: [string, 'null'], maxLength: 120 }
+        city: { type: [string, 'null'], maxLength: 80 }
+        region: { type: [string, 'null'], maxLength: 80 }
+        postalCode: { type: [string, 'null'], maxLength: 20 }
+        countryCode: { type: [string, 'null'], maxLength: 2 }
+    Address:
+      allOf:
+        - $ref: '#/components/schemas/AddressInput'
+        - required: [line1, line2, city, region, postalCode, countryCode]
+    BillingAccount:
+      type: [object, 'null']
+      required: [id, accountRef, status]
+      properties:
+        id: { type: string, format: uuid }
+        accountRef: { type: string }
+        status: { type: string }
+    CustomerDetail:
+      allOf:
+        - $ref: '#/components/schemas/CustomerSummary'
+        - type: object
+          required: [status, email, address, defaultBillingAccount]
+          properties:
+            status: { type: string }
+            email: { type: [string, 'null'] }
+            address: { $ref: '#/components/schemas/Address' }
+            defaultBillingAccount: { $ref: '#/components/schemas/BillingAccount' }
+    DraftAttributesInput:
+      type: object
+      additionalProperties: false
+      properties:
+        fullName: { type: [string, 'null'], maxLength: 120 }
+        mobile: { type: [string, 'null'], maxLength: 32 }
+        identityRef: { type: [string, 'null'], maxLength: 40 }
+        email: { type: [string, 'null'], maxLength: 254 }
+        address: { $ref: '#/components/schemas/AddressInput' }
+    DraftAttributes:
+      type: object
+      required: [fullName, mobile, identityRef, email, address]
+      properties:
+        fullName: { type: [string, 'null'] }
+        mobile: { type: [string, 'null'] }
+        identityRef: { type: [string, 'null'] }
+        email: { type: [string, 'null'] }
+        address: { $ref: '#/components/schemas/Address' }
+    DraftVersion:
+      type: integer
+      format: int32
+      minimum: 1
+    CreateDraftRequest:
+      type: object
+      additionalProperties: false
+      required: [attributes]
+      properties:
+        attributes: { $ref: '#/components/schemas/DraftAttributesInput' }
+    UpdateDraftRequest:
+      type: object
+      additionalProperties: false
+      required: [version, attributes]
+      properties:
+        version: { $ref: '#/components/schemas/DraftVersion' }
+        attributes:
+          $ref: '#/components/schemas/DraftAttributesInput'
+          minProperties: 1
+    DuplicateMatch:
+      type: object
+      required: [customer, matchedBy]
+      properties:
+        customer: { $ref: '#/components/schemas/CustomerSummary' }
+        matchedBy:
+          type: array
+          items: { type: string, enum: [IDENTITY_REF, MOBILE, FULL_NAME] }
+    DraftValidation:
+      type: object
+      required: [missingFields, fieldErrors, duplicateStatus, matches]
+      properties:
+        missingFields:
+          type: array
+          items: { type: string }
+        fieldErrors:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+        duplicateStatus: { type: string, enum: [NONE, HARD_DUPLICATE, REVIEW_REQUIRED, RESOLVED] }
+        matches:
+          type: array
+          items: { $ref: '#/components/schemas/DuplicateMatch' }
+    Draft:
+      type: object
+      required: [draftId, version, state, attributes, validation, expiresAt]
+      properties:
+        draftId: { type: string, format: uuid }
+        version: { $ref: '#/components/schemas/DraftVersion' }
+        state: { type: string, enum: [INCOMPLETE, READY, BLOCKED, COMMITTED, EXPIRED, CANCELLED] }
+        attributes: { $ref: '#/components/schemas/DraftAttributes' }
+        validation: { $ref: '#/components/schemas/DraftValidation' }
+        expiresAt: { type: string, format: date-time }
+    DuplicateReviewRequest:
+      type: object
+      additionalProperties: false
+      required: [version, decision, candidateIds]
+      properties:
+        version: { $ref: '#/components/schemas/DraftVersion' }
+        decision: { type: string, const: DISTINCT_CUSTOMER }
+        candidateIds:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items: { type: string, format: uuid }
+    ConfirmRequest:
+      type: object
+      additionalProperties: false
+      required: [draftId, version, transactionId]
+      properties:
+        draftId: { type: string, format: uuid }
+        version: { $ref: '#/components/schemas/DraftVersion' }
+        transactionId: { type: string, format: uuid }
+    CreationResult:
+      type: object
+      required: [transactionId, draftId, draftVersion, status, customerId, customerRef, billingAccountId, billingAccountRef, completedAt]
+      properties:
+        transactionId: { type: string, format: uuid }
+        draftId: { type: string, format: uuid }
+        draftVersion: { $ref: '#/components/schemas/DraftVersion' }
+        status: { type: string, const: SUCCEEDED }
+        customerId: { type: string, format: uuid }
+        customerRef: { type: string }
+        billingAccountId: { type: string, format: uuid }
+        billingAccountRef: { type: string }
+        completedAt: { type: string, format: date-time }
+    FieldError:
+      type: object
+      required: [field, code, message]
+      properties:
+        field: { type: string }
+        code: { type: string }
+        message: { type: string }
+    ApiError:
+      type: object
+      required: [code, message, correlationId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        correlationId: { type: string, format: uuid }
+        fieldErrors:
+          type: array
+          items: { $ref: '#/components/schemas/FieldError' }
+    ConflictError:
+      allOf:
+        - $ref: '#/components/schemas/ApiError'
+        - properties:
+            code:
+              type: string
+              enum:
+                - STALE_DRAFT
+                - DRAFT_NOT_READY
+                - DRAFT_EXPIRED
+                - DRAFT_CANCELLED
+                - DRAFT_ALREADY_COMMITTED
+                - DUPLICATE_IDENTITY
+                - DUPLICATE_REVIEW_REQUIRED
+                - IDEMPOTENCY_CONFLICT
+                - TRANSACTION_ID_CONFLICT

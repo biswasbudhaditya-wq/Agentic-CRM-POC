@@ -1,0 +1,242 @@
+from typing import Annotated, Literal
+from uuid import UUID, uuid4
+
+from fastapi import FastAPI, Header, Request, Response
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from .chat import ChatService
+from .config import Settings
+from .crm_client import ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
+from .ollama_client import ModelInvalidResponse, ModelUnavailable, OllamaClient
+from .sessions import SESSION_COOKIE, SessionStore
+from .tools import InvalidToolCall, canonical_uuid
+
+CORRELATION_HEADER = "X-Correlation-Id"
+
+
+class HealthStatus(BaseModel):
+    status: Literal["UP"] = "UP"
+
+
+class ChatRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    message: str = Field(max_length=4000)
+
+    @field_validator("message")
+    @classmethod
+    def nonblank(cls, value):
+        if not value.strip():
+            raise ValueError("Supply a nonblank chat message.")
+        return value.strip()
+
+
+class ReviewedDraftRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: int = Field(ge=1, le=2147483647)
+
+
+class DuplicateReviewRequest(ReviewedDraftRequest):
+    decision: Literal["DISTINCT_CUSTOMER"]
+    candidate_ids: list[str] = Field(alias="candidateIds", min_length=1)
+
+
+class ConfirmDraftRequest(ReviewedDraftRequest):
+    transaction_id: str = Field(alias="transactionId")
+
+
+class AgentError(Exception):
+    def __init__(self, status: int, code: str, message: str):
+        self.status = status
+        self.code = code
+        self.message = message
+
+
+def _correlation_id(candidate: str | None) -> str:
+    if candidate and len(candidate) == 36:
+        try:
+            normalized = str(UUID(candidate))
+            if normalized == candidate.lower():
+                return normalized
+        except ValueError:
+            pass
+    return str(uuid4())
+
+
+def create_app() -> FastAPI:
+    app = FastAPI(title="Agentic Telecom CRM Agent", version="0.1.0")
+    settings = Settings.from_environment()
+    app.state.settings = settings
+    sessions = SessionStore(settings.session_ttl_seconds)
+    crm = CrmClient(settings.core_crm_base_url, settings.tool_token)
+    trusted_crm = TrustedCrmClient(settings.core_crm_base_url, settings.trusted_action_token)
+    chat = ChatService(crm, OllamaClient(settings.ollama_base_url, settings.ollama_model))
+
+    @app.middleware("http")
+    async def set_correlation_id(request: Request, call_next):
+        request.state.correlation_id = _correlation_id(request.headers.get(CORRELATION_HEADER))
+        response = await call_next(request)
+        response.headers[CORRELATION_HEADER] = request.state.correlation_id
+        return response
+
+    @app.exception_handler(AgentError)
+    async def handle_agent_error(request: Request, error: AgentError):
+        return JSONResponse(status_code=error.status, content={
+            "code": error.code,
+            "message": error.message,
+            "correlationId": request.state.correlation_id,
+        })
+
+    @app.exception_handler(CrmUnavailable)
+    async def handle_crm_unavailable(request: Request, error: CrmUnavailable):
+        return JSONResponse(status_code=503, content={
+            "code": "CRM_UNAVAILABLE",
+            "message": "The agent could not complete the Core CRM request.",
+            "correlationId": request.state.correlation_id,
+        })
+
+    @app.exception_handler(ModelUnavailable)
+    async def handle_model_unavailable(request: Request, error: ModelUnavailable):
+        return await handle_agent_error(request, AgentError(503, "MODEL_UNAVAILABLE", "Ollama is not available."))
+
+    @app.exception_handler(CrmInvalidResponse)
+    async def handle_invalid_crm_response(request: Request, error: CrmInvalidResponse):
+        return await handle_agent_error(request, AgentError(
+            502, "CRM_INVALID_RESPONSE", "Core CRM returned an invalid response.",
+        ))
+
+    @app.exception_handler(ModelInvalidResponse)
+    async def handle_invalid_model_response(request: Request, error: ModelInvalidResponse):
+        return await handle_agent_error(request, AgentError(
+            502, "MODEL_INVALID_RESPONSE", "Ollama returned an invalid response.",
+        ))
+
+    @app.exception_handler(ConfirmationOutcomeUnknown)
+    async def handle_unverified_confirmation(request: Request, error: ConfirmationOutcomeUnknown):
+        return JSONResponse(status_code=504, headers={"Cache-Control": "no-store"}, content={
+            "code": "CONFIRMATION_OUTCOME_UNKNOWN",
+            "message": "Check the transaction status or retry with the original transaction ID and idempotency key.",
+            "correlationId": request.state.correlation_id,
+            "transactionId": str(error.transaction_id),
+        })
+
+    @app.exception_handler(InvalidToolCall)
+    async def handle_invalid_tool(request: Request, error: InvalidToolCall):
+        return await handle_agent_error(request, AgentError(422, "INVALID_TOOL_CALL", str(error)))
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_invalid_request(request: Request, error: RequestValidationError):
+        return await handle_agent_error(request, AgentError(400, "INVALID_REQUEST", "Supply a valid request body."))
+
+    @app.get(
+        "/api/health",
+        summary="Check agent service liveness",
+        responses={
+            200: {"headers": {CORRELATION_HEADER: {"schema": {"type": "string", "format": "uuid"}}}}
+        },
+    )
+    def health() -> HealthStatus:
+        return HealthStatus()
+
+    @app.post("/api/session", summary="Open or reuse a demo CSR session")
+    def open_session(request: Request, response: Response) -> dict[str, str]:
+        require_ui_origin(request)
+        session, max_age = sessions.open(request.cookies.get(SESSION_COOKIE))
+        response.set_cookie(SESSION_COOKIE, session.reference, max_age=max_age, path="/api",
+                            httponly=True, samesite="strict")
+        response.headers["Cache-Control"] = "no-store"
+        return {"status": "ACTIVE"}
+
+    def require_ui_origin(request: Request) -> None:
+        origin = request.headers.get("origin")
+        if origin != settings.ui_origin and (origin is not None or "sec-fetch-site" in request.headers):
+            raise AgentError(403, "FORBIDDEN", "The browser origin is not allowed.")
+
+    def require_session(request: Request):
+        session = sessions.get(request.cookies.get(SESSION_COOKIE))
+        if session is None:
+            raise AgentError(401, "SESSION_REQUIRED", "Open a valid CSR session first.")
+        return session
+
+    def resource_uuid(raw_id: str) -> UUID:
+        try:
+            return canonical_uuid(raw_id)
+        except ValueError:
+            raise AgentError(400, "INVALID_REQUEST", "Supply a valid UUID.") from None
+
+    def read_owned_record(request: Request, raw_id: str, record_type: str) -> JSONResponse:
+        session = require_session(request)
+        record_id = resource_uuid(raw_id)
+        trace = request.state.correlation_id
+        with session.lock:
+            if record_type == "draft":
+                status, payload = crm.get_draft(record_id, session.reference, trace)
+                if status == 200 and session.active_draft_id == record_id:
+                    session.active_draft_version = payload.get("version")
+            else:
+                status, payload = crm.get_transaction(record_id, session.reference, trace)
+                if status == 200:
+                    session.transaction_ids.add(record_id)
+        return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/drafts/{id}", summary="Read a draft owned by the current session")
+    def get_draft(id: str, request: Request) -> JSONResponse:
+        return read_owned_record(request, id, "draft")
+
+    @app.get("/api/transactions/{id}", summary="Read a transaction owned by the current session")
+    def get_transaction(id: str, request: Request) -> JSONResponse:
+        return read_owned_record(request, id, "transaction")
+
+    @app.post("/api/chat", summary="Send a message to the CRM agent")
+    def chat_turn(body: ChatRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        status, payload = chat.turn(session, body.message, request.state.correlation_id)
+        return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/customers/{id}", summary="Select a customer from the current search")
+    def select_customer(id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        status, payload = chat.select_customer(session, resource_uuid(id), request.state.correlation_id)
+        return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/drafts/{id}/duplicate-review", summary="Record an explicit CSR duplicate decision")
+    def review_duplicates(id: str, body: DuplicateReviewRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        draft_id = resource_uuid(id)
+        candidate_ids = [resource_uuid(candidate) for candidate in body.candidate_ids]
+        if len(set(candidate_ids)) != len(candidate_ids):
+            raise AgentError(400, "INVALID_REQUEST", "Supply distinct customer UUIDs.")
+        with session.lock:
+            status, payload = trusted_crm.review_duplicates(
+                draft_id, body.version, candidate_ids, session.reference, request.state.correlation_id,
+            )
+            if status == 200 and session.active_draft_id == draft_id:
+                session.active_draft_version = payload.get("version")
+        return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/drafts/{id}/confirm", status_code=201, summary="Explicitly confirm a reviewed draft")
+    def confirm_draft(id: str, body: ConfirmDraftRequest, request: Request,
+                      idempotency_key: Annotated[str, Header(alias="Idempotency-Key")]) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        draft_id = resource_uuid(id)
+        transaction_id = resource_uuid(body.transaction_id)
+        key = resource_uuid(idempotency_key)
+        with session.lock:
+            status, payload = trusted_crm.confirm(
+                draft_id, body.version, transaction_id, key, session.reference, request.state.correlation_id,
+            )
+            if status == 201:
+                session.transaction_ids.add(transaction_id)
+                if session.active_draft_id == draft_id:
+                    session.active_draft_id = None
+                    session.active_draft_version = None
+        return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    return app
+
+
+app = create_app()

@@ -1,0 +1,55 @@
+from dataclasses import dataclass, field
+from math import ceil
+from secrets import token_urlsafe
+from threading import Lock
+from time import monotonic
+from uuid import UUID
+
+SESSION_COOKIE = "crm_session"
+
+
+@dataclass
+class CsrSession:
+    reference: str
+    expires_at: float
+    selected_customer_id: UUID | None = None
+    active_draft_id: UUID | None = None
+    active_draft_version: int | None = None
+    customer_candidates: set[UUID] = field(default_factory=set)
+    transaction_ids: set[UUID] = field(default_factory=set)
+    lock: Lock = field(default_factory=Lock, repr=False)
+
+    def chat_context(self) -> dict:
+        """Capture a comparable snapshot while the caller holds the session lock."""
+        return {
+            "selectedCustomerId": str(self.selected_customer_id) if self.selected_customer_id else None,
+            "draftId": str(self.active_draft_id) if self.active_draft_id else None,
+            "draftVersion": self.active_draft_version,
+            "customerCandidates": sorted(map(str, self.customer_candidates)),
+            "transactionIds": sorted(map(str, self.transaction_ids)),
+        }
+
+
+class SessionStore:
+    def __init__(self, ttl_seconds: int):
+        self._ttl_seconds = ttl_seconds
+        self._sessions: dict[str, CsrSession] = {}
+        self._lock = Lock()
+
+    def get(self, reference: str | None) -> CsrSession | None:
+        with self._lock:
+            session = self._sessions.get(reference) if reference else None
+            if session and session.expires_at <= monotonic():
+                del self._sessions[session.reference]
+                return None
+            return session
+
+    def open(self, reference: str | None) -> tuple[CsrSession, int]:
+        with self._lock:
+            now = monotonic()
+            self._sessions = {key: session for key, session in self._sessions.items() if session.expires_at > now}
+            session = self._sessions.get(reference) if reference else None
+            if session is None:
+                session = CsrSession(token_urlsafe(32), now + self._ttl_seconds)
+                self._sessions[session.reference] = session
+            return session, ceil(session.expires_at - now)
