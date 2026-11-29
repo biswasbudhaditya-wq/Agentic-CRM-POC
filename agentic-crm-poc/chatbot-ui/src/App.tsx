@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
 import {
   AgentRequestError, confirmDraft, getDraft, getTransaction, openSession,
   reviewDuplicates, selectCustomer, sendChat, MAX_MESSAGE_LENGTH,
@@ -109,6 +109,13 @@ export function App() {
     setDraft(current);
     setNeedsReload(false);
     setRejectedDraftId(null);
+  }
+
+  function handleMessageKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
+    if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey ||
+        event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
+    event.preventDefault();
+    if (!event.repeat) event.currentTarget.form?.requestSubmit();
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -281,7 +288,8 @@ export function App() {
                 <textarea id="chat-message" rows={3} maxLength={MAX_MESSAGE_LENGTH} value={input}
                   placeholder="Find Priya Sen"
                   disabled={session !== 'active' || pending !== null}
-                  onChange={(event) => setInput(event.target.value)} />
+                  onChange={(event) => setInput(event.target.value)}
+                  onKeyDown={handleMessageKeyDown} />
                 <button type="submit" disabled={workspaceLocked || !input.trim()}>
                   {sending ? 'Sending…' : 'Send'}
                 </button>

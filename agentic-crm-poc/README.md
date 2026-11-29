@@ -147,3 +147,9 @@ node integration-tests/run-m4.mjs
 ```
 
 The runner launches local test services, seeds disposable databases, and verifies the database used by each running Core CRM instance before any smoke-test writes. It runs the standalone CRM, agent, and bundled chatbot API suites, prints elapsed times and trace references, then stops its services and drops its test databases. The [M4 verification record](docs/M4_VERIFICATION.md) includes the separate Chrome run and sign-off evidence.
+
+### Run the 10-user customer search load test
+
+With the same prerequisites, run `node integration-tests/run-m4.mjs --search-load`. The test opens 10 independent CSR sessions and submits randomized searches by name, mobile, or customer reference for 30 seconds. Each session waits for its response before sending another request. In-flight searches can finish after the submission window. The agent uses live local Gemma, and the runner provisions its own Core CRM database.
+
+The runner prints the location of a timestamped JSON Lines log under `integration-tests/evidence/`. The log records each request outcome, correlation ID, latency, model and CRM tool timing, and PostgreSQL audit match. Its final summary includes latency percentiles and verifies that the load created zero customer registrations.

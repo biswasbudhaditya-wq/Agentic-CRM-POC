@@ -6,6 +6,7 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
+import { runCustomerSearchLoad } from './customer-search-load.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pg = (name) => process.env.CRM_TEST_PG_BIN ? join(process.env.CRM_TEST_PG_BIN, name) : name;
@@ -151,7 +152,31 @@ async function main() {
   const models = await fetch(ollama + '/api/tags', { signal: AbortSignal.timeout(5000) });
   assert.ok((await models.json()).models.some(({ name }) => name === model), 'Install ' + model + ' in local Ollama.');
   const version = await fetch(ollama + '/api/version', { signal: AbortSignal.timeout(5000) });
-  console.log('Node ' + process.version + ', Ollama ' + (await version.json()).version + ', ' + model);
+  const ollamaVersion = (await version.json()).version;
+  console.log('Node ' + process.version + ', Ollama ' + ollamaVersion + ', ' + model);
+
+  if (process.argv.includes('--search-load')) {
+    await withCore('search_load', async ({ db, settings, children }) => {
+      const origin = 'http://127.0.0.1:3000';
+      const { agent, config } = await startAgent(children, settings, {
+        CRM_SESSION_TTL_SECONDS: '3600', CRM_UI_ORIGIN: origin,
+      });
+      const fixtures = JSON.parse(sql(db, `SELECT json_agg(row_to_json(c) ORDER BY customer_ref)
+        FROM (SELECT customer_ref, full_name, mobile FROM customers) c`));
+      const databaseEvidence = () => JSON.parse(sql(db, `SELECT json_build_object(
+        'customers', (SELECT count(*) FROM customers),
+        'addresses', (SELECT count(*) FROM customer_addresses),
+        'accounts', (SELECT count(*) FROM billing_accounts),
+        'drafts', (SELECT count(*) FROM registration_drafts),
+        'transactions', (SELECT count(*) FROM creation_transactions),
+        'searches', (SELECT COALESCE(json_agg(row_to_json(a)), '[]'::json)
+          FROM (SELECT correlation_id, outcome FROM audit_events WHERE operation = 'CUSTOMER_SEARCH') a)
+      )`));
+      await runCustomerSearchLoad({ api: config.AGENT_TEST_BASE_URL, origin, fixtures, agentStderr: agent.child.stderr,
+        databaseEvidence, model, ollamaVersion });
+    });
+    return;
+  }
 
   await withCore('phase4', async ({ settings }) => {
     await test('customer-read-smoke', settings);
