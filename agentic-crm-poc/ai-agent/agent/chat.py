@@ -89,7 +89,7 @@ class ChatService:
                              "correlationId": trace}
             status, data = self._crm.get_customer(customer_id, session.reference, trace)
             if status == 200:
-                session.selected_customer_id = customer_id
+                session.set_customer_selection(customer_id, data)
             return status, data
 
     def _execute(self, session, name, args, trace):
@@ -135,7 +135,7 @@ class ChatService:
             if result_type == "CUSTOMER_SEARCH":
                 items = data["items"]
                 session.customer_candidates = {UUID(item["id"]) for item in items}
-                session.selected_customer_id = None
+                session.set_customer_selection(None)
                 if data["hasMore"]:
                     return "More results are available. Select a customer or refine the search."
                 if items:

@@ -3,7 +3,11 @@ from math import ceil
 from secrets import token_urlsafe
 from threading import Lock
 from time import monotonic
+from typing import TYPE_CHECKING
 from uuid import UUID
+
+if TYPE_CHECKING:
+    from .billing_investigation import Investigation
 
 SESSION_COOKIE = "crm_session"
 
@@ -18,6 +22,18 @@ class CsrSession:
     customer_candidates: set[UUID] = field(default_factory=set)
     transaction_ids: set[UUID] = field(default_factory=set)
     lock: Lock = field(default_factory=Lock, repr=False)
+    selected_customer_summary: dict | None = field(default=None, repr=False)
+    selection_epoch: int = 0
+    investigation: "Investigation | None" = field(default=None, repr=False)
+
+    def set_customer_selection(self, customer_id: UUID | None, detail: dict | None = None):
+        """Update the workspace selection while the caller holds the session lock."""
+        self.selected_customer_id = customer_id
+        self.selected_customer_summary = (
+            {key: detail[key] for key in ("id", "customerRef", "fullName", "mobileMasked") if key in detail}
+            if detail is not None else None
+        )
+        self.selection_epoch += 1
 
     def chat_context(self) -> dict:
         """Capture a comparable snapshot while the caller holds the session lock."""

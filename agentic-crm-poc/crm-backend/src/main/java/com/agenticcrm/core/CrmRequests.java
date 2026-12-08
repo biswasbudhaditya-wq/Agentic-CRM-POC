@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.jdbc.CannotGetJdbcConnectionException;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionException;
+import org.springframework.transaction.TransactionTimedOutException;
 
 @Component
 class CrmRequests {
@@ -56,6 +57,7 @@ class CrmRequests {
         for (Throwable cause = failure; cause != null; cause = cause.getCause()) {
             if (cause instanceof CannotGetJdbcConnectionException
                     || cause instanceof QueryTimeoutException
+                    || cause instanceof TransactionTimedOutException
                     || cause instanceof SQLTransientConnectionException
                     || cause instanceof SQLNonTransientConnectionException
                     || cause instanceof SQLTimeoutException) {
@@ -65,7 +67,7 @@ class CrmRequests {
                 String state = sql.getSQLState();
                 if (state != null && (state.startsWith("08") || state.startsWith("28")
                         || state.equals("57P01") || state.equals("57P02")
-                        || state.equals("57P03") || state.equals("53300"))) {
+                        || state.equals("57P03") || state.equals("53300") || state.equals("57014"))) {
                     return DatabaseFailure.UNAVAILABLE;
                 }
             }
@@ -95,8 +97,7 @@ class CrmRequests {
     }
 
     private void authorize(String header, String session, boolean trustedAction) {
-        byte[] credential = header != null && header.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())
-                ? header.substring(BEARER_PREFIX.length()).getBytes(StandardCharsets.UTF_8) : new byte[0];
+        byte[] credential = bearer(header);
         boolean ordinary = toolToken.length != 0 && MessageDigest.isEqual(toolToken, credential);
         boolean trusted = trustedToken.length != 0 && !MessageDigest.isEqual(toolToken, trustedToken)
                 && MessageDigest.isEqual(trustedToken, credential);
@@ -106,6 +107,15 @@ class CrmRequests {
         if (trustedAction != trusted) {
             throw failure(HttpStatus.FORBIDDEN, "FORBIDDEN", "The service credential cannot perform this action.");
         }
+        requireSession(session);
+    }
+
+    static byte[] bearer(String header) {
+        return header != null && header.regionMatches(true, 0, BEARER_PREFIX, 0, BEARER_PREFIX.length())
+                ? header.substring(BEARER_PREFIX.length()).getBytes(StandardCharsets.UTF_8) : new byte[0];
+    }
+
+    static void requireSession(String session) {
         if (session == null || session.isBlank() || session.length() > 128
                 || session.chars().anyMatch(Character::isISOControl)) {
             throw failure(HttpStatus.UNAUTHORIZED, "SESSION_REQUIRED", "A valid CSR session is required.");
@@ -164,5 +174,7 @@ class CrmRequests {
             this.code = code;
             this.fields = fields;
         }
+        HttpStatus status() { return status; }
+        String code() { return code; }
     }
 }

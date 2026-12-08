@@ -3,6 +3,7 @@ import {
   type CreationResult, type CustomerDetail, type CustomerSearch, type Draft,
 } from './crmRecords';
 import type { PendingConfirmation } from './confirmation';
+import { isBillingResult, type BillingChoices, type BillingResult } from './billingRecords';
 
 export const MAX_MESSAGE_LENGTH = 4000;
 
@@ -25,9 +26,12 @@ export class AgentRequestError extends Error {
   }
 }
 
-async function request(path: string, method: 'GET' | 'POST', timeout: number, body?: object, key?: string): Promise<unknown> {
+async function request(path: string, method: 'GET' | 'POST', timeout: number, body?: object, key?: string,
+  signal?: AbortSignal): Promise<unknown> {
   let response: Response;
   let payload: unknown;
+  const deadline = AbortSignal.timeout(timeout);
+  const requestSignal = signal ? AbortSignal.any([signal, deadline]) : deadline;
   try {
     response = await fetch(path, {
       method,
@@ -39,10 +43,16 @@ async function request(path: string, method: 'GET' | 'POST', timeout: number, bo
         ...(key ? { 'Idempotency-Key': key } : {}),
       },
       body: body ? JSON.stringify(body) : undefined,
-      signal: AbortSignal.timeout(timeout),
+      signal: requestSignal,
     });
-    payload = await response.json().catch(() => null);
+    payload = await response.json().catch((error) => {
+      if (requestSignal.aborted) throw error;
+      return null;
+    });
   } catch {
+    if (signal && deadline.aborted) {
+      throw new AgentRequestError('The billing request timed out.', 0, 'BILLING_REQUEST_TIMEOUT');
+    }
     throw new AgentRequestError('Could not reach the CRM agent. Check the service and try again.', 0);
   }
   if (!response.ok) {
@@ -56,6 +66,27 @@ async function request(path: string, method: 'GET' | 'POST', timeout: number, bo
     );
   }
   return payload;
+}
+
+const billingPath = '/api/billing-investigations';
+
+function checkedBillingResult(payload: unknown): BillingResult {
+  if (isBillingResult(payload)) return payload;
+  throw new AgentRequestError('The CRM agent returned an invalid billing result.', 502);
+}
+
+export async function startBillingInvestigation(message: string, useSelectedCustomer: boolean, signal: AbortSignal): Promise<BillingResult> {
+  const result = checkedBillingResult(await request(billingPath, 'POST', 35000, { message, useSelectedCustomer }, undefined, signal));
+  if (result.version === 1) return result;
+  throw new AgentRequestError('The CRM agent returned an invalid billing version.', 502);
+}
+
+export async function selectBillingChoice(run: BillingResult, kind: BillingChoices['kind'], id: string,
+  signal: AbortSignal): Promise<BillingResult> {
+  const path = `${billingPath}/${encodeURIComponent(run.runId)}/selection`;
+  const result = checkedBillingResult(await request(path, 'POST', 35000, { version: run.version, kind, id }, undefined, signal));
+  if (result.runId === run.runId && result.version === run.version + 1) return result;
+  throw new AgentRequestError('The CRM agent returned a different investigation.', 502);
 }
 
 export async function openSession(): Promise<void> {

@@ -97,15 +97,17 @@ Customer, address, and billing account creation must succeed together. A failure
 
 ### UI-01. Use the Ink Wash palette
 
-Use the Ink Wash theme from the supplied reference as the default throughout `chatbot-ui/`. Define the exact colors once as shared CSS custom properties and use them across chat, search results, registration review, and confirmation.
+Use the Ink Wash palette throughout `chatbot-ui/`. Define the exact colors once as shared CSS custom properties and use them across chat, search results, registration review, and confirmation.
 
 | Color | Hex | Shared CSS token | Default role |
 | --- | --- | --- | --- |
-| Charcoal | `#4A4A4A` | `--ink-wash-charcoal` | Primary text and primary action backgrounds |
-| Cool gray | `#CBCBCB` | `--ink-wash-gray` | Secondary surfaces and decorative dividers |
-| Soft ivory | `#FFFFE3` | `--ink-wash-ivory` | Main background and text on charcoal buttons |
-| Slate blue | `#6D8196` | `--ink-wash-slate` | Accent details and focus outlines on ivory |
+| Charcoal | `#4A4A4A` | `--ink-wash-charcoal` | Text on light surfaces and primary action backgrounds |
+| Cool gray | `#CBCBCB` | `--ink-wash-gray` | Disabled button backgrounds, borders, and dividers |
+| Deep blue | `#17365D` | `--ink-wash-deep-blue` | Header, chat and record panels, secondary buttons, and base for nested surfaces |
+| White | `#FFFFFF` | `--ink-wash-white` | Text on dark surfaces |
+| Slate blue | `#6D8196` | `--ink-wash-slate` | Accents and a tint for nested surfaces |
+| Soft sky blue | `#E2F1FC` | `--ink-wash-sky` | Workspace page background, focus outlines on dark surfaces, and placeholder text |
 
-Use charcoal for normal text on ivory and gray. Give inputs, buttons, and keyboard focus indicators clear contrast against their adjacent surfaces. Communicate validation, errors, and success with visible labels as well as any color cues.
+Use charcoal text on light surfaces and white text on dark surfaces. Give inputs, buttons, and keyboard focus indicators clear contrast against their adjacent surfaces. Communicate validation, errors, and success with visible labels as well as any color cues.
 
-Before signing off on the UI, verify the four token values and check the chat, search results, and registration and confirmation screens for consistent use and readable states.
+Before signing off on the UI, verify the shared token values and check the chat, search results, and registration and confirmation screens for consistent use and readable states.

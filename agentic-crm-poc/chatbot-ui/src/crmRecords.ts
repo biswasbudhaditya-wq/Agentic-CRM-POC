@@ -67,18 +67,18 @@ function address(value: unknown): boolean {
     textFields(value, ['line1', 'line2', 'city', 'region', 'postalCode', 'countryCode'], true));
 }
 
-function summary(value: unknown): value is CustomerSummary {
+export function isCustomerSummary(value: unknown): value is CustomerSummary {
   return isRecord(value) && isUuid(value.id) && textFields(value, ['customerRef', 'fullName', 'mobileMasked']);
 }
 
 export function isCustomerSearch(value: unknown): value is CustomerSearch {
-  return isRecord(value) && Array.isArray(value.items) && value.items.every(summary) && typeof value.hasMore === 'boolean';
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isCustomerSummary) && typeof value.hasMore === 'boolean';
 }
 
 export function isCustomerDetail(value: unknown): value is CustomerDetail {
   if (!isRecord(value)) return false;
   const { address: primary, defaultBillingAccount: account, status, email } = value;
-  return summary(value) && address(primary) && typeof status === 'string' && (email === null || typeof email === 'string') &&
+  return isCustomerSummary(value) && address(primary) && typeof status === 'string' && (email === null || typeof email === 'string') &&
     (account === null || (isRecord(account) && isUuid(account.id) && textFields(account, ['accountRef', 'status'])));
 }
 
@@ -95,7 +95,7 @@ export function isDraft(value: unknown): value is Draft {
     Array.isArray(validation.fieldErrors) && validation.fieldErrors.every((error) =>
       isRecord(error) && textFields(error, ['field', 'code', 'message'])) &&
     Array.isArray(validation.matches) && validation.matches.every((match) =>
-      isRecord(match) && summary(match.customer) && strings(match.matchedBy));
+      isRecord(match) && isCustomerSummary(match.customer) && strings(match.matchedBy));
 }
 
 export function isCreationResult(value: unknown): value is CreationResult {

@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { randomBytes, randomUUID } from 'node:crypto';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { readFile, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { runCustomerSearchLoad } from './customer-search-load.mjs';
+import { searchPrompt, withCustomerSearchTrace } from './customer-search-trace.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const pg = (name) => process.env.CRM_TEST_PG_BIN ? join(process.env.CRM_TEST_PG_BIN, name) : name;
@@ -14,6 +16,8 @@ const java = join(process.env.JAVA_HOME ?? '', 'bin', 'java');
 const pgArgs = ['-w', '-h', '127.0.0.1'];
 const toolToken = randomBytes(32).toString('hex');
 const trustedToken = randomBytes(32).toString('hex');
+const billingToken = randomBytes(32).toString('hex');
+const billingPassword = randomBytes(32).toString('hex');
 const env = { ...process.env, CRM_TOOL_TOKEN: toolToken, CRM_TRUSTED_ACTION_TOKEN: trustedToken };
 const databaseSuffix = process.pid + '_' + randomBytes(6).toString('hex');
 const model = 'gemma4:e4b';
@@ -85,23 +89,39 @@ const counts = `SELECT (SELECT count(*) FROM customers), (SELECT count(*) FROM c
   (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM registration_drafts),
   (SELECT count(*) FROM creation_transactions), (SELECT count(*) FROM audit_events)`;
 
-async function withCore(prefix, action) {
+async function withCore(prefix, action, { billing = false, billingApi = false, onCleanup } = {}) {
   const db = 'agentic_crm_' + prefix + '_test_' + databaseSuffix;
   const children = [];
+  const billingLogin = 'crm_billing_' + databaseSuffix;
+  let loginCreated = false;
   run(pg('createdb'), [...pgArgs, '--template=template0', db]);
   try {
-    run(pg('psql'), ['-X', ...pgArgs, '-d', db, '-v', 'ON_ERROR_STOP=1', '-1', '-q',
-      '-f', 'database/migrations/V001__create_crm_tables.sql', '-f', 'database/seed/seed_demo_customers.sql']);
+    const psql = (args) => run(pg('psql'), ['-X', ...pgArgs, '-d', db, '-v', 'ON_ERROR_STOP=1',
+      '-v', 'VERBOSITY=verbose', '-q', ...args]);
+    psql(['-1', '-f', 'database/migrations/V001__create_crm_tables.sql', '-f', 'database/seed/seed_demo_customers.sql']);
     assert.equal(sql(db, counts), '50|50|50|0|0|0');
+    if (billing || billingApi) {
+      psql(['-1', '-f', 'database/migrations/V002__create_billing_evidence_tables.sql',
+        '-f', 'database/roles/grant_poc2_billing_read.sql']);
+    }
     const port = await localhostPort();
     const application = 'crm_m4_' + prefix + '_' + databaseSuffix;
     const base = 'http://127.0.0.1:' + port;
     const settings = {
       ...env, CRM_API_URL: base, CORE_CRM_BASE_URL: base + '/api', CRM_TEST_DB: db, CRM_TEST_PSQL: pg('psql'),
+      CRM_BILLING_READ_TOKEN: '',
       CRM_DB_URL: 'jdbc:postgresql://127.0.0.1:' + (process.env.PGPORT ?? '5432') + '/' + db +
         '?options=-c%20role%3Dagentic_crm_app&ApplicationName=' + application,
       CRM_DB_USER: sql(db, 'SELECT current_user'), CRM_DB_PASSWORD: process.env.PGPASSWORD ?? '',
     };
+    if (billingApi) {
+      sql(db, `CREATE ROLE ${billingLogin} LOGIN IN ROLE agentic_crm_billing_reader PASSWORD '${billingPassword}'`);
+      loginCreated = true;
+      Object.assign(settings, {
+        CRM_BILLING_READ_TOKEN: billingToken, CRM_BILLING_DB_USER: billingLogin, CRM_BILLING_DB_PASSWORD: billingPassword,
+        CRM_BILLING_DB_URL: settings.CRM_DB_URL.split('?')[0] + '?ApplicationName=' + application + '_billing',
+      });
+    }
     await start(children, java,
       ['-jar', 'crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar', '--server.port=' + port],
       settings, '.', 'Started CoreCrmApplication');
@@ -109,37 +129,67 @@ async function withCore(prefix, action) {
     assert.equal(health.status, 200);
     assert.deepEqual(await health.json(), { status: 'UP' });
     assert.equal(sql(db, "SELECT DISTINCT datname FROM pg_stat_activity WHERE application_name = '" + application + "'"), db);
+    if (billingApi) {
+      const search = await fetch(base + '/api/billing/customers?customerRef=CRM-000001', { headers: {
+        Authorization: 'Bearer ' + billingToken, 'X-CSR-Session': 'poc2-db-binding',
+      }, signal: AbortSignal.timeout(5000) });
+      assert.equal(search.status, 200, await search.text());
+      assert.equal(sql(db, `SELECT DISTINCT datname || '|' || usename FROM pg_stat_activity
+        WHERE application_name = '${application}_billing'`), `${db}|${billingLogin}`);
+    }
     console.log(prefix + ' PostgreSQL ' + sql(db, 'SHOW server_version') + ' verified, fixture counts 50|50|50|0|0|0');
-    await action({ db, settings, children });
+    await action({ db, settings, children, psql });
   } finally {
     for (const child of children.reverse()) await stop(child);
-    run(pg('dropdb'), pgArgs.concat(db));
+    try {
+      run(pg('dropdb'), pgArgs.concat(db));
+    } finally {
+      if (loginCreated) sql('postgres', `DROP ROLE ${billingLogin}`);
+    }
+    if (onCleanup) {
+      const [databaseRemoved, loginRemoved] = sql('postgres', `SELECT
+        NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = '${db}'),
+        NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${billingLogin}')`).split('|').map((item) => item === 't');
+      const servicesStopped = children.every((child) => !child.pid || child.exitCode !== null || child.signalCode !== null);
+      onCleanup({ databaseRemoved, loginRemoved, servicesStopped });
+      assert.ok(databaseRemoved && loginRemoved && servicesStopped, 'Disposable resources were not fully cleaned up.');
+    }
   }
 }
 
-async function startAgent(children, settings, options = {}) {
+async function startAgent(children, settings, options = {}, entry = []) {
   const port = await localhostPort();
   const config = { ...settings, OLLAMA_BASE_URL: ollama, OLLAMA_MODEL: model, ...options,
     AGENT_TEST_BASE_URL: 'http://127.0.0.1:' + port + '/api' };
   const agent = await start(children, '.venv/bin/python',
-    ['-m', 'uvicorn', 'agent.main:app', '--host', '127.0.0.1', '--port', String(port)],
+    ['-m', 'uvicorn', ...(entry.length ? entry : ['agent.main:app']), '--host', '127.0.0.1', '--port', String(port)],
     config, 'ai-agent', 'Uvicorn running');
   return { agent, config };
 }
 
-async function traceSearch(db, origin, agent) {
+async function startWorkspaceProxy(children, origin, config) {
+  await start(children, process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', new URL(origin).port],
+    { ...config, AGENT_PROXY_TARGET: new URL(config.AGENT_TEST_BASE_URL).origin }, 'chatbot-ui', 'Local:');
+}
+
+async function traceSearch(db, origin, agent, record = () => {}) {
   const session = await fetch(origin + '/api/session', { method: 'POST', headers: { Origin: origin },
     signal: AbortSignal.timeout(5000) });
   assert.equal(session.status, 200);
   const cookie = session.headers.get('set-cookie').split(';')[0];
   const trace = randomUUID();
   const started = performance.now();
+  const body = { message: searchPrompt };
+  record('chat_request', { method: 'POST', path: '/api/chat', body, correlationId: trace });
   const response = await fetch(origin + '/api/chat', { method: 'POST', headers: {
     Cookie: cookie, Origin: origin, 'Content-Type': 'application/json', 'X-Correlation-Id': trace,
-  }, body: JSON.stringify({ message: 'Search for existing customers named Priya Sen.' }), signal: AbortSignal.timeout(65000) });
+  }, body: JSON.stringify(body), signal: AbortSignal.timeout(65000) });
+  const payload = await response.json();
+  record('chat_response', { status: response.status, body: payload, correlationId: response.headers.get('x-correlation-id') });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get('x-correlation-id'), trace);
-  assert.equal((await response.json()).result.type, 'CUSTOMER_SEARCH');
+  assert.equal(payload.result.type, 'CUSTOMER_SEARCH');
+  assert.deepEqual(payload.result.data.items.map((item) => item.customerRef), ['CRM-000002', 'CRM-000004']);
   assert.equal(sql(db, "SELECT operation || '|' || outcome FROM audit_events WHERE correlation_id = '" + trace + "'"),
     'CUSTOMER_SEARCH|FOUND');
   assert.match(agent.log, new RegExp('"operation": "search_customer", "correlationId": "' + trace + '"'));
@@ -149,11 +199,229 @@ async function traceSearch(db, origin, agent) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv.includes('--poc2-m2')) {
+    assert.equal(process.argv.length, 3, 'Run --poc2-m2 separately.');
+    assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for P2-M2.');
+    const { billingSnapshot, verifyPoc2M2 } = await import('./poc2-m2-database.mjs');
+    await withCore('phase5', async ({ db, settings, psql }) => {
+      const query = (statement) => sql(db, statement);
+      const seeded = verifyPoc2M2(query, psql);
+      assert.equal(query(counts), '50|50|50|0|0|0');
+      await test('customer-read-smoke', settings);
+      await test('customer-confirmation-smoke', settings);
+      assert.deepEqual(billingSnapshot(query), seeded);
+    }, { billing: true });
+    console.log('P2-M2 database checks and PoC 1 Core CRM compatibility passed.');
+    return;
+  }
+  if (process.argv.includes('--poc2-m3')) {
+    assert.equal(process.argv.length, 3, 'Run --poc2-m3 separately.');
+    assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for P2-M3.');
+    const { verifyBillingApi } = await import('./poc2-m3-billing-api.mjs');
+    await withCore('phase5', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql']);
+      await verifyBillingApi(settings, (statement) => sql(db, statement));
+      await test('customer-read-smoke', settings);
+      await test('customer-confirmation-smoke', settings);
+      const port = await localhostPort();
+      await start(children, java, ['-jar', 'crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar', '--server.port=' + port],
+        { ...settings, CRM_BILLING_DB_PASSWORD: 'invalid-fixture-password',
+          CRM_BILLING_DB_URL: 'jdbc:postgresql://127.0.0.1:' + await localhostPort() + '/' + db }, '.', 'Started CoreCrmApplication');
+      const offlineBilling = await fetch('http://127.0.0.1:' + port + '/api/billing/customers?name=Demo', { headers: {
+        Authorization: 'Bearer ' + billingToken, 'X-CSR-Session': 'poc2-outage',
+      }, signal: AbortSignal.timeout(6000) });
+      assert.equal(offlineBilling.status, 503);
+      assert.equal((await offlineBilling.json()).code, 'DATABASE_UNAVAILABLE');
+    }, { billingApi: true });
+    console.log('P2-M3 standalone billing API, billing outage and PoC 1 compatibility passed.');
+    return;
+  }
+  if (process.argv.includes('--poc2-m4-intake') || process.argv.includes('--poc2-m4-live')) {
+    assert.equal(process.argv.length, 3, 'Run one P2-M4 verification mode at a time.');
+    assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for billing intake.');
+    const live = process.argv.includes('--poc2-m4-live');
+    const { verifyBillingIntake, withBillingSearchModel } = await import('./poc2-m4-intake.mjs');
+    const { billingSnapshot } = await import('./poc2-m2-database.mjs');
+    const origin = 'http://127.0.0.1:3000';
+    const crmConfig = { CRM_UI_ORIGIN: origin, CRM_SESSION_TTL_SECONDS: '3600', CRM_BILLING_READ_TOKEN: billingToken,
+      CRM_BILLING_DB_URL: '', CRM_BILLING_DB_USER: '', CRM_BILLING_DB_PASSWORD: '' };
+    const report = live ? await prepareBillingLiveReport() : null;
+    await withCore('poc2_intake', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql']);
+      const query = (statement) => sql(db, statement);
+      const before = billingSnapshot(query);
+      const checkReadOnly = () => {
+        assert.equal(query(counts), '50|50|50|0|0|0');
+        assert.deepEqual(billingSnapshot(query), before);
+      };
+      if (live) {
+        const { verifyLiveBilling } = await import('./poc2-m4-live.mjs');
+        const { agent, config } = await startAgent(children, settings, crmConfig);
+        try {
+          await verifyLiveBilling(agent, config.AGENT_TEST_BASE_URL, origin, (result) => report.cases.push(result));
+          checkReadOnly();
+          report.passed = true;
+        } finally {
+          const suffix = new Date().toISOString().replaceAll(/[-:.]/g, '');
+          const file = join(root, 'integration-tests', 'evidence', `poc2-m4-live-${suffix}-${randomBytes(4).toString('hex')}.json`);
+          await writeFile(file, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+          console.log(file);
+        }
+        return;
+      }
+      await withBillingSearchModel(async (modelUrl, modelCalls) => {
+        const { config } = await startAgent(children, settings, {
+          ...crmConfig, OLLAMA_BASE_URL: modelUrl,
+        });
+        await verifyBillingIntake(config.AGENT_TEST_BASE_URL, modelCalls, checkReadOnly);
+      });
+      assert.equal(query(counts), '50|50|50|0|0|2');
+      assert.deepEqual(billingSnapshot(query), before);
+    }, { billingApi: true });
+    console.log(`P2-M4 ${live ? 'live investigation' : 'scripted investigation'} and billing read-only checks passed.`);
+    return;
+  }
+  if (process.argv.includes('--poc2-m5')) {
+    assert.equal(process.argv.length, 3, 'Run --poc2-m5 separately.');
+    assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for the workspace test.');
+    const { withBillingSearchModel } = await import('./poc2-m4-intake.mjs');
+    const { billingSnapshot } = await import('./poc2-m2-database.mjs');
+    const { verifyBillingWorkspace, workspaceRegistration } = await import('./poc2-m5-workspace.mjs');
+    await withCore('poc2_workspace', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql']);
+      const query = (statement) => sql(db, statement);
+      const before = billingSnapshot(query);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      await withBillingSearchModel(async (modelUrl) => {
+        const { config } = await startAgent(children, settings, {
+          OLLAMA_BASE_URL: modelUrl, CRM_UI_ORIGIN: origin, CRM_SESSION_TTL_SECONDS: '3600',
+          CRM_BILLING_DB_URL: '', CRM_BILLING_DB_USER: '', CRM_BILLING_DB_PASSWORD: '',
+        });
+        await startWorkspaceProxy(children, origin, config);
+        await verifyBillingWorkspace(origin, () => {
+          assert.equal(query(counts), '50|50|50|0|0|0');
+          assert.deepEqual(billingSnapshot(query), before);
+        });
+      }, workspaceRegistration);
+      assert.equal(query(`SELECT count(*) FROM creation_transactions t
+        JOIN customers c ON c.id = t.customer_id JOIN billing_accounts a ON a.id = t.billing_account_id AND a.customer_id = c.id
+        JOIN registration_drafts d ON d.id = t.draft_id AND d.state = 'COMMITTED'
+        WHERE c.identity_ref = 'DEMO-M5BROWSER01'`), '1');
+      assert.deepEqual(billingSnapshot(query), before);
+    }, { billingApi: true });
+    console.log('P2-M5 browser and billing read-only checks passed.');
+    return;
+  }
+  if (process.argv[2] === '--poc2-m6-safeguards') {
+    assert.equal(process.argv.length, 3, 'Run --poc2-m6-safeguards separately.');
+    assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for P2-M6.');
+    await runSafeguardEvaluation();
+    return;
+  }
+  const evaluationModes = ['preflight', 'deterministic', 'live', 'adaptation'];
+  const mode = evaluationModes.find((candidate) => process.argv[2] === `--poc2-m6-${candidate}`);
+  if (mode) {
+    const deterministic = mode === 'deterministic';
+    const livePanel = mode === 'live';
+    const adaptation = mode === 'adaptation';
+    assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for the P2-M6 evaluation.');
+    const evaluation = await import('./poc2-m6-preflight.mjs');
+    const seed = evaluation.readEvaluationSeed(process.argv.slice(3));
+    const report = { phase: `P2-M6 ${mode}`, strategy: deterministic ? 'fixed-rules' : 'live-model',
+      startedAt: new Date().toISOString(), passed: false };
+    let stage = 'capture_configuration';
+    try {
+      Object.assign(report, await evaluation.evaluationMetadata(root, run, seed));
+      if (!deterministic) {
+        stage = 'model_setup';
+        const live = await prepareBillingLiveReport();
+        Object.assign(report, { model: live.model, modelDigest: live.digest, ollamaVersion: live.ollamaVersion });
+      }
+      if (mode !== 'preflight') report.workspaceSetup = 'exact-fixture-search-and-explicit-workspace-selection';
+      if (adaptation) {
+        stage = 'core_panel_verification';
+        report.corePanel = await evaluation.readCoreAdaptationReport(root, report);
+        for (const contrast of report.corePanel.contrasts) {
+          console.log(`${contrast.name}: ${contrast.passedPairs}/${contrast.total} pairs passed (requires ${contrast.required}).`);
+        }
+      }
+      stage = 'disposable_stack';
+      await withCore('poc2_eval', async ({ db, settings, psql, children }) => {
+        report.bindings = { core: true, billing: true, postgresVersion: sql(db, 'SHOW server_version') };
+        stage = 'fixture_validation';
+        psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql']);
+        const query = (statement) => sql(db, statement);
+        const fixtures = evaluation.verifyEvaluationFixtures(query);
+        report.fixturesVerified = Object.keys(fixtures).length;
+        console.log(`Verified ${report.fixturesVerified} fixture scenarios. Scheduled ${report.schedule.panel.length} panel and ${report.schedule.priority.length} priority trials.`);
+        const origin = 'http://127.0.0.1:3000';
+        stage = mode === 'preflight' ? 'preflight_trial' : `${mode}_panel`;
+        await evaluation.withEvaluationCrm(settings.CORE_CRM_BASE_URL, async (crmBase, captured) => {
+          const factory = { deterministic: 'create_deterministic_app', live: 'create_live_panel_app', adaptation: 'create_priority_panel_app' }[mode];
+          const entry = factory ? ['experiments.poc2_deterministic_api:' + factory, '--factory'] : [];
+          const { agent, config } = await startAgent(children, settings, {
+            CORE_CRM_BASE_URL: crmBase, CRM_UI_ORIGIN: origin, CRM_SESSION_TTL_SECONDS: '3600',
+            CRM_BILLING_DB_URL: '', CRM_BILLING_DB_USER: '', CRM_BILLING_DB_PASSWORD: '',
+            ...(deterministic ? { OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() } : {}),
+          }, entry);
+          const study = { agent, base: config.AGENT_TEST_BASE_URL, origin, captured, fixtures, sql: query, report };
+          if (deterministic) await evaluation.runDeterministicPanel(study);
+          else if (livePanel) await evaluation.runLivePanel(study);
+          else if (adaptation) await evaluation.runPriorityPanel(study);
+          else await evaluation.runEvaluationPreflight(study);
+        });
+        report.relayStopped = true;
+        stage = 'cleanup';
+      }, { billingApi: true, onCleanup: (result) => { report.cleanup = result; } });
+      if (livePanel || adaptation) {
+        stage = 'model_verification';
+        const tags = await readOllamaMetadata('/api/tags');
+        report.modelDigestUnchanged = tags.models.find(({ name }) => name === report.model)?.digest === report.modelDigest;
+        assert.ok(report.modelDigestUnchanged, 'The model tag changed during evaluation.');
+      }
+      report.passed = report.panelGate?.passed ?? report.adaptationGate?.passed ?? true;
+      if (!report.passed) process.exitCode = 1;
+      let result;
+      if (adaptation) {
+        const contrast = report.priorityContrast;
+        result = `${contrast.passedPairs}/${contrast.total} first-lookup priority pairs passed (requires ${contrast.required})`;
+      } else {
+        result = report.summary ? `${report.summary.passed}/${report.summary.trials} trials passed` : `${report.preflight.fixture} ${report.preflight.status}`;
+      }
+      console.log(`P2-M6 ${mode}: ${result}. Database snapshot and cleanup checks passed.`);
+    } catch (error) {
+      report.failure = { stage, type: error.name };
+      throw error;
+    } finally {
+      report.finishedAt = new Date().toISOString();
+      const suffix = report.finishedAt.replaceAll(/[-:.]/g, '');
+      const file = join(root, 'integration-tests', 'evidence', `poc2-m6-${mode}-${suffix}-${randomBytes(4).toString('hex')}.json`);
+      await writeFile(file, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+      console.log(file);
+    }
+    return;
+  }
   const models = await fetch(ollama + '/api/tags', { signal: AbortSignal.timeout(5000) });
   assert.ok((await models.json()).models.some(({ name }) => name === model), 'Install ' + model + ' in local Ollama.');
   const version = await fetch(ollama + '/api/version', { signal: AbortSignal.timeout(5000) });
   const ollamaVersion = (await version.json()).version;
   console.log('Node ' + process.version + ', Ollama ' + ollamaVersion + ', ' + model);
+
+  if (process.argv.includes('--search-trace')) {
+    assert.ok(!process.argv.includes('--search-load'), 'Run --search-trace and --search-load separately.');
+    await withCore('search_trace', async ({ db, settings, children }) => {
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      await withCustomerSearchTrace({ ollamaUrl: ollama, crmUrl: settings.CORE_CRM_BASE_URL, model }, async (capture) => {
+        const { agent, config } = await startAgent(children, settings, {
+          OLLAMA_BASE_URL: capture.ollamaBase, CORE_CRM_BASE_URL: capture.crmBase, CRM_UI_ORIGIN: origin,
+        });
+        await startWorkspaceProxy(children, origin, config);
+        await traceSearch(db, origin, agent, capture.record);
+        assert.equal(sql(db, counts), '50|50|50|0|0|1', 'The trace should only add one search audit event.');
+      });
+    });
+    return;
+  }
 
   if (process.argv.includes('--search-load')) {
     await withCore('search_load', async ({ db, settings, children }) => {
@@ -210,8 +478,7 @@ async function main() {
     const port = await localhostPort();
     const origin = 'http://127.0.0.1:' + port;
     const { agent, config } = await startAgent(children, settings, { CRM_UI_ORIGIN: origin, CRM_SESSION_TTL_SECONDS: '3600' });
-    await start(children, process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', String(port)],
-      { ...config, AGENT_PROXY_TARGET: new URL(config.AGENT_TEST_BASE_URL).origin }, 'chatbot-ui', 'Local:');
+    await startWorkspaceProxy(children, origin, config);
     await traceSearch(db, origin, agent);
     await test('chatbot-workflow-smoke', config);
     const evidence = sql(db, `SELECT count(*) FROM creation_transactions t
@@ -227,7 +494,105 @@ async function main() {
   console.log('M4 API and database suites passed.');
 }
 
+async function runSafeguardEvaluation() {
+  const { evaluationMetadata, verifyEvaluationFixtures } = await import('./poc2-m6-preflight.mjs');
+  const { verifySafeguards } = await import('./poc2-m6-safeguards.mjs');
+  const report = { phase: 'P2-M6 safeguards', strategy: 'scripted-model-and-injected-dependency-failures',
+    startedAt: new Date().toISOString(), nodeVersion: process.version, checks: [], unitChecks: [], passed: false };
+  let stage = 'capture_configuration';
+  try {
+    const { schedule, seed, ...metadata } = await evaluationMetadata(root, run, 42);
+    Object.assign(report, metadata);
+    for (const path of ['integration-tests/poc2-m6-safeguards.mjs', 'integration-tests/poc2-m3-billing-api.mjs',
+      'integration-tests/poc2-m4-intake.mjs', 'ai-agent/tests/test_billing_evidence.py', 'ai-agent/tests/test_billing_intake.py']) {
+      report.sourceHashes[path] = createHash('sha256').update(await readFile(join(root, path))).digest('hex');
+    }
+    stage = 'billing_unit_checks';
+    report.unitChecks = JSON.parse(run(join(root, 'ai-agent/.venv/bin/python'), ['-c', `
+import json
+import sys
+import unittest
+
+sys.path.insert(0, 'ai-agent')
+
+class Results(unittest.TestResult):
+    def __init__(self):
+        super().__init__()
+        self.cases = {}
+
+    def startTest(self, test):
+        super().startTest(test)
+        self.cases[test.id()] = False
+
+    def addSuccess(self, test):
+        self.cases[test.id()] = True
+
+result = Results()
+unittest.defaultTestLoader.discover('ai-agent/tests', 'test_billing*.py').run(result)
+print(json.dumps([{'id': name, 'passed': passed} for name, passed in result.cases.items()]))
+`]));
+    stage = 'disposable_stack';
+    await withCore('poc2_guards', async ({ db, settings, psql, children }) => {
+      const query = (statement) => sql(db, statement);
+      report.bindings = { core: true, billing: true, postgresVersion: query('SHOW server_version') };
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql']);
+      report.fixturesVerified = Object.keys(verifyEvaluationFixtures(query)).length;
+      stage = 'safeguards';
+      await verifySafeguards({ report, sql: query, psql, settings,
+        startAgent: (options) => startAgent(children, settings, options) });
+      stage = 'cleanup';
+    }, { billingApi: true, onCleanup: (result) => { report.cleanup = result; } });
+    report.summary = {
+      passedChecks: report.checks.filter(({ passed }) => passed).length, checks: report.checks.length,
+      passedUnitChecks: report.unitChecks.filter(({ passed }) => passed).length, unitChecks: report.unitChecks.length,
+      directApiRequests: report.checks[0]?.requests?.length ?? 0,
+    };
+    const { passedChecks, checks, passedUnitChecks, unitChecks } = report.summary;
+    report.passed = report.databaseUnchanged && checks > 0 && passedChecks === checks &&
+      unitChecks > 0 && passedUnitChecks === unitChecks;
+    if (!report.passed) process.exitCode = 1;
+    console.log(`P2-M6 safeguards: ${passedChecks}/${checks} integration checks and ${passedUnitChecks}/${unitChecks} unit checks passed.`);
+  } catch (error) {
+    report.failure = { stage, type: error.name };
+    throw error;
+  } finally {
+    report.finishedAt = new Date().toISOString();
+    const suffix = report.finishedAt.replaceAll(/[-:.]/g, '');
+    const file = join(root, 'integration-tests', 'evidence', `poc2-m6-safeguards-${suffix}-${randomBytes(4).toString('hex')}.json`);
+    await writeFile(file, JSON.stringify(report, null, 2) + '\n', { flag: 'wx', mode: 0o600 });
+    console.log(file);
+  }
+}
+
+async function prepareBillingLiveReport() {
+  const [tags, version, running] = await Promise.all([
+    readOllamaMetadata('/api/tags'), readOllamaMetadata('/api/version'), readOllamaMetadata('/api/ps'),
+  ]);
+  const modelRecord = tags.models.find(({ name }) => name === model);
+  assert.ok(modelRecord, `Install ${model} in local Ollama.`);
+  if (!running.models.some(({ digest, context_length: length }) => digest === modelRecord.digest && length === 8192)) {
+    const warmed = await fetch(ollama + '/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply only OK.' }], stream: false, think: false,
+        options: { temperature: 0, num_ctx: 8192, num_predict: 4 } }), signal: AbortSignal.timeout(50000) });
+    assert.equal(warmed.status, 200, 'Ollama warm-up failed.');
+    await warmed.json();
+  }
+  return { model, digest: modelRecord.digest, ollamaVersion: version.version,
+    startedAt: new Date().toISOString(), passed: false, cases: [] };
+}
+
+async function readOllamaMetadata(path) {
+  try {
+    const response = await fetch(ollama + path, { signal: AbortSignal.timeout(12000) });
+    assert.ok(response.ok);
+    return await response.json();
+  } catch (error) {
+    throw new Error(`Could not read local Ollama metadata at ${path} (${error.name}).`, { cause: error });
+  }
+}
+
 main().catch((error) => {
-  console.error(error.message.replaceAll(toolToken, '[redacted]').replaceAll(trustedToken, '[redacted]'));
+  console.error(error.message.replaceAll(toolToken, '[redacted]').replaceAll(trustedToken, '[redacted]')
+    .replaceAll(billingToken, '[redacted]').replaceAll(billingPassword, '[redacted]'));
   process.exitCode = 1;
 });

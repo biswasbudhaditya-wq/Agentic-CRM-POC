@@ -15,6 +15,8 @@ tags:
     description: Draft validation, editing, and duplicate review.
   - name: Transactions
     description: Recovery of successful confirmation results.
+  - name: Billing
+    description: Read-only comparisons and evidence for synthetic INR bills.
 security:
   - ToolBearer: []
 paths:
@@ -246,8 +248,245 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/billing/customers:
+    get:
+      tags: [Billing]
+      operationId: searchBillingCustomers
+      summary: Search masked billing customers
+      description: Supply at least one criterion. The list is capped at ten results.
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - name: name
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: mobile
+          in: query
+          schema: { type: string, maxLength: 32 }
+        - name: customerRef
+          in: query
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CustomerSearch' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts:
+    get:
+      tags: [Billing]
+      operationId: listBillingAccounts
+      summary: List eligible billing accounts
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingAccounts' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingScopeNotFound' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices/latest:
+    get:
+      tags: [Billing]
+      operationId: getLatestBillingInvoice
+      summary: Read the latest finalized monthly bill
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Latest finalized invoice, or a null invoice when the account has none.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LatestBillingInvoice' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingScopeNotFound' }
+        '422': { $ref: '#/components/responses/BillingInvoiceUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/comparison:
+    get:
+      tags: [Billing]
+      operationId: compareBillingInvoices
+      summary: Compare consecutive finalized bills
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingComparison' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingScopeNotFound' }
+        '422': { $ref: '#/components/responses/BillingComparisonUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{currentInvoiceId}/changes/{componentId}/usage:
+    get:
+      tags: [Billing]
+      operationId: readBillingUsage
+      summary: Read complete in-period roaming evidence
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/BillingInvoiceId'
+        - $ref: '#/components/parameters/BillingComponentId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingUsage' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
+        '409': { $ref: '#/components/responses/BillingChanged' }
+        '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{currentInvoiceId}/changes/{componentId}/discount:
+    get:
+      tags: [Billing]
+      operationId: readBillingDiscount
+      summary: Read the prior expired discount
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/BillingInvoiceId'
+        - $ref: '#/components/parameters/BillingComponentId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingDiscount' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
+        '409': { $ref: '#/components/responses/BillingChanged' }
+        '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{currentInvoiceId}/changes/{componentId}/subscriptions:
+    get:
+      tags: [Billing]
+      operationId: readBillingSubscriptions
+      summary: Read matching subscription snapshots
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/BillingInvoiceId'
+        - $ref: '#/components/parameters/BillingComponentId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingSubscriptions' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
+        '409': { $ref: '#/components/responses/BillingChanged' }
+        '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{currentInvoiceId}/changes/{componentId}/orders/{orderChangeId}:
+    get:
+      tags: [Billing]
+      operationId: readBillingOrder
+      summary: Read the order linked by the current snapshot
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+        - $ref: '#/components/parameters/BillingInvoiceId'
+        - $ref: '#/components/parameters/BillingComponentId'
+        - $ref: '#/components/parameters/BillingOrderId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingOrder' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
+        '409': { $ref: '#/components/responses/BillingChanged' }
+        '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
 components:
   securitySchemes:
+    BillingReadBearer:
+      type: http
+      scheme: bearer
+      description: Dedicated server-side billing read token.
     ToolBearer:
       type: http
       scheme: bearer
@@ -257,6 +496,36 @@ components:
       scheme: bearer
       description: Use the separate CRM_TRUSTED_ACTION_TOKEN.
   parameters:
+    InvestigationStepId:
+      name: X-Investigation-Step-Id
+      in: header
+      description: Optional step UUID. The backend generates a UUID when omitted or malformed.
+      schema: { type: string, format: uuid }
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AccountId:
+      name: accountId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    BillingInvoiceId:
+      name: currentInvoiceId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    BillingComponentId:
+      name: componentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    BillingOrderId:
+      name: orderChangeId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     ResourceId:
       name: id
       in: path
@@ -285,6 +554,86 @@ components:
       required: true
       schema: { type: string, format: uuid }
   responses:
+    BillingInvalidRequest:
+      description: Malformed input or invalid search criteria. Code INVALID_REQUEST.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingUnauthorized:
+      description: Code INVALID_CREDENTIALS or SESSION_REQUIRED.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingScopeNotFound:
+      description: Unknown or out-of-scope record. Code BILLING_SCOPE_NOT_FOUND.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingEvidenceNotFound:
+      description: Code BILLING_SCOPE_NOT_FOUND or BILLING_EVIDENCE_UNAVAILABLE.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingChanged:
+      description: A known invoice is no longer the current comparison. Code BILLING_COMPARISON_CHANGED.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingInvoiceUnavailable:
+      description: The latest finalized invoice has inconsistent totals or an unsupported currency.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingInvoiceError' }
+    BillingComparisonUnavailable:
+      description: The pair cannot be compared. Code BILLING_COMPARISON_UNAVAILABLE.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingComparisonError' }
+    BillingFollowUpUnavailable:
+      description: Code BILLING_EVIDENCE_LIMIT or BILLING_COMPARISON_UNAVAILABLE.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingInternalError:
+      description: Unexpected internal database error. Code INTERNAL_ERROR.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
+    BillingDatabaseUnavailable:
+      description: The billing database was unreachable or the query timed out. Code DATABASE_UNAVAILABLE.
+      headers:
+        X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+        X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/BillingApiError' }
     Draft:
       description: Current draft, including validation and duplicate findings.
       headers:
@@ -349,6 +698,138 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    BillingAmount:
+      type: string
+      pattern: '^-?[0-9]+\.[0-9]{2}$'
+      example: '120.00'
+    BillingAccounts:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          maxItems: 1
+          items: { $ref: '#/components/schemas/BillingAccount' }
+    LatestBillingInvoice:
+      type: object
+      required: [currency, invoice]
+      properties:
+        currency: { type: string, const: INR }
+        invoice:
+          oneOf:
+            - $ref: '#/components/schemas/BillingInvoice'
+            - type: 'null'
+    BillingComparison:
+      type: object
+      required: [currency, previous, current, delta, changes]
+      properties:
+        currency: { type: string, const: INR }
+        previous: { $ref: '#/components/schemas/BillingInvoice' }
+        current: { $ref: '#/components/schemas/BillingInvoice' }
+        delta: { $ref: '#/components/schemas/BillingAmount' }
+        changes:
+          type: array
+          maxItems: 25
+          items: { $ref: '#/components/schemas/BillingChange' }
+    BillingInvoice:
+      type: object
+      required: [id, invoiceRef, periodStart, periodEndExclusive, totalAmount]
+      properties:
+        id: { type: string, format: uuid }
+        invoiceRef: { type: string }
+        periodStart: { type: string, format: date }
+        periodEndExclusive: { type: string, format: date }
+        totalAmount: { $ref: '#/components/schemas/BillingAmount' }
+    BillingChange:
+      type: object
+      required: [componentId, category, label, previousLineId, currentLineId, previousAmount, currentAmount, changeAmount]
+      properties:
+        componentId: { type: string, format: uuid }
+        category: { type: string, enum: [ROAMING_USAGE, DISCOUNT, RECURRING, OTHER] }
+        label: { type: string }
+        previousLineId: { type: [string, 'null'], format: uuid }
+        currentLineId: { type: [string, 'null'], format: uuid }
+        previousAmount: { $ref: '#/components/schemas/BillingAmount' }
+        currentAmount: { $ref: '#/components/schemas/BillingAmount' }
+        changeAmount: { $ref: '#/components/schemas/BillingAmount' }
+    BillingUsage:
+      type: object
+      required: [current, previous]
+      properties:
+        current: { $ref: '#/components/schemas/BillingUsageEvents' }
+        previous: { $ref: '#/components/schemas/BillingUsageEvents' }
+    BillingUsageEvents:
+      type: array
+      maxItems: 20
+      items:
+        type: object
+        required: [id, invoiceLineId, occurredOn, usageType, billedAmount]
+        properties:
+          id: { type: string, format: uuid }
+          invoiceLineId: { type: string, format: uuid }
+          occurredOn: { type: string, format: date }
+          usageType: { type: string, const: ROAMING }
+          billedAmount: { $ref: '#/components/schemas/BillingAmount' }
+    BillingDiscount:
+      type: object
+      required: [previous]
+      properties:
+        previous:
+          type: object
+          required: [id, invoiceLineId, creditAmount, validFrom, validUntilExclusive]
+          properties:
+            id: { type: string, format: uuid }
+            invoiceLineId: { type: string, format: uuid }
+            creditAmount: { $ref: '#/components/schemas/BillingAmount' }
+            validFrom: { type: string, format: date }
+            validUntilExclusive: { type: string, format: date }
+    BillingSubscriptions:
+      type: object
+      required: [current, previous]
+      properties:
+        current: { $ref: '#/components/schemas/BillingSubscription' }
+        previous: { $ref: '#/components/schemas/BillingSubscription' }
+    BillingSubscription:
+      type: object
+      required: [id, invoiceId, planRef, monthlyAmount, effectiveFrom, orderChangeId]
+      properties:
+        id: { type: string, format: uuid }
+        invoiceId: { type: string, format: uuid }
+        planRef: { type: string }
+        monthlyAmount: { $ref: '#/components/schemas/BillingAmount' }
+        effectiveFrom: { type: string, format: date }
+        orderChangeId: { type: [string, 'null'], format: uuid }
+    BillingOrder:
+      type: object
+      required: [id, status, completedOn, effectiveOn, fromMonthlyAmount, toMonthlyAmount]
+      properties:
+        id: { type: string, format: uuid }
+        status: { type: string, enum: [COMPLETED, PENDING] }
+        completedOn: { type: [string, 'null'], format: date }
+        effectiveOn: { type: string, format: date }
+        fromMonthlyAmount: { $ref: '#/components/schemas/BillingAmount' }
+        toMonthlyAmount: { $ref: '#/components/schemas/BillingAmount' }
+    BillingApiError:
+      type: object
+      required: [code, message, correlationId]
+      properties:
+        code: { type: string }
+        message: { type: string }
+        correlationId: { type: string, format: uuid }
+        reason: { type: string, enum: [MISSING_INVOICE, NONCONSECUTIVE_PERIODS, UNSUPPORTED_CURRENCY, INCONSISTENT_TOTALS, EVIDENCE_LIMIT] }
+    BillingInvoiceError:
+      allOf:
+        - $ref: '#/components/schemas/BillingApiError'
+        - required: [reason]
+          properties:
+            code: { const: BILLING_INVOICE_UNAVAILABLE }
+            reason: { enum: [UNSUPPORTED_CURRENCY, INCONSISTENT_TOTALS] }
+    BillingComparisonError:
+      allOf:
+        - $ref: '#/components/schemas/BillingApiError'
+        - required: [reason]
+          properties:
+            code: { const: BILLING_COMPARISON_UNAVAILABLE }
     CustomerSummary:
       type: object
       required: [id, customerRef, fullName, mobileMasked]

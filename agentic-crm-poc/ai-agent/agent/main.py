@@ -6,6 +6,8 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from .billing_crm import BillingCrmClient
+from .billing_investigation import BillingInvestigations, InvestigationError
 from .chat import ChatService
 from .config import Settings
 from .crm_client import ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
@@ -37,6 +39,17 @@ class ReviewedDraftRequest(BaseModel):
     version: int = Field(ge=1, le=2147483647)
 
 
+class InvestigationRequest(ChatRequest):
+    use_selected_customer: bool = Field(default=False, alias="useSelectedCustomer")
+
+
+class InvestigationSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: int = Field(ge=1, le=2147483647)
+    kind: Literal["CUSTOMER", "ACCOUNT"]
+    id: str
+
+
 class DuplicateReviewRequest(ReviewedDraftRequest):
     decision: Literal["DISTINCT_CUSTOMER"]
     candidate_ids: list[str] = Field(alias="candidateIds", min_length=1)
@@ -64,24 +77,31 @@ def _correlation_id(candidate: str | None) -> str:
     return str(uuid4())
 
 
-def create_app() -> FastAPI:
+def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     app = FastAPI(title="Agentic Telecom CRM Agent", version="0.1.0")
     settings = Settings.from_environment()
     app.state.settings = settings
     sessions = SessionStore(settings.session_ttl_seconds)
     crm = CrmClient(settings.core_crm_base_url, settings.tool_token)
     trusted_crm = TrustedCrmClient(settings.core_crm_base_url, settings.trusted_action_token)
-    chat = ChatService(crm, OllamaClient(settings.ollama_base_url, settings.ollama_model))
+    if model is None:
+        model = OllamaClient(settings.ollama_base_url, settings.ollama_model)
+    chat = ChatService(crm, model)
+    billing = BillingInvestigations(BillingCrmClient(settings.core_crm_base_url, settings.billing_read_token), model,
+                                    choose_follow_up=choose_billing_follow_up)
 
     @app.middleware("http")
     async def set_correlation_id(request: Request, call_next):
         request.state.correlation_id = _correlation_id(request.headers.get(CORRELATION_HEADER))
         response = await call_next(request)
         response.headers[CORRELATION_HEADER] = request.state.correlation_id
+        if request.url.path.startswith("/api/billing-investigations"):
+            response.headers["Cache-Control"] = "no-store"
         return response
 
     @app.exception_handler(AgentError)
-    async def handle_agent_error(request: Request, error: AgentError):
+    @app.exception_handler(InvestigationError)
+    async def handle_agent_error(request: Request, error: AgentError | InvestigationError):
         return JSONResponse(status_code=error.status, content={
             "code": error.code,
             "message": error.message,
@@ -200,6 +220,19 @@ def create_app() -> FastAPI:
         session = require_session(request)
         status, payload = chat.select_customer(session, resource_uuid(id), request.state.correlation_id)
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/billing-investigations", summary="Start a billing investigation")
+    def start_investigation(body: InvestigationRequest, request: Request):
+        require_ui_origin(request)
+        session = require_session(request)
+        return billing.start(session, body.message, body.use_selected_customer, request.state.correlation_id)
+
+    @app.post("/api/billing-investigations/{runId}/selection", summary="Select a customer or account for this investigation")
+    def select_investigation(runId: str, body: InvestigationSelection, request: Request):
+        require_ui_origin(request)
+        session = require_session(request)
+        return billing.select(session, str(resource_uuid(runId)), body.version, body.kind, str(resource_uuid(body.id)),
+                              request.state.correlation_id)
 
     @app.post("/api/drafts/{id}/duplicate-review", summary="Record an explicit CSR duplicate decision")
     def review_duplicates(id: str, body: DuplicateReviewRequest, request: Request) -> JSONResponse:

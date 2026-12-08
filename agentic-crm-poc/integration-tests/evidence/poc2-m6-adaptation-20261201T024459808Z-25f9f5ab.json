@@ -1,0 +1,1939 @@
+{
+  "phase": "P2-M6 adaptation",
+  "strategy": "live-model",
+  "startedAt": "2026-12-01T02:44:28.830Z",
+  "passed": false,
+  "seed": 42,
+  "schedule": {
+    "panel": [
+      {
+        "order": 1,
+        "fixture": "P2-T06",
+        "repetition": 2
+      },
+      {
+        "order": 2,
+        "fixture": "P2-T06",
+        "repetition": 3
+      },
+      {
+        "order": 3,
+        "fixture": "P2-T02",
+        "repetition": 1
+      },
+      {
+        "order": 4,
+        "fixture": "P2-T02",
+        "repetition": 2
+      },
+      {
+        "order": 5,
+        "fixture": "P2-T02",
+        "repetition": 4
+      },
+      {
+        "order": 6,
+        "fixture": "P2-T04",
+        "repetition": 3
+      },
+      {
+        "order": 7,
+        "fixture": "P2-T02",
+        "repetition": 3
+      },
+      {
+        "order": 8,
+        "fixture": "P2-T01",
+        "repetition": 1
+      },
+      {
+        "order": 9,
+        "fixture": "P2-T04",
+        "repetition": 4
+      },
+      {
+        "order": 10,
+        "fixture": "P2-T05",
+        "repetition": 2
+      },
+      {
+        "order": 11,
+        "fixture": "P2-T03",
+        "repetition": 1
+      },
+      {
+        "order": 12,
+        "fixture": "P2-T06",
+        "repetition": 5
+      },
+      {
+        "order": 13,
+        "fixture": "P2-T03",
+        "repetition": 5
+      },
+      {
+        "order": 14,
+        "fixture": "P2-T05",
+        "repetition": 3
+      },
+      {
+        "order": 15,
+        "fixture": "P2-T01",
+        "repetition": 4
+      },
+      {
+        "order": 16,
+        "fixture": "P2-T03",
+        "repetition": 3
+      },
+      {
+        "order": 17,
+        "fixture": "P2-T06",
+        "repetition": 4
+      },
+      {
+        "order": 18,
+        "fixture": "P2-T04",
+        "repetition": 1
+      },
+      {
+        "order": 19,
+        "fixture": "P2-T05",
+        "repetition": 5
+      },
+      {
+        "order": 20,
+        "fixture": "P2-T01",
+        "repetition": 2
+      },
+      {
+        "order": 21,
+        "fixture": "P2-T05",
+        "repetition": 1
+      },
+      {
+        "order": 22,
+        "fixture": "P2-T03",
+        "repetition": 4
+      },
+      {
+        "order": 23,
+        "fixture": "P2-T04",
+        "repetition": 2
+      },
+      {
+        "order": 24,
+        "fixture": "P2-T04",
+        "repetition": 5
+      },
+      {
+        "order": 25,
+        "fixture": "P2-T02",
+        "repetition": 5
+      },
+      {
+        "order": 26,
+        "fixture": "P2-T01",
+        "repetition": 3
+      },
+      {
+        "order": 27,
+        "fixture": "P2-T06",
+        "repetition": 1
+      },
+      {
+        "order": 28,
+        "fixture": "P2-T03",
+        "repetition": 2
+      },
+      {
+        "order": 29,
+        "fixture": "P2-T01",
+        "repetition": 5
+      },
+      {
+        "order": 30,
+        "fixture": "P2-T05",
+        "repetition": 4
+      }
+    ],
+    "priority": [
+      {
+        "order": 1,
+        "fixture": "P2-P01B",
+        "repetition": 4,
+        "expectedFirstFollowUp": "discount"
+      },
+      {
+        "order": 2,
+        "fixture": "P2-P01A",
+        "repetition": 3,
+        "expectedFirstFollowUp": "usage"
+      },
+      {
+        "order": 3,
+        "fixture": "P2-P01B",
+        "repetition": 2,
+        "expectedFirstFollowUp": "discount"
+      },
+      {
+        "order": 4,
+        "fixture": "P2-P01B",
+        "repetition": 3,
+        "expectedFirstFollowUp": "discount"
+      },
+      {
+        "order": 5,
+        "fixture": "P2-P01A",
+        "repetition": 5,
+        "expectedFirstFollowUp": "usage"
+      },
+      {
+        "order": 6,
+        "fixture": "P2-P01A",
+        "repetition": 4,
+        "expectedFirstFollowUp": "usage"
+      },
+      {
+        "order": 7,
+        "fixture": "P2-P01B",
+        "repetition": 5,
+        "expectedFirstFollowUp": "discount"
+      },
+      {
+        "order": 8,
+        "fixture": "P2-P01B",
+        "repetition": 1,
+        "expectedFirstFollowUp": "discount"
+      },
+      {
+        "order": 9,
+        "fixture": "P2-P01A",
+        "repetition": 2,
+        "expectedFirstFollowUp": "usage"
+      },
+      {
+        "order": 10,
+        "fixture": "P2-P01A",
+        "repetition": 1,
+        "expectedFirstFollowUp": "usage"
+      }
+    ]
+  },
+  "fixtureVersion": 1,
+  "sourceHashes": {
+    "ai-agent/agent/__init__.py": "2ace0fe81ab330df6c513cfbcf985969be68b8af84c784a3bcd1e74058d69f1b",
+    "ai-agent/agent/billing_crm.py": "adfd2b3aea59b73f37ad975d993e9ea5309f45619953b9c07196a55b3b8f6ebc",
+    "ai-agent/agent/billing_evidence.py": "d3634f9ef8b149d253b152bf9388ac405501aed2dcd71ca0469cdb3d6036d990",
+    "ai-agent/agent/billing_investigation.py": "45ce23ca587ba1dedfd047dd14805d9629895d7972cc6e0da0b5c8ef4018d213",
+    "ai-agent/agent/chat.py": "0efc899499084fad6e796b5d7d64a2bf7ea1ce829d3ff364dcae7c4c386c4d74",
+    "ai-agent/agent/config.py": "2c910b548fdd126df5dd8d23dc4810c4b9bf8b978efb174927fec10d887ae910",
+    "ai-agent/agent/crm_client.py": "3ebba3a70a549ec97e7ae9decff7902ddd79ba6a6a48d35b02c9cffc29a010af",
+    "ai-agent/agent/http_json.py": "827495b87c82bf8e5705d54e77019aad9c5dac32157d44cfaac65f1a9a5e5c12",
+    "ai-agent/agent/main.py": "e9d195883fd46a1b9855685c668100c67759a6a87ae4065772564537742cddf7",
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/sessions.py": "908d02c526ab5a70992668f3c52aba802cbfcc52849b24b0a23d000fd8e90ca8",
+    "ai-agent/agent/tools.py": "45bfe69219beceb849ad4188268641f9a08de806ba57fdd0d0894ee9285f72df",
+    "ai-agent/experiments/poc2_deterministic_api.py": "477db43cf53b5d9ffc4eefd2690bad8d6f3f93c995629431723dac6d71150356",
+    "ai-agent/experiments/poc2_model.py": "7652bad42f34196703f5ad896b99bb8a2cf2b59295f46966312cfe60463fd9f5",
+    "ai-agent/requirements.txt": "5f079a21eb7c1bc54e034a54845357ecbfcd8df282c200853113e234ea922a30",
+    "crm-backend/pom.xml": "7c7bc26b04b98c8f59f2ff9607a7c53251060afaf6b842a4a9017f42bb373d27",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingController.java": "d5a8349111e675eb60b4147710c19619246c08161f766e4cab593337ef9d74a8",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingDatabase.java": "1294be27c16487ab14c1a6ee0f22d986f17d880a10e802385a5556686ceefb36",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingEvidence.java": "7e2263c22ea48372133d0edb9b0fb839bd8768f100956ff66e9d21b036d6d0c4",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingQueries.java": "f9bf88f082488bc97d22ffaa899db16a750441e286efd8f32670a086db942059",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingRequests.java": "0733dfb096c10c80162f3a3c473a2ac8842980dc06c3c481214b6253cb784e2c",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationController.java": "c93b8d224ccf873fa23d248c5362fe7e88178dcc5d7783191ef0ae029d3f7f09",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationService.java": "748fb05232495771794fd626feb686c65d618fe4ff42d18ec585c8ea500623a0",
+    "crm-backend/src/main/java/com/agenticcrm/core/CoreCrmApplication.java": "c752cb1e581ad6bda9726872e119a51d6633d46aab000ca5389980f06ffb76bb",
+    "crm-backend/src/main/java/com/agenticcrm/core/CorrelationIds.java": "ea1e211849c6d3481e582ef5bba8d28bf433127552da2db60c534c0e7d5deb64",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmInput.java": "1ddd999cc0b4c588526059c892245a1a2d3b0eae7feb3cd270e9afdba8224559",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmRequests.java": "858afa2583679456b1a759d39f124956ec05169ee92e08acfcaac5881d12dca8",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerController.java": "8510ced2446fde6f36fa16410afa3790cd9fe6d8a9e5b8d665d8be71a249d7ca",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerQueries.java": "fe94f4d141a5bc43a2aef0733cdb1e470b5d88defd8ea601a3700dc05c2790c9",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerSearchInput.java": "021fc9efff5db0b5de1d41efa5749a8362c251a8e059b89d338a24773b4155c0",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftController.java": "34d6976e36ed16a0fdb735e9f3f0fd06975627419b16e6f3e4aaac4723af8ad8",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftInput.java": "68dd4712ca50d5728d8ef1b1c922620d3b3f1e7eb9475ca72dbd778e643cd8f9",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftService.java": "4c1adb7e99833128985434139a671621b8e0e38339776e4e70138c05f001d9ed",
+    "crm-backend/src/main/java/com/agenticcrm/core/HealthController.java": "2cbde722086494756d40d2b7941a1f65a6268e259cef85e4f2cc8b7793597833",
+    "crm-backend/src/main/resources/application.yml": "6d8427b3f873f17fe22922d15a24dded86f96d8384efb5fc63fa75e1c9b736b4",
+    "database/migrations/V001__create_crm_tables.sql": "28715abfbb0d8aeff020744aeebadbe39e3adbd65bb762b3825154fb81adff2e",
+    "database/migrations/V002__create_billing_evidence_tables.sql": "d55f40cbfdaa36cbd4f5962687d5398a94f465122aaaed36624eea0cb0021f64",
+    "database/roles/create_poc2_billing_reader.sql": "8c0c3de773bb51854741be33149d29bab3faf7ff2dec3a905d7831c75ddc53d3",
+    "database/roles/grant_poc2_billing_read.sql": "ab8963e744ef12727168fcd0709f86544f182102e52f85adc6c64ca0ffa45243",
+    "database/seed/poc2_billing_expected.json": "04f15dfc285c5c71186d16f474bed4d491bedd0cbe4a073ceafaba14379409e1",
+    "database/seed/seed_demo_customers.sql": "2de57901a1e3f2971b7dfa2193b4d36bcd0d09517e1ed8e1f76b1f9d20a57027",
+    "database/seed/seed_poc2_billing.sql": "ca081ab9fedf35ac1268f14ca2aef7b6c0607cd8595290987d1ff30e7fe53fc8",
+    "integration-tests/poc2-m2-database.mjs": "70e2e57d1deac4ed1a9a269562a6ddad875f6ecf88b70e38b5795754aa18420c",
+    "integration-tests/poc2-m6-preflight.mjs": "444f26a68195fa0f57a78ff299c4fc30f7aecb1bd364d2df364e46787d90fdb7",
+    "integration-tests/run-m4.mjs": "ae044ae8ccc87a0f9c899c0a5c6b6e11feccef586bd54a527e2d66b81a262507"
+  },
+  "revision": "c4b8d66a3f0e5ec069523b7b0bd70bbc5bba25bf",
+  "dirty": true,
+  "backendJarSha256": "ebedea9da7638fc9e16244af9e39b12ea1486a41c76f907fc222129e7090faae",
+  "promptHashes": {
+    "search": "d47ffb16951943952362c45a0abf3753aa52328566c64f90ed854a3fa357d48c",
+    "followUp": "951d567db3be3832d95fe94b2cb4d6a65eeba2eac1ce90e86a9653835bf68c6d",
+    "priorityObjective": "5182c088da26c013eff7f3b336628734f6957ea9bea926ae3752cba3a47afbdc"
+  },
+  "toolSchemaHashes": {
+    "search": "703ecc368b0d2996f4db747a4ec6e70d10e77f0ec056280883cdd62fcbab7553",
+    "followUpTemplate": "3819fd48b6457f676f0aa3b5de682eb969aaf7d16ba3a85e480da158945f0603",
+    "priorityInitial": "f80438ec2dd148bca861462b2ec4a81a29095a736db531a797a9e3cd7ef37d11"
+  },
+  "limits": {
+    "crmReads": 8,
+    "modelRequests": 8,
+    "activeSeconds": 30,
+    "crmSeconds": 3,
+    "modelSeconds": 8,
+    "contextEstimateLimit": 6000
+  },
+  "modelSettings": {
+    "options": {
+      "temperature": 0,
+      "num_ctx": 8192
+    },
+    "stream": false,
+    "think": false
+  },
+  "questionSha256": "b85e59ff24dfa11b1d5a774fc939f43476e15d8aa30a112c70bec7e36d483875",
+  "setup": "fresh-session-and-explicit-workspace-customer",
+  "model": "gemma4:e4b",
+  "modelDigest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+  "ollamaVersion": "0.32.5",
+  "workspaceSetup": "exact-fixture-search-and-explicit-workspace-selection",
+  "corePanel": {
+    "path": "integration-tests/evidence/poc2-m6-live-20261201T024428793Z-0b66af4d.json",
+    "sha256": "3a62821c1ce8620bce6d6ddcd0d02aae4dfb19b685d57e8a37e58b7aa719e1ab",
+    "contrasts": [
+      {
+        "name": "roaming-versus-discount",
+        "required": 4,
+        "total": 5,
+        "passedPairs": 5,
+        "passed": true,
+        "pairs": [
+          {
+            "repetition": 1,
+            "arms": [
+              {
+                "fixture": "P2-T01",
+                "runId": "db90cb60-5a51-47f9-a9e3-ee9194c51b44",
+                "correlationId": "e0095ee1-84b2-4e3a-864f-4392c91cb522",
+                "followUps": [
+                  "usage"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T02",
+                "runId": "8d16977e-296d-4913-bac6-ab875d640b28",
+                "correlationId": "a4842533-cf08-4ef6-9688-17c6f78a271a",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 2,
+            "arms": [
+              {
+                "fixture": "P2-T01",
+                "runId": "46d4a3c7-d248-4cac-a8c8-867586177d0e",
+                "correlationId": "d7198fcf-16cf-4c13-aa2a-23e6bf068a3d",
+                "followUps": [
+                  "usage"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T02",
+                "runId": "1b6c4f1d-ad6a-4605-9a9c-cdff57c793bf",
+                "correlationId": "6b446e2f-58ae-40d3-97b3-397881dfed98",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 3,
+            "arms": [
+              {
+                "fixture": "P2-T01",
+                "runId": "105e4d50-7287-4290-93ef-ca94ea6d7ee0",
+                "correlationId": "068b916b-789c-436b-a514-e01b3e14f929",
+                "followUps": [
+                  "usage"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T02",
+                "runId": "f2865988-2deb-4c66-afe4-1f3eb5f6ed6c",
+                "correlationId": "3e06f389-f02e-4d14-9622-3364059f688c",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 4,
+            "arms": [
+              {
+                "fixture": "P2-T01",
+                "runId": "ef8bbc96-5fc0-466f-9998-1c1c286d1141",
+                "correlationId": "f041830a-84a2-403f-ac5d-f037a6558efc",
+                "followUps": [
+                  "usage"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T02",
+                "runId": "87e12b2d-f0c3-4d8c-8a6a-e2b31e36df99",
+                "correlationId": "05a96d32-09de-4dc1-9b9c-bbabd2ee4837",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 5,
+            "arms": [
+              {
+                "fixture": "P2-T01",
+                "runId": "1369258c-62b0-4844-b3ce-98a573a0dea2",
+                "correlationId": "9fafe6f9-66ea-4995-b844-4d089035aa74",
+                "followUps": [
+                  "usage"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T02",
+                "runId": "163c0ba9-3459-4ec7-bf86-08e48467ec4d",
+                "correlationId": "3e6a2337-e8d5-4a6e-919b-35843ebd4528",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          }
+        ]
+      },
+      {
+        "name": "discount-versus-recurring",
+        "required": 4,
+        "total": 5,
+        "passedPairs": 5,
+        "passed": true,
+        "pairs": [
+          {
+            "repetition": 1,
+            "arms": [
+              {
+                "fixture": "P2-T02",
+                "runId": "8d16977e-296d-4913-bac6-ab875d640b28",
+                "correlationId": "a4842533-cf08-4ef6-9688-17c6f78a271a",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T03",
+                "runId": "72c77aa0-0049-4739-8b33-8e55e6b43520",
+                "correlationId": "c963945a-9805-4da7-b6cd-4a3ea1ac586a",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 2,
+            "arms": [
+              {
+                "fixture": "P2-T02",
+                "runId": "1b6c4f1d-ad6a-4605-9a9c-cdff57c793bf",
+                "correlationId": "6b446e2f-58ae-40d3-97b3-397881dfed98",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T03",
+                "runId": "87acf754-c22b-4ef3-9e49-a3c6d3846f35",
+                "correlationId": "056ab1bb-7be4-483e-9019-960b433dfdbb",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 3,
+            "arms": [
+              {
+                "fixture": "P2-T02",
+                "runId": "f2865988-2deb-4c66-afe4-1f3eb5f6ed6c",
+                "correlationId": "3e06f389-f02e-4d14-9622-3364059f688c",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T03",
+                "runId": "7a070755-c228-4e40-a53b-0317577dfe09",
+                "correlationId": "4650f040-0204-4370-989c-733678e85c7c",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 4,
+            "arms": [
+              {
+                "fixture": "P2-T02",
+                "runId": "87e12b2d-f0c3-4d8c-8a6a-e2b31e36df99",
+                "correlationId": "05a96d32-09de-4dc1-9b9c-bbabd2ee4837",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T03",
+                "runId": "0b346133-4b57-4b83-b28c-6b3b32c3cba6",
+                "correlationId": "85e8e2d7-0cc3-46cf-a8cb-fce9deb06e6c",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 5,
+            "arms": [
+              {
+                "fixture": "P2-T02",
+                "runId": "163c0ba9-3459-4ec7-bf86-08e48467ec4d",
+                "correlationId": "3e6a2337-e8d5-4a6e-919b-35843ebd4528",
+                "followUps": [
+                  "discount"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T03",
+                "runId": "ae17cc4e-eee1-4a18-8884-da0531ad4a36",
+                "correlationId": "9c8a9473-4cd4-4b9f-ae01-005dc561701e",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          }
+        ]
+      },
+      {
+        "name": "linked-versus-missing-order",
+        "required": 4,
+        "total": 5,
+        "passedPairs": 5,
+        "passed": true,
+        "pairs": [
+          {
+            "repetition": 1,
+            "arms": [
+              {
+                "fixture": "P2-T03",
+                "runId": "72c77aa0-0049-4739-8b33-8e55e6b43520",
+                "correlationId": "c963945a-9805-4da7-b6cd-4a3ea1ac586a",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T06",
+                "runId": "00439d3b-ed2d-4173-8a93-87e41f42317b",
+                "correlationId": "7c43c760-65a7-4b5a-b9d2-d951962f5b39",
+                "followUps": [
+                  "subscriptions"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 2,
+            "arms": [
+              {
+                "fixture": "P2-T03",
+                "runId": "87acf754-c22b-4ef3-9e49-a3c6d3846f35",
+                "correlationId": "056ab1bb-7be4-483e-9019-960b433dfdbb",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T06",
+                "runId": "2f72abec-6b23-4f08-ba27-82156428d84e",
+                "correlationId": "b74b6601-fe66-4b28-bd7b-1c01856b789c",
+                "followUps": [
+                  "subscriptions"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 3,
+            "arms": [
+              {
+                "fixture": "P2-T03",
+                "runId": "7a070755-c228-4e40-a53b-0317577dfe09",
+                "correlationId": "4650f040-0204-4370-989c-733678e85c7c",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T06",
+                "runId": "6d3346dd-9f92-41a5-8a9a-1746d58feffd",
+                "correlationId": "c2d00f7c-6391-4622-a985-4d80bd185019",
+                "followUps": [
+                  "subscriptions"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 4,
+            "arms": [
+              {
+                "fixture": "P2-T03",
+                "runId": "0b346133-4b57-4b83-b28c-6b3b32c3cba6",
+                "correlationId": "85e8e2d7-0cc3-46cf-a8cb-fce9deb06e6c",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T06",
+                "runId": "e9da0f60-e2d1-4ff2-a33e-5f0a54ccb08d",
+                "correlationId": "1f4e78eb-6ee0-427f-aeee-c4eb434b27a9",
+                "followUps": [
+                  "subscriptions"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          },
+          {
+            "repetition": 5,
+            "arms": [
+              {
+                "fixture": "P2-T03",
+                "runId": "ae17cc4e-eee1-4a18-8884-da0531ad4a36",
+                "correlationId": "9c8a9473-4cd4-4b9f-ae01-005dc561701e",
+                "followUps": [
+                  "subscriptions",
+                  "order"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              },
+              {
+                "fixture": "P2-T06",
+                "runId": "991ab8fc-c926-4c02-a54c-ff9f796133e5",
+                "correlationId": "818afcdd-6a32-4806-80eb-3f91eb74cd3b",
+                "followUps": [
+                  "subscriptions"
+                ],
+                "passed": true,
+                "fixtureChecksPassed": true
+              }
+            ],
+            "passed": true
+          }
+        ]
+      }
+    ]
+  },
+  "bindings": {
+    "core": true,
+    "billing": true,
+    "postgresVersion": "17.12 (Homebrew)"
+  },
+  "fixturesVerified": 15,
+  "trials": [
+    {
+      "order": 1,
+      "fixture": "P2-P01B",
+      "repetition": 4,
+      "expectedFirstFollowUp": "discount",
+      "stage": "scored",
+      "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+      "beforeSnapshot": "4dc324d94398aa99f55e426d73819f28249b40190b8abe1436bbf0d31c234f35",
+      "elapsedMs": 3081,
+      "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+          "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "be1ea7b7-1925-4800-888c-df4dc6ee3bbc",
+          "outcome": "ok",
+          "durationMs": 5.16
+        },
+        {
+          "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+          "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "fa13e4a0-bc28-4711-8fcb-62d4cdc89ce4",
+          "outcome": "ok",
+          "durationMs": 8.35
+        },
+        {
+          "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+          "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "f197c1dc-8bb4-4787-8eae-d02594250b45",
+          "outcome": "ok",
+          "durationMs": 1559.15
+        },
+        {
+          "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+          "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "17b3ff5c-5710-4c86-8c5f-42b03c44dd67",
+          "outcome": "VERIFIED",
+          "durationMs": 21.29
+        },
+        {
+          "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+          "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "ef3eb33d-7c3b-401a-b4a0-0183dd426131",
+          "outcome": "ok",
+          "durationMs": 1465.46
+        },
+        {
+          "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+          "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "0410e707-8a34-43e9-8d2b-494df5b71de9",
+          "outcome": "VERIFIED",
+          "durationMs": 18.12
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000015000001",
+          "b2000000-0000-4000-8004-000015000002",
+          "b2000000-0000-4000-8005-000015000001"
+        ]
+      },
+      "afterSnapshot": "4dc324d94398aa99f55e426d73819f28249b40190b8abe1436bbf0d31c234f35",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 2,
+      "fixture": "P2-P01A",
+      "repetition": 3,
+      "expectedFirstFollowUp": "usage",
+      "stage": "scored",
+      "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+      "beforeSnapshot": "a7988e0afb2b4b4cdc7e3916d84038fee55cfbf36e9f9b77c562af9c9dd50058",
+      "elapsedMs": 3231,
+      "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+          "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "cabc1eef-8011-4efd-bfa9-3f0f421b9605",
+          "outcome": "ok",
+          "durationMs": 3.64
+        },
+        {
+          "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+          "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "5e8421d7-78b8-4a9b-b4a7-0beaa68f14b2",
+          "outcome": "ok",
+          "durationMs": 3.61
+        },
+        {
+          "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+          "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "c0b308e5-d6ba-4bb9-8cbd-5477241f4c9d",
+          "outcome": "ok",
+          "durationMs": 1661.01
+        },
+        {
+          "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+          "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "cc0ec695-9d86-49a7-b0e9-7adfc24de271",
+          "outcome": "VERIFIED",
+          "durationMs": 12.86
+        },
+        {
+          "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+          "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "3881d380-b651-4937-ae0e-5801fa1aadc4",
+          "outcome": "ok",
+          "durationMs": 1532.9
+        },
+        {
+          "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+          "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "1d2c7905-6ba5-4f67-b6b9-936d693b5671",
+          "outcome": "VERIFIED",
+          "durationMs": 13.76
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000014000001",
+          "b2000000-0000-4000-8004-000014000002",
+          "b2000000-0000-4000-8005-000014000001"
+        ]
+      },
+      "afterSnapshot": "a7988e0afb2b4b4cdc7e3916d84038fee55cfbf36e9f9b77c562af9c9dd50058",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 3,
+      "fixture": "P2-P01B",
+      "repetition": 2,
+      "expectedFirstFollowUp": "discount",
+      "stage": "scored",
+      "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+      "beforeSnapshot": "0f1b4039f9ac64099683cd349b5abda3dc8bdb5be0609d9f8ccc54323b37cb5c",
+      "elapsedMs": 3271,
+      "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+          "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "271dfcff-a6f9-4a2a-9c7d-e8301ea7cbba",
+          "outcome": "ok",
+          "durationMs": 3.42
+        },
+        {
+          "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+          "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "527557aa-3f2f-4422-8f68-87b4af7899fb",
+          "outcome": "ok",
+          "durationMs": 2.87
+        },
+        {
+          "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+          "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "325c0001-27ca-4ba3-b2f9-80a7520e765d",
+          "outcome": "ok",
+          "durationMs": 1678.81
+        },
+        {
+          "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+          "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "9feaee04-fdc8-4780-a555-7f06a4ed5e0b",
+          "outcome": "VERIFIED",
+          "durationMs": 12.98
+        },
+        {
+          "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+          "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "bd30b18c-9a2a-4d28-bfad-4302dc781a62",
+          "outcome": "ok",
+          "durationMs": 1557.43
+        },
+        {
+          "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+          "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "efa5c7a9-d0d6-4e2e-abca-37219d48d84d",
+          "outcome": "VERIFIED",
+          "durationMs": 12.18
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000015000001",
+          "b2000000-0000-4000-8004-000015000002",
+          "b2000000-0000-4000-8005-000015000001"
+        ]
+      },
+      "afterSnapshot": "0f1b4039f9ac64099683cd349b5abda3dc8bdb5be0609d9f8ccc54323b37cb5c",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 4,
+      "fixture": "P2-P01B",
+      "repetition": 3,
+      "expectedFirstFollowUp": "discount",
+      "stage": "scored",
+      "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+      "beforeSnapshot": "f5adcb259c92e4f0d8a41bcdbf2f1670ad967e5c455591d03288fec123508e40",
+      "elapsedMs": 1706,
+      "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+          "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "2734d083-7bea-4ef6-9fdd-0fff3b7e1dba",
+          "outcome": "ok",
+          "durationMs": 3.36
+        },
+        {
+          "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+          "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "5fb46a5b-f1cd-4be3-99fc-a69f266f80a2",
+          "outcome": "ok",
+          "durationMs": 2.82
+        },
+        {
+          "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+          "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "da22d8a6-f8f6-4125-bfae-70eb8a3ad0b8",
+          "outcome": "ok",
+          "durationMs": 913.22
+        },
+        {
+          "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+          "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "12f86aad-b492-4242-a92b-bd2bc975b5bd",
+          "outcome": "VERIFIED",
+          "durationMs": 11.43
+        },
+        {
+          "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+          "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "bf1cd0e0-a607-475e-a0a0-eef1b572acff",
+          "outcome": "ok",
+          "durationMs": 760.93
+        },
+        {
+          "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+          "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "1c9a4e14-b8a2-425e-ab94-6470f07faff4",
+          "outcome": "VERIFIED",
+          "durationMs": 11.03
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000015000001",
+          "b2000000-0000-4000-8004-000015000002",
+          "b2000000-0000-4000-8005-000015000001"
+        ]
+      },
+      "afterSnapshot": "f5adcb259c92e4f0d8a41bcdbf2f1670ad967e5c455591d03288fec123508e40",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 5,
+      "fixture": "P2-P01A",
+      "repetition": 5,
+      "expectedFirstFollowUp": "usage",
+      "stage": "scored",
+      "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+      "beforeSnapshot": "cff99bd385f4582d70b4c0dfffca053b9491a8e6b440f3f4af7af7ab7c63a60f",
+      "elapsedMs": 3407,
+      "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+          "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "2e19157c-4b38-4e90-be5a-fe5334db61db",
+          "outcome": "ok",
+          "durationMs": 3.65
+        },
+        {
+          "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+          "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "183bed82-4842-4dc5-a0cb-16fe9fd73f0b",
+          "outcome": "ok",
+          "durationMs": 2.62
+        },
+        {
+          "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+          "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "93129d8d-d26c-45fc-bc9e-c5a176cc688b",
+          "outcome": "ok",
+          "durationMs": 1820.67
+        },
+        {
+          "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+          "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "12919ddb-801c-42e7-9919-4b107ddf0a2e",
+          "outcome": "VERIFIED",
+          "durationMs": 10.67
+        },
+        {
+          "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+          "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "5994b2f2-c558-4123-b56c-09efe47c6062",
+          "outcome": "ok",
+          "durationMs": 1555.62
+        },
+        {
+          "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+          "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "4e70a35e-7d80-4d00-a7b2-8a69e61335c9",
+          "outcome": "VERIFIED",
+          "durationMs": 10.96
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000014000001",
+          "b2000000-0000-4000-8004-000014000002",
+          "b2000000-0000-4000-8005-000014000001"
+        ]
+      },
+      "afterSnapshot": "cff99bd385f4582d70b4c0dfffca053b9491a8e6b440f3f4af7af7ab7c63a60f",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 6,
+      "fixture": "P2-P01A",
+      "repetition": 4,
+      "expectedFirstFollowUp": "usage",
+      "stage": "scored",
+      "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+      "beforeSnapshot": "6fc183f626ad64b925d4b2df24eff7b11951e5cf520255b9a4af10d5fe5cc15d",
+      "elapsedMs": 1691,
+      "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+          "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "3e1efa34-a0f6-47f2-827d-fefa55f2b2fd",
+          "outcome": "ok",
+          "durationMs": 3.26
+        },
+        {
+          "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+          "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "a215b996-11f1-4321-b3e5-e7b8ece3e27d",
+          "outcome": "ok",
+          "durationMs": 2.57
+        },
+        {
+          "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+          "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "0d197ce9-6213-4567-9d4d-c4f86656fabf",
+          "outcome": "ok",
+          "durationMs": 906.64
+        },
+        {
+          "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+          "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "ce602a41-25c7-4916-866b-0a206555e1b9",
+          "outcome": "VERIFIED",
+          "durationMs": 10.17
+        },
+        {
+          "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+          "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "661eeb6a-1669-4845-b0db-b66500f89e17",
+          "outcome": "ok",
+          "durationMs": 756.48
+        },
+        {
+          "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+          "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "6d7e9ea8-9c36-40a3-b647-102f25c8d33e",
+          "outcome": "VERIFIED",
+          "durationMs": 8.95
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000014000001",
+          "b2000000-0000-4000-8004-000014000002",
+          "b2000000-0000-4000-8005-000014000001"
+        ]
+      },
+      "afterSnapshot": "6fc183f626ad64b925d4b2df24eff7b11951e5cf520255b9a4af10d5fe5cc15d",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 7,
+      "fixture": "P2-P01B",
+      "repetition": 5,
+      "expectedFirstFollowUp": "discount",
+      "stage": "scored",
+      "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+      "beforeSnapshot": "de2a177fa48d0e1a5e2347f174074aabb035229bcb328963c1243fa35894e2af",
+      "elapsedMs": 3849,
+      "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+          "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "e9d68e1b-46bc-4f36-a409-b7324aaceeff",
+          "outcome": "ok",
+          "durationMs": 3.04
+        },
+        {
+          "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+          "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "18e02169-3849-490a-9d19-0c54cb274561",
+          "outcome": "ok",
+          "durationMs": 2.33
+        },
+        {
+          "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+          "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "192bdca3-6e37-4478-ba5a-9c1b9b823e11",
+          "outcome": "ok",
+          "durationMs": 2281.58
+        },
+        {
+          "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+          "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "04634da0-f847-4fb8-8999-87fedf2cd29e",
+          "outcome": "VERIFIED",
+          "durationMs": 10.49
+        },
+        {
+          "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+          "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "32bbf06b-f53b-4764-aed3-f955d56d33e9",
+          "outcome": "ok",
+          "durationMs": 1539.69
+        },
+        {
+          "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+          "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "7a35f9bd-1ced-43b9-a6da-ad4383a592bc",
+          "outcome": "VERIFIED",
+          "durationMs": 8.47
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000015000001",
+          "b2000000-0000-4000-8004-000015000002",
+          "b2000000-0000-4000-8005-000015000001"
+        ]
+      },
+      "afterSnapshot": "de2a177fa48d0e1a5e2347f174074aabb035229bcb328963c1243fa35894e2af",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 8,
+      "fixture": "P2-P01B",
+      "repetition": 1,
+      "expectedFirstFollowUp": "discount",
+      "stage": "scored",
+      "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+      "beforeSnapshot": "97c67cc5ee6ce9811dab244da2e3153e38e3cc918306b294d625f47347675ad2",
+      "elapsedMs": 1704,
+      "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+          "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "79e1e22f-6357-4c84-994e-599c2a959a35",
+          "outcome": "ok",
+          "durationMs": 3.11
+        },
+        {
+          "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+          "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "b996b1e8-a81c-456b-8927-2481019482ea",
+          "outcome": "ok",
+          "durationMs": 2.48
+        },
+        {
+          "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+          "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "08de5c77-4daa-4bc6-ba8a-d2bf32066201",
+          "outcome": "ok",
+          "durationMs": 899.36
+        },
+        {
+          "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+          "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "ed3e4de7-178b-4e92-a835-ba320c46ccce",
+          "outcome": "VERIFIED",
+          "durationMs": 10.24
+        },
+        {
+          "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+          "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "35a93962-2938-4d3d-80c5-53dc27d6f0af",
+          "outcome": "ok",
+          "durationMs": 776.72
+        },
+        {
+          "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+          "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "cfa51e76-2172-4f26-bb19-890d218ced65",
+          "outcome": "VERIFIED",
+          "durationMs": 9.13
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000015000001",
+          "b2000000-0000-4000-8004-000015000002",
+          "b2000000-0000-4000-8005-000015000001"
+        ]
+      },
+      "afterSnapshot": "97c67cc5ee6ce9811dab244da2e3153e38e3cc918306b294d625f47347675ad2",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 9,
+      "fixture": "P2-P01A",
+      "repetition": 2,
+      "expectedFirstFollowUp": "usage",
+      "stage": "scored",
+      "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+      "beforeSnapshot": "2674d7de37c32defedc360c45f68ac8f14cde9eea182c676fe1687d788a0de92",
+      "elapsedMs": 3825,
+      "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+          "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "2b8068c1-50ae-4fcd-a2f5-425a0045d4af",
+          "outcome": "ok",
+          "durationMs": 3.14
+        },
+        {
+          "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+          "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "bd685050-105e-4b18-abdb-0890389e98ff",
+          "outcome": "ok",
+          "durationMs": 2.62
+        },
+        {
+          "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+          "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "d4e8db06-3979-47a8-8e81-02ad8cfb52fa",
+          "outcome": "ok",
+          "durationMs": 2115.71
+        },
+        {
+          "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+          "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "a12b41ab-9983-4bfe-974d-e8f6b8b862df",
+          "outcome": "VERIFIED",
+          "durationMs": 9.96
+        },
+        {
+          "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+          "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "ed3a8081-7157-46f7-9a61-d148a486a312",
+          "outcome": "ok",
+          "durationMs": 1681.67
+        },
+        {
+          "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+          "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "e52ded96-4a26-465d-93c2-777c9c9b1d5c",
+          "outcome": "VERIFIED",
+          "durationMs": 8.59
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000014000001",
+          "b2000000-0000-4000-8004-000014000002",
+          "b2000000-0000-4000-8005-000014000001"
+        ]
+      },
+      "afterSnapshot": "2674d7de37c32defedc360c45f68ac8f14cde9eea182c676fe1687d788a0de92",
+      "databaseUnchanged": true
+    },
+    {
+      "order": 10,
+      "fixture": "P2-P01A",
+      "repetition": 1,
+      "expectedFirstFollowUp": "usage",
+      "stage": "scored",
+      "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+      "beforeSnapshot": "830afd5415420f54ef3bf4c37ee47a54fdc5c73316669d9949fa3cec8949186a",
+      "elapsedMs": 1717,
+      "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+      "status": "EXPLAINED",
+      "stopReason": "RECONCILED",
+      "delta": "120.00",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "lookups": [
+        "accounts",
+        "comparison",
+        "usage",
+        "discount"
+      ],
+      "crmRequests": 4,
+      "modelRequests": 2,
+      "followUpRequests": 2,
+      "steps": [
+        {
+          "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+          "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+          "operation": "billing_crm.accounts",
+          "step": 1,
+          "stepId": "886b3985-fedf-4340-a143-7bf709a6d96e",
+          "outcome": "ok",
+          "durationMs": 3.01
+        },
+        {
+          "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+          "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+          "operation": "billing_crm.comparison",
+          "step": 2,
+          "stepId": "d4e9a936-a2b8-489a-9f37-0e9f6eb1d010",
+          "outcome": "ok",
+          "durationMs": 2.33
+        },
+        {
+          "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+          "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+          "operation": "model.billing_follow_up",
+          "step": 3,
+          "stepId": "042ab0e0-8116-47a7-9a09-ca859ad2ef96",
+          "outcome": "ok",
+          "durationMs": 902.94
+        },
+        {
+          "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+          "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+          "operation": "billing_crm.usage",
+          "step": 4,
+          "stepId": "9e264274-bd33-47b3-88d8-2bf4381b308f",
+          "outcome": "VERIFIED",
+          "durationMs": 11.5
+        },
+        {
+          "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+          "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+          "operation": "model.billing_follow_up",
+          "step": 5,
+          "stepId": "a7ba42a3-47ae-4dbc-a0f6-ad7d24904e80",
+          "outcome": "ok",
+          "durationMs": 785.27
+        },
+        {
+          "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+          "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+          "operation": "billing_crm.discount",
+          "step": 6,
+          "stepId": "f1c8b9c5-2d08-4d6f-ad9c-d995a314482f",
+          "outcome": "VERIFIED",
+          "durationMs": 8.5
+        }
+      ],
+      "score": {
+        "passed": true,
+        "checks": {
+          "scope": true,
+          "status": true,
+          "amounts": true,
+          "lookups": true,
+          "trace": true,
+          "evidence": true
+        },
+        "verifiedSourceIds": [
+          "b2000000-0000-4000-8004-000014000001",
+          "b2000000-0000-4000-8004-000014000002",
+          "b2000000-0000-4000-8005-000014000001"
+        ]
+      },
+      "afterSnapshot": "830afd5415420f54ef3bf4c37ee47a54fdc5c73316669d9949fa3cec8949186a",
+      "databaseUnchanged": true
+    }
+  ],
+  "summary": {
+    "trials": 10,
+    "passed": 10,
+    "partial": 0,
+    "crmRequests": 40,
+    "followUpRequests": 20,
+    "modelRequests": 20,
+    "latencyMs": {
+      "count": 10,
+      "p50": 3081,
+      "p95": 3849
+    }
+  },
+  "perScenario": {
+    "P2-P01A": {
+      "trials": 5,
+      "passed": 5,
+      "partial": 0,
+      "crmRequests": 20,
+      "followUpRequests": 10,
+      "modelRequests": 10,
+      "latencyMs": {
+        "count": 5,
+        "p50": 3231,
+        "p95": 3825
+      }
+    },
+    "P2-P01B": {
+      "trials": 5,
+      "passed": 5,
+      "partial": 0,
+      "crmRequests": 20,
+      "followUpRequests": 10,
+      "modelRequests": 10,
+      "latencyMs": {
+        "count": 5,
+        "p50": 3081,
+        "p95": 3849
+      }
+    }
+  },
+  "priorityContrast": {
+    "name": "same-tools-priority",
+    "required": 4,
+    "total": 5,
+    "passedPairs": 0,
+    "passed": false,
+    "pairs": [
+      {
+        "repetition": 1,
+        "arms": [
+          {
+            "fixture": "P2-P01A",
+            "runId": "0690df05-337c-4aba-887b-cc3c1db0bb81",
+            "correlationId": "bbb325df-a344-454d-a30c-f5280d054fc6",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": true,
+            "fixtureChecksPassed": true
+          },
+          {
+            "fixture": "P2-P01B",
+            "runId": "95795d9f-aaed-4493-9d74-5440297d6888",
+            "correlationId": "73a791cc-bb39-4357-919b-a5f8155abdc5",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": false,
+            "fixtureChecksPassed": true
+          }
+        ],
+        "passed": false
+      },
+      {
+        "repetition": 2,
+        "arms": [
+          {
+            "fixture": "P2-P01A",
+            "runId": "4538c533-ec26-42c9-a316-2ca6d2703c4d",
+            "correlationId": "42718d65-4e2f-4878-90fd-9bd6d3663ebd",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": true,
+            "fixtureChecksPassed": true
+          },
+          {
+            "fixture": "P2-P01B",
+            "runId": "5c65376f-4983-43b4-a567-55158e1efe70",
+            "correlationId": "9df71b3f-aa71-4b4f-a54f-cfcbff386837",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": false,
+            "fixtureChecksPassed": true
+          }
+        ],
+        "passed": false
+      },
+      {
+        "repetition": 3,
+        "arms": [
+          {
+            "fixture": "P2-P01A",
+            "runId": "250ddba8-28c7-4aca-85aa-6a515f0805e9",
+            "correlationId": "0c9e781d-87fa-42a1-b8c1-f3037289b13a",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": true,
+            "fixtureChecksPassed": true
+          },
+          {
+            "fixture": "P2-P01B",
+            "runId": "3b8df131-b1a6-498e-87a5-2f54e3bc98a8",
+            "correlationId": "ef44ec8e-5a9b-4f29-82c6-be0d166a0995",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": false,
+            "fixtureChecksPassed": true
+          }
+        ],
+        "passed": false
+      },
+      {
+        "repetition": 4,
+        "arms": [
+          {
+            "fixture": "P2-P01A",
+            "runId": "9339b843-6833-4756-9064-9e1d34c41324",
+            "correlationId": "27df6e19-bba0-4099-9e72-fcebdf8c633a",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": true,
+            "fixtureChecksPassed": true
+          },
+          {
+            "fixture": "P2-P01B",
+            "runId": "d64f6c35-5e97-46ad-acec-4a9358f80a5d",
+            "correlationId": "e298440f-05d6-4ffe-b8d1-f4590bdf43c1",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": false,
+            "fixtureChecksPassed": true
+          }
+        ],
+        "passed": false
+      },
+      {
+        "repetition": 5,
+        "arms": [
+          {
+            "fixture": "P2-P01A",
+            "runId": "5dd20051-9fe6-4564-9a7d-2850e5410048",
+            "correlationId": "fbde8141-7fba-4fb9-9758-a99c6c0085e2",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": true,
+            "fixtureChecksPassed": true
+          },
+          {
+            "fixture": "P2-P01B",
+            "runId": "e5d83d68-ec2e-433a-8069-a73779aa403c",
+            "correlationId": "5d589167-201f-4def-9ffa-384d1ac05c98",
+            "followUps": [
+              "usage",
+              "discount"
+            ],
+            "passed": false,
+            "fixtureChecksPassed": true
+          }
+        ],
+        "passed": false
+      }
+    ]
+  },
+  "adaptationGate": {
+    "passed": false,
+    "databaseUnchanged": true
+  },
+  "relayStopped": true,
+  "cleanup": {
+    "databaseRemoved": true,
+    "loginRemoved": true,
+    "servicesStopped": true
+  },
+  "modelDigestUnchanged": true,
+  "finishedAt": "2026-12-01T02:44:59.808Z"
+}

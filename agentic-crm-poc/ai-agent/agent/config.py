@@ -12,6 +12,7 @@ class Settings:
     ui_origin: str
     session_ttl_seconds: int
     ollama_model: str
+    billing_read_token: str = field(default="", repr=False)
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -20,7 +21,9 @@ class Settings:
             raise ValueError("CRM_UI_ORIGIN must contain only a scheme, host, and optional port.")
         token = _service_token("CRM_TOOL_TOKEN")
         trusted = _service_token("CRM_TRUSTED_ACTION_TOKEN")
-        if trusted and trusted == token:
+        billing = _service_token("CRM_BILLING_READ_TOKEN")
+        configured = [value for value in (token, trusted, billing) if value]
+        if len(set(configured)) != len(configured):
             raise ValueError("CRM service tokens must be different.")
         try:
             ttl = int(environ.get("CRM_SESSION_TTL_SECONDS", "3600"))
@@ -36,6 +39,7 @@ class Settings:
             ui_origin=ui_origin,
             session_ttl_seconds=ttl,
             ollama_model=environ.get("OLLAMA_MODEL", "gemma4:e4b").strip() or "gemma4:e4b",
+            billing_read_token=billing,
         )
 
 

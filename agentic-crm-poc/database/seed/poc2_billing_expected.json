@@ -1,0 +1,96 @@
+{
+  "fixtureVersion": 1,
+  "currency": "INR",
+  "changeFields": ["previousAmount", "currentAmount", "changeAmount"],
+  "cases": {
+    "P2-T01": {
+      "accountRef": "BA-000031", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "drafts": {"2026-11-01": "720.00"},
+      "changes": {"roaming": ["0.00", "120.00", "120.00"]},
+      "sources": {"usage": ["60.00", "60.00"]}, "confirmed": ["roaming"],
+      "status": "EXPLAINED", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    },
+    "P2-T02": {
+      "accountRef": "BA-000032", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"discount": ["-120.00", "0.00", "120.00"]},
+      "sources": {"discount": "-120.00"}, "confirmed": ["discount"],
+      "status": "EXPLAINED", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    },
+    "P2-T03": {
+      "accountRef": "BA-000033", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"plan": ["500.00", "620.00", "120.00"]},
+      "sources": {"snapshots": ["500.00", "620.00"], "order": "COMPLETED"}, "confirmed": ["plan"],
+      "status": "EXPLAINED", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    },
+    "P2-T04": {
+      "accountRef": "BA-000034", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"roaming": ["0.00", "80.00", "80.00"], "discount": ["-40.00", "0.00", "40.00"]},
+      "sources": {"usage": ["40.00", "40.00"], "discount": "-40.00"}, "confirmed": ["roaming", "discount"],
+      "status": "EXPLAINED", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    },
+    "P2-T05": {
+      "accountRef": "BA-000035", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"roaming": ["0.00", "150.00", "150.00"], "plan": ["550.00", "500.00", "-50.00"], "other": ["0.00", "20.00", "20.00"]},
+      "sources": {"usage": ["75.00", "75.00"], "snapshots": ["550.00", "500.00"], "order": "COMPLETED"}, "confirmed": ["roaming", "plan"],
+      "status": "PARTIAL", "delta": "120.00", "explainedDelta": "100.00", "unexplainedDelta": "20.00"
+    },
+    "P2-T06": {
+      "accountRef": "BA-000036", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"plan": ["500.00", "620.00", "120.00"]},
+      "sources": {"snapshots": ["500.00", "620.00"]}, "confirmed": [],
+      "status": "PARTIAL", "delta": "120.00", "explainedDelta": "0.00", "unexplainedDelta": "120.00"
+    },
+    "P2-T07-ZERO": {
+      "accountRef": "BA-000037", "invoices": {"2026-09-01": "600.00", "2026-10-01": "600.00"},
+      "changes": {"roaming": ["0.00", "40.00", "40.00"], "other": ["40.00", "0.00", "-40.00"]},
+      "sources": {"usage": ["20.00", "20.00"]}, "confirmed": [],
+      "status": "NO_INCREASE", "reason": "NO_DISCREPANCY", "delta": "0.00", "explainedDelta": null, "unexplainedDelta": null
+    },
+    "P2-T07-NEGATIVE": {
+      "accountRef": "BA-000038", "invoices": {"2026-09-01": "600.00", "2026-10-01": "560.00"},
+      "changes": {"roaming": ["40.00", "0.00", "-40.00"]},
+      "sources": {"usage": ["20.00", "20.00"]}, "confirmed": [],
+      "status": "NO_INCREASE", "reason": "BILL_DECREASED", "delta": "-40.00", "explainedDelta": null, "unexplainedDelta": null
+    },
+    "P2-T10-MISSING": {
+      "accountRef": "BA-000039", "invoices": {"2026-10-01": "720.00"},
+      "changes": null, "sources": {"usage": ["60.00", "60.00"]}, "confirmed": [],
+      "status": "INCONCLUSIVE", "reason": "MISSING_INVOICE", "delta": null, "explainedDelta": null, "unexplainedDelta": null
+    },
+    "P2-T10-GAP": {
+      "accountRef": "BA-000040", "invoices": {"2026-08-01": "600.00", "2026-10-01": "720.00"},
+      "changes": null, "sources": {"usage": ["60.00", "60.00"]}, "confirmed": [],
+      "status": "INCONCLUSIVE", "reason": "NONCONSECUTIVE_PERIODS", "delta": null, "explainedDelta": null, "unexplainedDelta": null
+    },
+    "P2-T11-USAGE": {
+      "accountRef": "BA-000041", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"roaming": ["0.00", "120.00", "120.00"]},
+      "sources": {"usage": ["60.00", "50.00"]}, "confirmed": [],
+      "status": "PARTIAL", "delta": "120.00", "explainedDelta": "0.00", "unexplainedDelta": "120.00"
+    },
+    "P2-T11-PENDING": {
+      "accountRef": "BA-000042", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"plan": ["500.00", "620.00", "120.00"]},
+      "sources": {"snapshots": ["500.00", "620.00"], "order": "PENDING"}, "confirmed": [],
+      "status": "PARTIAL", "delta": "120.00", "explainedDelta": "0.00", "unexplainedDelta": "120.00"
+    },
+    "P2-T12": {
+      "accountRef": "BA-000043", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"roaming": ["0.00", "120.00", "120.00"], "other": ["0.00", "30.00", "30.00"], "offset": ["30.00", "0.00", "-30.00"]},
+      "sources": {"usage": ["60.00", "60.00"]}, "confirmed": ["roaming"],
+      "status": "PARTIAL", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    },
+    "P2-P01A": {
+      "accountRef": "BA-000044", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"roaming": ["0.00", "90.00", "90.00"], "discount": ["-30.00", "0.00", "30.00"]},
+      "sources": {"usage": ["45.00", "45.00"], "discount": "-30.00"}, "confirmed": ["roaming", "discount"],
+      "status": "EXPLAINED", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    },
+    "P2-P01B": {
+      "accountRef": "BA-000045", "invoices": {"2026-09-01": "600.00", "2026-10-01": "720.00"},
+      "changes": {"roaming": ["0.00", "30.00", "30.00"], "discount": ["-90.00", "0.00", "90.00"]},
+      "sources": {"usage": ["15.00", "15.00"], "discount": "-90.00"}, "confirmed": ["roaming", "discount"],
+      "status": "EXPLAINED", "delta": "120.00", "explainedDelta": "120.00", "unexplainedDelta": "0.00"
+    }
+  }
+}

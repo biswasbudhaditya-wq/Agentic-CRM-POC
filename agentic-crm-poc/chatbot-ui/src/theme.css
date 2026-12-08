@@ -1,11 +1,13 @@
 :root {
   --ink-wash-charcoal: #4A4A4A;
   --ink-wash-gray: #CBCBCB;
-  --ink-wash-ivory: #FFFFE3;
+  --ink-wash-deep-blue: #17365D;
+  --ink-wash-white: #FFFFFF;
   --ink-wash-slate: #6D8196;
+  --ink-wash-sky: #E2F1FC;
 
   color: var(--ink-wash-charcoal);
-  background: color-mix(in srgb, var(--ink-wash-ivory) 38%, white);
+  background: var(--ink-wash-sky);
   font-family: "Helvetica Neue", Arial, sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;

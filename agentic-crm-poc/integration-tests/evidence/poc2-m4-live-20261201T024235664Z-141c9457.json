@@ -1,0 +1,315 @@
+{
+  "model": "gemma4:e4b",
+  "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+  "ollamaVersion": "0.32.5",
+  "startedAt": "2026-12-01T02:42:18.980Z",
+  "passed": true,
+  "cases": [
+    {
+      "fixture": "P2-T04",
+      "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "outcome": [
+        "discount",
+        "usage"
+      ],
+      "steps": [
+        {
+          "operation": "model.customer_search",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "3e4da2cb-9ac9-4d74-8e6d-dcf0054ede39",
+          "stepId": "602c5528-9ea9-4bcc-9f17-83d460569bdb",
+          "step": 1,
+          "outcome": "ok",
+          "durationMs": 1346.73
+        },
+        {
+          "operation": "billing_crm.search",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "3e4da2cb-9ac9-4d74-8e6d-dcf0054ede39",
+          "stepId": "08b66f4e-9ded-4ea0-9a77-6c9dc92a07ca",
+          "step": 2,
+          "outcome": "ok",
+          "durationMs": 13.71
+        },
+        {
+          "operation": "billing_crm.accounts",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "1a9028f3-4306-439d-a21c-ddb37a78d2c8",
+          "stepId": "c6a18d06-21a0-493a-8c6c-2de1698b2f76",
+          "step": 3,
+          "outcome": "ok",
+          "durationMs": 14.23
+        },
+        {
+          "operation": "billing_crm.comparison",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "1a9028f3-4306-439d-a21c-ddb37a78d2c8",
+          "stepId": "ff74b325-e6fd-478c-9fb6-1bd078151f73",
+          "step": 4,
+          "outcome": "ok",
+          "durationMs": 13.98
+        },
+        {
+          "operation": "model.billing_follow_up",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "1a9028f3-4306-439d-a21c-ddb37a78d2c8",
+          "stepId": "0adc0bf0-94bb-4669-9694-1c2fa613f326",
+          "step": 5,
+          "outcome": "ok",
+          "durationMs": 1679.19
+        },
+        {
+          "operation": "billing_crm.discount",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "1a9028f3-4306-439d-a21c-ddb37a78d2c8",
+          "stepId": "45132304-c7b4-48ac-8510-e09b0b2ed5b4",
+          "step": 6,
+          "outcome": "VERIFIED",
+          "durationMs": 17.12
+        },
+        {
+          "operation": "model.billing_follow_up",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "1a9028f3-4306-439d-a21c-ddb37a78d2c8",
+          "stepId": "7fa76236-1d53-4e07-ac1d-8fd685abd65b",
+          "step": 7,
+          "outcome": "ok",
+          "durationMs": 1623
+        },
+        {
+          "operation": "billing_crm.usage",
+          "runId": "4dfd3a1d-e6e8-4e6c-a9bf-f21d306575aa",
+          "correlationId": "1a9028f3-4306-439d-a21c-ddb37a78d2c8",
+          "stepId": "0181fe52-094e-4551-969e-cb20c26f3664",
+          "step": 8,
+          "outcome": "VERIFIED",
+          "durationMs": 19.71
+        }
+      ]
+    },
+    {
+      "fixture": "P2-T03",
+      "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "outcome": [
+        "subscriptions",
+        "order"
+      ],
+      "steps": [
+        {
+          "operation": "model.customer_search",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "aca62d9a-7cba-4b7e-9555-c45ff01bc5a3",
+          "stepId": "73c891af-039b-49b1-b8b3-23aba3d058f8",
+          "step": 1,
+          "outcome": "ok",
+          "durationMs": 1255.04
+        },
+        {
+          "operation": "billing_crm.search",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "aca62d9a-7cba-4b7e-9555-c45ff01bc5a3",
+          "stepId": "25be1edf-4d84-4c5e-bc55-26092a2e61ca",
+          "step": 2,
+          "outcome": "ok",
+          "durationMs": 8.89
+        },
+        {
+          "operation": "billing_crm.accounts",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "5ad511a8-4bb8-4593-8a27-5e6b0379e195",
+          "stepId": "e7fa7daa-6319-4a85-a386-888a2da3347d",
+          "step": 3,
+          "outcome": "ok",
+          "durationMs": 5.33
+        },
+        {
+          "operation": "billing_crm.comparison",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "5ad511a8-4bb8-4593-8a27-5e6b0379e195",
+          "stepId": "af494321-1b0b-4e70-824b-c04891d14d56",
+          "step": 4,
+          "outcome": "ok",
+          "durationMs": 6.14
+        },
+        {
+          "operation": "model.billing_follow_up",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "5ad511a8-4bb8-4593-8a27-5e6b0379e195",
+          "stepId": "f23789f6-1166-4bed-96d4-890f4c86cf02",
+          "step": 5,
+          "outcome": "ok",
+          "durationMs": 1596.88
+        },
+        {
+          "operation": "billing_crm.subscriptions",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "5ad511a8-4bb8-4593-8a27-5e6b0379e195",
+          "stepId": "cb67348f-7fa8-4f8a-b6a6-3b46c16629c4",
+          "step": 6,
+          "outcome": "ORDER_LINKED",
+          "durationMs": 14.99
+        },
+        {
+          "operation": "model.billing_follow_up",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "5ad511a8-4bb8-4593-8a27-5e6b0379e195",
+          "stepId": "930f7175-7402-425e-957c-7a4da6734ccd",
+          "step": 7,
+          "outcome": "ok",
+          "durationMs": 1615.82
+        },
+        {
+          "operation": "billing_crm.order",
+          "runId": "a810a237-f0bc-4c2e-8454-00debea81a15",
+          "correlationId": "5ad511a8-4bb8-4593-8a27-5e6b0379e195",
+          "stepId": "799796bb-6106-4b1e-879a-58b22ca86ff0",
+          "step": 8,
+          "outcome": "VERIFIED",
+          "durationMs": 15.92
+        }
+      ]
+    },
+    {
+      "fixture": "P2-T06",
+      "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+      "status": "PARTIAL",
+      "reason": "EVIDENCE_MISSING",
+      "explainedDelta": "0.00",
+      "unexplainedDelta": "120.00",
+      "outcome": [
+        "subscriptions"
+      ],
+      "steps": [
+        {
+          "operation": "model.customer_search",
+          "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+          "correlationId": "e3580a03-cf00-4a7d-a972-f0ca52bdec27",
+          "stepId": "8dd2f52e-ed51-4dfc-a5ae-42f89aba71bf",
+          "step": 1,
+          "outcome": "ok",
+          "durationMs": 1300.77
+        },
+        {
+          "operation": "billing_crm.search",
+          "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+          "correlationId": "e3580a03-cf00-4a7d-a972-f0ca52bdec27",
+          "stepId": "b19bd365-1b81-4d25-9c61-19ab475b5332",
+          "step": 2,
+          "outcome": "ok",
+          "durationMs": 7.61
+        },
+        {
+          "operation": "billing_crm.accounts",
+          "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+          "correlationId": "9e6daec5-1c6e-4529-b221-28ae860d1eb2",
+          "stepId": "82aa82b6-707c-41ef-9ea4-d166c7f5af65",
+          "step": 3,
+          "outcome": "ok",
+          "durationMs": 6.55
+        },
+        {
+          "operation": "billing_crm.comparison",
+          "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+          "correlationId": "9e6daec5-1c6e-4529-b221-28ae860d1eb2",
+          "stepId": "35d59e8d-504f-41ce-b106-6fa63ae792c0",
+          "step": 4,
+          "outcome": "ok",
+          "durationMs": 5.13
+        },
+        {
+          "operation": "model.billing_follow_up",
+          "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+          "correlationId": "9e6daec5-1c6e-4529-b221-28ae860d1eb2",
+          "stepId": "b2133870-2027-40e6-9c81-33e348cc3dd8",
+          "step": 5,
+          "outcome": "ok",
+          "durationMs": 1590.67
+        },
+        {
+          "operation": "billing_crm.subscriptions",
+          "runId": "4a09b773-3f6b-402e-92f2-a08cd2214cf6",
+          "correlationId": "9e6daec5-1c6e-4529-b221-28ae860d1eb2",
+          "stepId": "95ed90bd-dae9-4b3c-9e2a-c44e4fa42c57",
+          "step": 6,
+          "outcome": "EVIDENCE_MISSING",
+          "durationMs": 10.59
+        }
+      ]
+    },
+    {
+      "fixture": "P2-T12",
+      "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+      "status": "PARTIAL",
+      "reason": "EVIDENCE_MISSING",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "outcome": [
+        "usage"
+      ],
+      "steps": [
+        {
+          "operation": "model.customer_search",
+          "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+          "correlationId": "28cd2541-5569-4a54-91f6-8b29d6fbe436",
+          "stepId": "3e328328-67c7-4562-a000-e13fac176b95",
+          "step": 1,
+          "outcome": "ok",
+          "durationMs": 1254.1
+        },
+        {
+          "operation": "billing_crm.search",
+          "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+          "correlationId": "28cd2541-5569-4a54-91f6-8b29d6fbe436",
+          "stepId": "5a51df83-0768-4042-a93b-8cb73395b9bf",
+          "step": 2,
+          "outcome": "ok",
+          "durationMs": 6.73
+        },
+        {
+          "operation": "billing_crm.accounts",
+          "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+          "correlationId": "f59dcea4-fe35-40a1-97ab-c86a50cbcf2a",
+          "stepId": "c79f09a8-01b6-4915-bc96-8258faf49e63",
+          "step": 3,
+          "outcome": "ok",
+          "durationMs": 3.69
+        },
+        {
+          "operation": "billing_crm.comparison",
+          "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+          "correlationId": "f59dcea4-fe35-40a1-97ab-c86a50cbcf2a",
+          "stepId": "3b9f38f3-104f-482e-8154-ca60182ec7e7",
+          "step": 4,
+          "outcome": "ok",
+          "durationMs": 4.94
+        },
+        {
+          "operation": "model.billing_follow_up",
+          "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+          "correlationId": "f59dcea4-fe35-40a1-97ab-c86a50cbcf2a",
+          "stepId": "608d1d16-dbdf-4cc9-9357-fc506e753617",
+          "step": 5,
+          "outcome": "ok",
+          "durationMs": 1801.87
+        },
+        {
+          "operation": "billing_crm.usage",
+          "runId": "5990a269-2a83-4ef5-b221-4ce2e63f93bf",
+          "correlationId": "f59dcea4-fe35-40a1-97ab-c86a50cbcf2a",
+          "stepId": "b84e1af8-ff3d-4ee6-b027-0ce403fda590",
+          "step": 6,
+          "outcome": "VERIFIED",
+          "durationMs": 9.3
+        }
+      ]
+    }
+  ]
+}

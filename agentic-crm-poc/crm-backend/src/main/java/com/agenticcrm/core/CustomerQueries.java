@@ -50,9 +50,14 @@ class CustomerQueries {
         this.jdbc = jdbc;
     }
 
-    SearchResult search(String name, String mobile, String customerRef) {
+    SearchResult search(CustomerSearchInput criteria) {
+        return search(jdbc, criteria);
+    }
+
+    static SearchResult search(NamedParameterJdbcTemplate jdbc, CustomerSearchInput criteria) {
         List<Summary> matches = jdbc.query(SEARCH_SQL,
-                Map.of("name", name, "mobile", mobile, "customerRef", customerRef, "limit", SEARCH_LIMIT + 1),
+                Map.of("name", criteria.name(), "mobile", criteria.mobile(), "customerRef", criteria.customerRef(),
+                        "limit", SEARCH_LIMIT + 1),
                 (row, rowNumber) -> summary(row));
         boolean hasMore = matches.size() > SEARCH_LIMIT;
         return new SearchResult(hasMore ? List.copyOf(matches.subList(0, SEARCH_LIMIT)) : matches, hasMore);

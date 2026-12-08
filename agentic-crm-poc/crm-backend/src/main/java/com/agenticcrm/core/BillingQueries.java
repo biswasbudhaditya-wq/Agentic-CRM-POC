@@ -1,0 +1,178 @@
+package com.agenticcrm.core;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+
+final class BillingQueries {
+    private static final int CHANGE_LIMIT = 25;
+    private final NamedParameterJdbcTemplate jdbc;
+
+    BillingQueries(NamedParameterJdbcTemplate jdbc) {
+        this.jdbc = jdbc;
+    }
+
+    CustomerQueries.SearchResult search(CustomerSearchInput criteria) {
+        return CustomerQueries.search(jdbc, criteria);
+    }
+
+    Accounts accounts(UUID customerId) {
+        if (!exists("SELECT EXISTS (SELECT 1 FROM customers WHERE id = :customer)", Map.of("customer", customerId))) {
+            throw scopeNotFound();
+        }
+        return new Accounts(jdbc.query("""
+                SELECT id, account_ref, status FROM billing_accounts
+                WHERE customer_id = :customer AND status = 'ACTIVE' ORDER BY account_ref
+                """, Map.of("customer", customerId), (row, index) -> new CustomerQueries.BillingAccount(
+                row.getObject("id", UUID.class), row.getString("account_ref"), row.getString("status"))));
+    }
+
+    LatestInvoice latestInvoice(Scope scope) {
+        requireAccount(scope);
+        var invoices = finalized(scope.account, 1);
+        if (invoices.isEmpty()) {
+            return new LatestInvoice("INR", null);
+        }
+        var current = invoices.get(0);
+        if (!"INR".equals(current.currency) || !current.totalMatches) {
+            throw new BillingRequests.BillingFailure(HttpStatus.UNPROCESSABLE_CONTENT, "BILLING_INVOICE_UNAVAILABLE",
+                    "A usable finalized billing invoice is unavailable.",
+                    "INR".equals(current.currency) ? "INCONSISTENT_TOTALS" : "UNSUPPORTED_CURRENCY");
+        }
+        return new LatestInvoice(current.currency, current.invoice);
+    }
+
+    Comparison comparison(Scope scope) {
+        requireAccount(scope);
+        return compare(scope.account, finalized(scope.account, 2));
+    }
+
+    FollowUp followUp(Scope scope, UUID invoice, UUID component, String category) {
+        requireAccount(scope);
+        if (!exists("""
+                SELECT EXISTS (SELECT 1 FROM billing_invoices WHERE id = :invoice AND billing_account_id = :account)
+                """, Map.of("invoice", invoice, "account", scope.account))) {
+            throw scopeNotFound();
+        }
+        if (!exists("""
+                SELECT EXISTS (SELECT 1 FROM billing_charge_components
+                    WHERE id = :component AND billing_account_id = :account AND category = :category)
+                """, Map.of("component", component, "account", scope.account, "category", category))) {
+            throw scopeNotFound();
+        }
+        var invoices = finalized(scope.account, 2);
+        if (invoices.isEmpty() || !invoices.get(0).invoice.id.equals(invoice)) {
+            throw CrmRequests.failure(HttpStatus.CONFLICT, "BILLING_COMPARISON_CHANGED", "The current billing comparison has changed.");
+        }
+        Comparison comparison = compare(scope.account, invoices);
+        Change change = comparison.changes.stream().filter(item -> item.componentId.equals(component)).findFirst()
+                .orElseThrow(BillingQueries::scopeNotFound);
+        return new FollowUp(scope.account, comparison.previous, comparison.current, change);
+    }
+
+    private void requireAccount(Scope scope) {
+        if (!exists("""
+                SELECT EXISTS (SELECT 1 FROM billing_accounts
+                    WHERE id = :account AND customer_id = :customer AND status = 'ACTIVE')
+                """, Map.of("account", scope.account, "customer", scope.customer))) {
+            throw scopeNotFound();
+        }
+    }
+
+    private boolean exists(String statement, Map<String, ?> parameters) {
+        return Boolean.TRUE.equals(jdbc.queryForObject(statement, parameters, Boolean.class));
+    }
+
+    private List<StoredInvoice> finalized(UUID account, int limit) {
+        return jdbc.query("""
+                SELECT recent.*, COALESCE((SELECT sum(line.amount) FROM billing_invoice_lines line
+                    WHERE line.invoice_id = recent.id AND line.billing_account_id = recent.billing_account_id), 0.00) AS line_total
+                FROM (SELECT id, billing_account_id, invoice_ref, period_start, period_end_exclusive, currency, total_amount
+                      FROM billing_invoices WHERE billing_account_id = :account AND status = 'FINALIZED'
+                      ORDER BY period_start DESC LIMIT :limit) recent
+                ORDER BY recent.period_start DESC
+                """, Map.of("account", account, "limit", limit), (row, index) -> {
+            BigDecimal total = row.getBigDecimal("total_amount");
+            Invoice invoice = new Invoice(row.getObject("id", UUID.class), row.getString("invoice_ref"),
+                    row.getObject("period_start", LocalDate.class), row.getObject("period_end_exclusive", LocalDate.class),
+                    amount(total));
+            return new StoredInvoice(invoice, row.getString("currency"), total.compareTo(row.getBigDecimal("line_total")) == 0);
+        });
+    }
+
+    private Comparison compare(UUID account, List<StoredInvoice> invoices) {
+        if (invoices.size() != 2) {
+            throw comparisonUnavailable("MISSING_INVOICE");
+        }
+        var current = invoices.get(0);
+        var previous = invoices.get(1);
+        if (!previous.invoice.periodEndExclusive.equals(current.invoice.periodStart)) {
+            throw comparisonUnavailable("NONCONSECUTIVE_PERIODS");
+        }
+        if (!"INR".equals(current.currency) || !current.currency.equals(previous.currency)) {
+            throw comparisonUnavailable("UNSUPPORTED_CURRENCY");
+        }
+        if (!previous.totalMatches || !current.totalMatches) {
+            throw comparisonUnavailable("INCONSISTENT_TOTALS");
+        }
+
+        List<Change> changes = jdbc.query("""
+                SELECT component.id AS component_id, component.category, component.label,
+                       before.id AS previous_line_id, after.id AS current_line_id,
+                       COALESCE(before.amount, 0.00) AS previous_amount, COALESCE(after.amount, 0.00) AS current_amount
+                FROM billing_charge_components component
+                LEFT JOIN billing_invoice_lines before ON before.component_id = component.id
+                    AND before.billing_account_id = component.billing_account_id AND before.invoice_id = :previous
+                LEFT JOIN billing_invoice_lines after ON after.component_id = component.id
+                    AND after.billing_account_id = component.billing_account_id AND after.invoice_id = :current
+                WHERE component.billing_account_id = :account
+                    AND COALESCE(before.amount, 0.00) <> COALESCE(after.amount, 0.00)
+                ORDER BY component.category, component.id LIMIT :limit
+                """, Map.of("account", account, "previous", previous.invoice.id, "current", current.invoice.id,
+                "limit", CHANGE_LIMIT + 1), (row, index) -> {
+            BigDecimal before = row.getBigDecimal("previous_amount");
+            BigDecimal after = row.getBigDecimal("current_amount");
+            return new Change(row.getObject("component_id", UUID.class), row.getString("category"), row.getString("label"),
+                    row.getObject("previous_line_id", UUID.class), row.getObject("current_line_id", UUID.class),
+                    amount(before), amount(after), amount(after.subtract(before)));
+        });
+        if (changes.size() > CHANGE_LIMIT) {
+            throw comparisonUnavailable("EVIDENCE_LIMIT");
+        }
+        BigDecimal delta = new BigDecimal(current.invoice.totalAmount).subtract(new BigDecimal(previous.invoice.totalAmount));
+        BigDecimal components = changes.stream().map(change -> new BigDecimal(change.changeAmount))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        if (components.compareTo(delta) != 0) {
+            throw comparisonUnavailable("INCONSISTENT_TOTALS");
+        }
+        return new Comparison(current.currency, previous.invoice, current.invoice, amount(delta), changes);
+    }
+
+    static String amount(BigDecimal amount) {
+        return amount.setScale(2).toPlainString();
+    }
+
+    static CrmRequests.RequestFailure scopeNotFound() {
+        return CrmRequests.failure(HttpStatus.NOT_FOUND, "BILLING_SCOPE_NOT_FOUND", "The requested billing record was not found.");
+    }
+
+    private static BillingRequests.BillingFailure comparisonUnavailable(String reason) {
+        return new BillingRequests.BillingFailure(HttpStatus.UNPROCESSABLE_CONTENT, "BILLING_COMPARISON_UNAVAILABLE",
+                "A usable billing comparison is unavailable.", reason);
+    }
+
+    record Scope(UUID customer, UUID account) {}
+    record Accounts(List<CustomerQueries.BillingAccount> items) {}
+    record Invoice(UUID id, String invoiceRef, LocalDate periodStart, LocalDate periodEndExclusive, String totalAmount) {}
+    record LatestInvoice(String currency, Invoice invoice) {}
+    record Change(UUID componentId, String category, String label, UUID previousLineId, UUID currentLineId,
+            String previousAmount, String currentAmount, String changeAmount) {}
+    record Comparison(String currency, Invoice previous, Invoice current, String delta, List<Change> changes) {}
+    record FollowUp(UUID account, Invoice previous, Invoice current, Change change) {}
+    private record StoredInvoice(Invoice invoice, String currency, boolean totalMatches) {}
+}

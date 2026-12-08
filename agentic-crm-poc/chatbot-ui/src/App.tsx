@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AgentRequestError, confirmDraft, getDraft, getTransaction, openSession,
   reviewDuplicates, selectCustomer, sendChat, MAX_MESSAGE_LENGTH,
@@ -6,6 +6,8 @@ import {
 import { clearPendingConfirmation, readPendingConfirmation, savePendingConfirmation, type PendingConfirmation } from './confirmation';
 import type { CreationResult, CustomerDetail, CustomerSearch, Draft } from './crmRecords';
 import { CreationCard, CustomerCard, DraftCard, SearchCard } from './Records';
+import { BillingWorkspace } from './BillingWorkspace';
+import { submitOnEnter } from './keyboard';
 
 type Session = 'opening' | 'active' | 'unavailable' | 'expired';
 type Message = { id: string; role: 'csr' | 'agent'; message: string };
@@ -23,6 +25,7 @@ const sessionLabels: Record<Session, string> = {
 };
 
 export function App() {
+  const [mode, setMode] = useState<'crm' | 'billing'>('crm');
   const [session, setSession] = useState<Session>('opening');
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -82,6 +85,12 @@ export function App() {
     setSessionAttempt((attempt) => attempt + 1);
   }
 
+  function expireSession(failure: AgentRequestError) {
+    setError(failure);
+    setSession('expired');
+    setCanRetryConfirmation(false);
+  }
+
   async function perform(label: string, action: () => Promise<void>) {
     if (session !== 'active' || inFlight.current) return;
     inFlight.current = true;
@@ -91,10 +100,10 @@ export function App() {
       await action();
     } catch (failure) {
       if (failure instanceof AgentRequestError) {
-        setError(failure);
         if (failure.status === 401 && failure.code === 'SESSION_REQUIRED') {
-          setSession('expired');
-          setCanRetryConfirmation(false);
+          expireSession(failure);
+        } else {
+          setError(failure);
         }
       } else {
         setError(new AgentRequestError('The request failed. Try again when the agent is reachable.', 0));
@@ -109,13 +118,6 @@ export function App() {
     setDraft(current);
     setNeedsReload(false);
     setRejectedDraftId(null);
-  }
-
-  function handleMessageKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
-    if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey ||
-        event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
-    event.preventDefault();
-    if (!event.repeat) event.currentTarget.form?.requestSubmit();
   }
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -248,7 +250,14 @@ export function App() {
       </header>
       <main className="workspace-width workspace">
         <h1>CSR workspace</h1>
-        <div className="workspace-layout">
+        <div className="workspace-modes" role="group" aria-label="Workspace mode">
+          <button type="button" className="secondary" aria-pressed={mode === 'crm'} onClick={() => setMode('crm')}>CRM agent</button>
+          <button type="button" className="secondary" aria-pressed={mode === 'billing'} disabled={workspaceLocked}
+            onClick={() => { if (!inFlight.current && !pending) setMode('billing'); }}>Billing investigation</button>
+        </div>
+        {mode === 'billing' && <BillingWorkspace session={session} customer={customer}
+          onSessionExpired={expireSession} restartSession={restartSession} />}
+        <div className="workspace-layout" hidden={mode !== 'crm'}>
           <section className="chat-panel" aria-labelledby="chat-heading">
             <div className="chat-header">
               <h2 id="chat-heading">CRM agent</h2>
@@ -289,7 +298,7 @@ export function App() {
                   placeholder="Find Priya Sen"
                   disabled={session !== 'active' || pending !== null}
                   onChange={(event) => setInput(event.target.value)}
-                  onKeyDown={handleMessageKeyDown} />
+                  onKeyDown={submitOnEnter} />
                 <button type="submit" disabled={workspaceLocked || !input.trim()}>
                   {sending ? 'Sending…' : 'Send'}
                 </button>

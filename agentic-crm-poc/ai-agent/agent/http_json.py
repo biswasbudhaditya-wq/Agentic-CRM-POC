@@ -23,7 +23,7 @@ def local_opener():
     return build_opener(ProxyHandler({}), _NoRedirects())
 
 
-def read_json(opener, request, timeout):
+def read_json(opener, request, timeout, *, expected_headers=None):
     try:
         try:
             response = opener.open(request, timeout=timeout)
@@ -37,6 +37,8 @@ def read_json(opener, request, timeout):
     try:
         with response:
             status = response.status
+            if expected_headers and any(response.headers.get(name) != value for name, value in expected_headers.items()):
+                raise UpstreamInvalidResponse
             raw = response.read(1_048_577)
     except (OSError, HTTPException) as error:
         raise UpstreamTransportError(True) from error

@@ -1,0 +1,36 @@
+# PoC 2 architecture — Billing investigation
+
+**Version 0.1 · Proposed for owner review · 30 November 2026**
+
+## Components and boundaries
+
+| Component | Reuse and proposed addition |
+| --- | --- |
+| CSR workspace | Reuse React/TypeScript, same-origin Vite proxy, current UI tokens, structured cards, and the demo session. Add an explicit Billing investigation mode, customer/account choices, and a result card with evidence references, status, and residual. Keep billing account choices and invoice evidence in memory. |
+| FastAPI agent | Reuse cookie handling, server-side credentials, CRM client conventions, correlation IDs, tool validation, and the Ollama adapter. Add a distinct investigation handler, read-only tool registry, budget accounting, evidence ledger, and deterministic result validation. Keep registration tools and trusted handlers in the PoC 1 path. |
+| Ollama | Start with `gemma4:e4b`. Send the bounded objective, tool schemas, and minimized evidence. Accept a single tool proposal or a terminal signal per inference. The model may suggest an investigation direction. The handler validates findings and renders amounts and evidence from structured data. |
+| Spring Boot Core CRM | Add independent, authenticated billing GET routes. Reuse deterministic customer search rules, JDBC, and parameterized queries. Core CRM verifies record relationships, selects consecutive finalized invoices, and computes exact comparison amounts. The APIs work with the agent and Ollama offline. |
+| PostgreSQL | Add versioned billing fixture tables linked to existing accounts. Propose a local SELECT-only billing role and read-only transactions for this path. Seed and migrate through the test operator. Existing PoC 1 callers retain their established permissions. |
+
+Retain the existing loopback topology. No external billing system, agent framework, vector store, or background worker is needed. [PoC 1 architecture](../ARCHITECTURE.md) · [PoC 2 data model](POC2_DATA_MODEL.md)
+
+## Investigation flow
+
+1. The agent derives the CSR session from the cookie. The start request selects the existing workspace customer explicitly or allows one validated customer search. Search results are bound to this investigation. The CSR selects a candidate before account discovery. The handler lists accounts and binds the only eligible account or asks for a choice.
+2. For a latest bill lookup, the handler reads one finalized invoice for the bound account and returns the amount, period, and reference. For a bill-increase investigation, it fetches the initial invoice comparison deterministically. Missing or inconsistent bills terminate the request safely. A valid zero or negative delta ends the increase investigation with the comparison. A positive delta supplies the first evidence to the model.
+3. The model chooses one permitted follow-up or signals that it has finished. Before each read, the handler checks the run version, scope, observed charge-change reference, call count, deadline, and serialized context size. The server supplies all route scope identifiers and credentials. After the read it validates the response and rechecks the context before adding evidence. Subscription evidence can make a completed order relevant or end that branch when no order link exists.
+4. The handler accepts a confirmed change only when the required evidence passes the rules in the [data model](POC2_DATA_MODEL.md#3-comparison-and-confirmation). It calculates the explained sum and residual using the signed authoritative deltas and exact decimals. A missing business record closes that branch while other eligible reads may continue. It stops on complete coverage, lack of eligible reads, a validated terminal signal, dependency failure, or a limit. A run with a valid positive comparison and outstanding lines yields a partial result. The UI renders fixed result fields and verified statements, with any unverified candidate cause visibly labeled.
+
+## Scope, concurrency, and failure
+
+- One active run per CSR session. A new run replaces a paused run and is rejected while a request is executing. Each accepted selection advances a server-issued version. Hold a session lock only for state transitions. Recheck the version and saved workspace selection epoch before dispatching a tool and before publishing any result. A change invalidates stale work and discards in-flight results. The session cookie and run ownership protect selections even when another session knows a run ID.
+- A model may reference only server-issued change references in the current evidence ledger. The handler checks membership, allowed category and target account for each reference. Core CRM independently checks the customer/account/invoice/component relationship on each scoped read. The billing service token authorizes a trusted local CSR gateway or test client. Core CRM trusts that caller to derive the demo actor and eligible customer from its authenticated context. It does not offer per-user entitlement management in this prototype.
+- Reuse the browser origin check on each investigation POST. Never pass service tokens, raw billing identifiers beyond the scoped references, SQL, arbitrary destinations, raw prior turns, or unrestricted CRM schemas to the model. Use local allowlisted URLs and minimizing projections for query responses and model inputs.
+- Enforce all [requirements budgets](POC2_REQUIREMENTS.md#functional-requirements) cumulatively. Limit each model request to the lesser of 8 seconds and remaining active time, and each CRM request to the lesser of 3 seconds and remaining active time. Use a conservative, versioned token estimate if exact serialized token counts are unavailable. Do not repeat an already attempted scope/tool/line combination. A timeout, invalid response, unsupported proposal, or limit preserves previously verified facts when available. Never show a late result from an obsolete session or run.
+- Paused runs expire after 15 minutes or at session expiry, whichever comes first. Idle CSR wait does not spend active time. Refresh, loss of session, or process restart may require a new investigation. No durable run or transcript is created. The existing confirmation recovery lifecycle remains separate.
+
+## Read-only enforcement and traces
+
+Use billing routes for every investigation read, including customer lookup, which reuses baseline search rules without its database audit write. The billing token cannot invoke PoC 1 registration routes. Use an explicit billing read-only PostgreSQL transaction and a database role without DML rights for the new route group. Record read outcomes through structured application logs outside PostgreSQL. PoC 1 continues using its existing audit and trusted action paths.
+
+Assign distinct run, request correlation, and step identifiers. Pass the request correlation ID and server-generated step ID on each CRM read. Log step order, route or tool name, sanitized outcome, duration, and stop reason. Keep user prompts, payloads, secrets, business record identifiers, and full identity references out of operational logs. Store quoted fixture references only in synthetic test evidence under the agreed test trace policy. The CSR result uses account-scoped reference IDs, with no direct database links. [API contracts](POC2_API_CONTRACTS.md)

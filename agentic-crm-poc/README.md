@@ -148,8 +148,118 @@ node integration-tests/run-m4.mjs
 
 The runner launches local test services, seeds disposable databases, and verifies the database used by each running Core CRM instance before any smoke-test writes. It runs the standalone CRM, agent, and bundled chatbot API suites, prints elapsed times and trace references, then stops its services and drops its test databases. The [M4 verification record](docs/M4_VERIFICATION.md) includes the separate Chrome run and sign-off evidence.
 
+### Capture one synthetic customer search
+
+With the same prerequisites, run `node integration-tests/run-m4.mjs --search-trace`. This mode submits one fixed Priya Sen fixture search through Vite and the real agent, Ollama, and Core CRM on an independently verified disposable database.
+
+Open the `customer-search-trace-*.json` file printed by the command under `integration-tests/evidence/`. Read its numbered `steps` in order to see the initial chat text, exact Ollama request and response JSON, Core CRM query and result, and final agent reply. Each step names the relevant source files and functions. Browser handlers are source references because this mode sends the request through Vite without opening the browser. The runner writes the trace with owner-only permissions and Git ignores it. The capture is restricted to the synthetic scenario, and regular service logs still contain timing and outcome metadata.
+
 ### Run the 10-user customer search load test
 
 With the same prerequisites, run `node integration-tests/run-m4.mjs --search-load`. The test opens 10 independent CSR sessions and submits randomized searches by name, mobile, or customer reference for 30 seconds. Each session waits for its response before sending another request. In-flight searches can finish after the submission window. The agent uses live local Gemma, and the runner provisions its own Core CRM database.
 
 The runner prints the location of a timestamped JSON Lines log under `integration-tests/evidence/`. The log records each request outcome, correlation ID, latency, model and CRM tool timing, and PostgreSQL audit match. Its final summary includes latency percentiles and verifies that the load created zero customer registrations.
+
+## Run one PoC 2 model experiment fixture
+
+From `ai-agent/`, with local Ollama running and `gemma4:e4b` installed:
+
+```sh
+.venv/bin/python -m experiments.poc2_model P2-T03
+```
+
+Choose `P2-T01` through `P2-T06` from the [scenario matrix](docs/poc2/POC2_TEST_SCENARIOS.md#2-scenario-matrix). The runner sends a preselected synthetic account and bill comparison to Gemma and supplies all subsequent billing reads from in-memory fixtures. It prints tool choices, verified findings, INR amounts, timing, and a result scored against a separate expectation manifest. The CLI runs one fixture once. The full model evaluation is a separate P2-M1 task.
+
+Run `.venv/bin/python -m experiments.poc2_model --tool-choice-pair` to run the two extra P2-P01 cases once. Both start with the same question, account, totals, and tool schemas. The JSON shows the expected and actual first lookup for each case. The pair passes only when both runs start with the larger cause and reconcile both increases.
+
+Run `.venv/bin/python -m unittest discover -s tests -p 'test_poc2_model.py' -k Poc2SafetyTests -v` for the standalone safety checks. Scripted model replies and mock evidence exercise proposal validation, stopping limits, and partial or inconclusive outcomes without a connection to Ollama or Core CRM.
+
+### Run the formal P2-M1 evaluation
+
+From `ai-agent/`, run `.venv/bin/python -m experiments.poc2_evaluate --seed 42`. The evaluator checks local Ollama and the agent unit suite, then runs the 30-case panel and five extra same-tool pairs in seeded order. It prints progress and saves a timestamped JSON report under `integration-tests/evidence/` with the schedule, per-run traces, gate scores, and elapsed times. Exit code `1` indicates a failed gate or startup error. A failed gate still produces a report with every completed run.
+
+## Verify the PoC 2 PostgreSQL schema and fixtures
+
+Build Core CRM using JDK 17, then run from the project root against a loopback PostgreSQL test cluster. The test operator needs permission to create a disposable database and switch to the existing `agentic_crm_app` role and the billing reader role. Set `PGPORT` if the cluster uses a different port and `CRM_TEST_PG_BIN` if the PostgreSQL commands are outside `PATH`.
+
+Create the billing permissions role once per cluster as an administrator, then run the isolated suite.
+
+```sh
+psql -X -h 127.0.0.1 -d postgres -v ON_ERROR_STOP=1 \
+  -f database/roles/create_poc2_billing_reader.sql
+node integration-tests/run-m4.mjs --poc2-m2
+```
+
+The suite applies `V001` and `V002`, grants billing reads, verifies the Core CRM JDBC binding, and seeds and checks the billing fixtures. It reruns PoC 1 customer search and registration confirmation against the upgraded database, then drops the database it created. Ollama and the agent are optional for this database milestone.
+
+To provision a separate local PoC 2 database, first apply `V001` and the PoC 1 demo seed. As its owner, apply `V002`, `database/roles/grant_poc2_billing_read.sql`, and `database/seed/seed_poc2_billing.sql` with `psql -X -v ON_ERROR_STOP=1 --single-transaction`. Apply `V002` once per database. Rerun the billing seed on its own to check or restore the canonical fixtures. The billing group has no login. A dedicated Core CRM billing login can inherit it once the billing API is configured. [P2-M2 verification](docs/poc2/P2_M2_VERIFICATION.md)
+
+## Run the standalone PoC 2 billing API
+
+Provision a dedicated PostgreSQL login that inherits `agentic_crm_billing_reader`. Use SCRAM on the CRM database's loopback connections and restrict the login to that database. Set its default transactions to read-only. Store `CRM_BILLING_DB_URL`, `CRM_BILLING_DB_USER`, `CRM_BILLING_DB_PASSWORD`, and a distinct `CRM_BILLING_READ_TOKEN` in `$HOME/.config/agentic-crm-poc/billing.env` with permissions `0600`.
+
+Load `billing.env` alongside `db.env` and `service.env` before starting Core CRM. The billing token enables the routes and requires the separate database configuration. In Apidog, use `BillingReadBearer` and `X-CSR-Session` from the Core CRM OpenAPI spec. Start with `GET /api/billing/customers?customerRef=CRM-000031`, then follow the returned customer and account IDs to the comparison and evidence routes.
+
+To verify all billing routes, run `node integration-tests/run-m4.mjs --poc2-m3` with the P2-M2 test prerequisites and permission for the test operator to create and drop a temporary PostgreSQL login. The runner independently verifies both JDBC connections against the disposable database. [Core CRM OpenAPI](docs/core-crm.openapi.yaml) · [P2-M3 verification](docs/poc2/P2_M3_VERIFICATION.md)
+
+## Run a PoC 2 billing investigation
+
+Give the agent the same `CRM_BILLING_READ_TOKEN` as Core CRM through its environment. For the generated local `billing.env` with an unquoted token, this command sets only the service token in the agent terminal.
+
+```sh
+export CRM_BILLING_READ_TOKEN="$(sed -n 's/^CRM_BILLING_READ_TOKEN=//p' "$HOME/.config/agentic-crm-poc/billing.env")"
+```
+
+Open a CSR session and send a billing objective to `POST /api/billing-investigations`. Use `POST /api/billing-investigations/{runId}/selection` with the returned version and choice. An explicit `useSelectedCustomer` uses the current workspace selection. The agent investigates positive comparisons with scoped billing reads and returns verified findings, unresolved changes, exact amounts, and evidence references.
+
+Run `node integration-tests/run-m4.mjs --poc2-m4-intake` with the P2-M3 test prerequisites and the agent virtual environment. It uses scripted model replies and live disposable Core CRM and PostgreSQL. Run `node integration-tests/run-m4.mjs --poc2-m4-live` with local Ollama and `gemma4:e4b` for four representative investigations. The live runner writes sanitized outcomes and ordered steps to `integration-tests/evidence/`. [Agent API contract](docs/poc2/POC2_API_CONTRACTS.md#3-agent-interface-to-the-workspace)
+
+## Use billing in the CSR workspace
+
+Start Core CRM and the agent with the billing token, then open the Vite workspace. Choose **Billing investigation** and ask `Why did the bill increase for CRM-000034?`. Choose the matching customer to see the account, bill periods, charge changes, and supporting evidence. When a customer is already selected in **CRM agent**, check **Use selected customer** to investigate that account. **Start over** clears the current result and keeps the billing question available for editing. Leaving billing mode discards the local investigation view. A pending registration confirmation keeps billing mode locked until recovery completes.
+
+For a latest bill lookup, ask `What is the latest bill amount for CRM-000039?` and choose the matching customer. The workspace displays the total, billing period, and invoice reference. CRM-000039 has one finalized invoice for INR 720.00. With **Use selected customer** checked, you can ask `What is my latest bill amount?`.
+
+With the P2-M3 test prerequisites, the agent virtual environment, Chrome, and a built workspace, run `node integration-tests/run-m4.mjs --poc2-m5`. The test uses an isolated Chrome profile and disposable services. Set `CRM_TEST_CHROME_BIN` if the Chrome binary is outside the standard macOS application directory. [Workspace verification](docs/poc2/P2_M5_VERIFICATION.md)
+
+## Prepare the PoC 2 integrated evaluation
+
+Build Core CRM with JDK 17 and set up the local PostgreSQL test cluster and roles as for P2-M3. Use the agent virtual environment and start local Ollama with `gemma4:e4b` installed. From the project root, run:
+
+```sh
+node integration-tests/run-m4.mjs --poc2-m6-preflight --seed 42
+```
+
+The command verifies the fixtures and both JDBC bindings, creates the seeded panel and priority-pair schedules, and runs a single live preflight against P2-T04. It opens a fresh CSR session and preselects the fixture customer through the workspace API before taking the database baseline and timing billing. The timestamped report includes the source and model metadata, score, sanitized trace, and cleanup results. [Evaluation protocol](docs/poc2/POC2_TEST_SCENARIOS.md#3-adaptation-protocol-and-deterministic-comparator)
+
+Run the fixed-rule baseline with the same Core CRM, PostgreSQL, and agent prerequisites. The baseline runs with Ollama offline.
+
+```sh
+node integration-tests/run-m4.mjs --poc2-m6-deterministic --seed 42
+```
+
+The runner executes the 30 scheduled core trials and a separate P2-T12 check. It uses fresh CSR sessions and deterministic fixture preselection through the workspace API, then times and scores the same billing endpoint used by the live evaluation. The report includes correctness, expected partial outcomes, CRM read counts, latency, sanitized step traces, and per-trial database digests. [Baseline verification](docs/poc2/POC2_IMPLEMENTATION_PLAN.md#p2-m6-deterministic-baseline-verification)
+
+Run the live Gemma panel with local Ollama available.
+
+```sh
+node integration-tests/run-m4.mjs --poc2-m6-live --seed 42
+```
+
+The live runner uses the same preselection, schedule, billing question, and scorer as the deterministic baseline. It sends the measured follow-up decisions to Gemma, checks the model digest before and after the panel, and saves every scheduled result. The report includes per-scenario metrics, failed checks with trace references, and the 27-of-30 panel decision. [Live panel verification](docs/poc2/POC2_IMPLEMENTATION_PLAN.md#p2-m6-live-panel-verification)
+
+Run the paired adaptation checks with local Ollama and a completed live-panel report for the same seed, fixtures, application sources, and model.
+
+```sh
+node integration-tests/run-m4.mjs --poc2-m6-adaptation --seed 42
+```
+
+The command scores three contrasts from the matching live panel and runs the ten priority trials separately. Each contrast requires four of five passing pairs. The command saves the report and returns a nonzero exit code if any contrast misses its gate. [Adaptation verification](docs/poc2/POC2_IMPLEMENTATION_PLAN.md#p2-m6-paired-adaptation-verification)
+
+Run the safeguard and edge-case evaluation with the same Core CRM, PostgreSQL, and agent prerequisites. The runner supplies scripted model replies and works with Ollama offline.
+
+```sh
+node integration-tests/run-m4.mjs --poc2-m6-safeguards
+```
+
+The runner checks exact billing results, evidence links, request limits, session and account scope, and database reader permissions. Its report under `integration-tests/evidence/` includes per-case results, sanitized step traces, database digests that include PoC 1 audit rows, and cleanup results. The command returns a nonzero exit code when a check fails. [Safeguards verification](docs/poc2/POC2_IMPLEMENTATION_PLAN.md#p2-m6-safeguards-verification)

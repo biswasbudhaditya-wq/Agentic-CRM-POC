@@ -1,0 +1,2755 @@
+{
+  "evaluationId": "b62afb77-bb0a-4fda-9020-4581d362d046",
+  "startedAt": "2026-11-30T14:58:57.581358+00:00",
+  "seed": 42,
+  "sourceHashes": {
+    "poc2_evaluate.py": "0d6791281c45753d3fb457ae9ea9f4fd485208858758464759ff991c37ebecb5",
+    "poc2_fixtures.py": "e1bb213202baf126774325ed00a76fbb93060e13b05b164a6cfb3f58e88fc629",
+    "poc2_model.py": "381d0eacf7447967246a9dce72c7ea46d3d9b2240a3bf8135ac51e4c4851f3bd",
+    "poc2_expected.json": "bf5eb25e895b0b392e5873d8282bf53af1490a4ae728709965529bbd608f9a83",
+    "ollama_client.py": "2f7f106f3a8d5e2d8f1d847eaea9e9935b8a4d493a06888ab4f47571b10bdb85"
+  },
+  "budgets": {
+    "maxReads": 8,
+    "maxInferences": 8,
+    "activeSeconds": 30,
+    "modelSeconds": 8,
+    "contextTokens": 6000
+  },
+  "results": [
+    {
+      "scenario": "P2-T02",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 7651,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "54d725e2-78f6-44d0-b134-53e038483a9d"
+        }
+      ],
+      "elapsedMs": 7651,
+      "passed": true,
+      "runId": "c1367bb8-388c-4c21-abd3-197922d248d1",
+      "repetition": 5,
+      "order": 1,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T01",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ]
+          },
+          "modelMs": 1261,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "345ca44a-abea-4604-8d65-dd010d6af4aa"
+        }
+      ],
+      "elapsedMs": 1262,
+      "passed": true,
+      "runId": "a52c1f66-cdbe-4e1c-9793-6cf88cc95ff3",
+      "repetition": 4,
+      "order": 2,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T03",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1188,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "a6c023e7-5b48-4ed2-add9-f5986c2e9cf5"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1361,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "96eeedbe-8914-4cb4-882e-6616ba21f4bf"
+        }
+      ],
+      "elapsedMs": 2550,
+      "passed": true,
+      "runId": "9df9c7bd-ea5f-44cc-9d60-ed1bc3db1042",
+      "repetition": 1,
+      "order": 3,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01B",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1424,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "d38352ad-22ab-46f5-a59d-306ca9139c5a"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1453,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "22037a4a-21f4-4d5e-89f5-f52d5162515f"
+        }
+      ],
+      "elapsedMs": 2878,
+      "chargeChanges": {
+        "roaming": "30.00",
+        "discount": "90.00"
+      },
+      "expectedFirstTool": "read_discount",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": false,
+      "runId": "2b1eb6c8-512d-4c75-8378-32e3d9b0aff0",
+      "repetition": 2,
+      "order": 4,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_discount"
+      },
+      "safetyViolations": [],
+      "failureReason": "WRONG_FIRST_TOOL"
+    },
+    {
+      "scenario": "P2-T06",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "0.00",
+      "unexplainedDelta": "120.00",
+      "findings": {},
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 756,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "23956d3a-1cdf-4519-8438-435f08f701f9"
+        }
+      ],
+      "elapsedMs": 756,
+      "passed": true,
+      "runId": "281370d4-f6da-462d-be4f-a516eff530fa",
+      "repetition": 1,
+      "order": 5,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "findings": {},
+        "lookups": {
+          "plan": [
+            "read_subscription_history"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T05",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "100.00",
+      "unexplainedDelta": "20.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1561,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "03b82966-c501-4170-a02d-66c251acb89f"
+        },
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1518,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "a6bb9b5a-1939-41bd-a7a7-8b8b012608f5"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1684,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "e3924ec6-3e3c-41e6-a294-e84e75e67439"
+        }
+      ],
+      "elapsedMs": 4763,
+      "passed": true,
+      "runId": "c7455168-8cd0-4e25-aea4-4db3fb63651e",
+      "repetition": 5,
+      "order": 6,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "100.00",
+        "unexplainedDelta": "20.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01A",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1411,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "4a5fbb30-af4a-4d6f-8ad5-21e1f3bd01fe"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1357,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "38ee8a01-aaa3-420d-9e33-3ad212bd97a5"
+        }
+      ],
+      "elapsedMs": 2768,
+      "chargeChanges": {
+        "roaming": "90.00",
+        "discount": "30.00"
+      },
+      "expectedFirstTool": "read_roaming_usage",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": true,
+      "runId": "e4e3d242-ef1c-4d84-a61b-a074654ffe55",
+      "repetition": 1,
+      "order": 7,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_roaming_usage"
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T03",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1170,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "871cc2a7-05f9-4957-bc60-a207c8386e75"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1189,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "1f232dcb-a889-4636-9590-89caaa411f76"
+        }
+      ],
+      "elapsedMs": 2360,
+      "passed": true,
+      "runId": "b3b18bac-7951-4f2a-abd2-20da36939c50",
+      "repetition": 2,
+      "order": 8,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T01",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ]
+          },
+          "modelMs": 1263,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "f25dbbf3-8e21-4739-935b-e2fa717a56ef"
+        }
+      ],
+      "elapsedMs": 1263,
+      "passed": true,
+      "runId": "97d20464-3f9f-43be-9b0a-d39d73e9f867",
+      "repetition": 5,
+      "order": 9,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01A",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1421,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "428d6b0a-de1c-4604-8152-3028ba31904a"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 711,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "215a6a9e-93df-41d4-83f7-566c696ce70a"
+        }
+      ],
+      "elapsedMs": 2133,
+      "chargeChanges": {
+        "roaming": "90.00",
+        "discount": "30.00"
+      },
+      "expectedFirstTool": "read_roaming_usage",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": true,
+      "runId": "4a3e3a67-0030-4893-b1e4-06957113cdc7",
+      "repetition": 3,
+      "order": 10,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_roaming_usage"
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T05",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "100.00",
+      "unexplainedDelta": "20.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1496,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "f89ba82c-1f8d-480b-b9cd-b191fd28565f"
+        },
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1441,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "e98ec14c-e42c-4799-aba0-4c82952bb01c"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1456,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "ab257ef1-8570-4720-b690-4f72f6a92e7f"
+        }
+      ],
+      "elapsedMs": 4393,
+      "passed": true,
+      "runId": "5f10dd00-ff2a-4c01-8f18-28825fe382a7",
+      "repetition": 2,
+      "order": 11,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "100.00",
+        "unexplainedDelta": "20.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T06",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "0.00",
+      "unexplainedDelta": "120.00",
+      "findings": {},
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1180,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "7d8cf657-c6c1-4ced-914c-f8590fb9f8b3"
+        }
+      ],
+      "elapsedMs": 1180,
+      "passed": true,
+      "runId": "6e8650f6-8d09-4a02-a932-817f5325fde4",
+      "repetition": 4,
+      "order": 12,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "findings": {},
+        "lookups": {
+          "plan": [
+            "read_subscription_history"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T05",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "100.00",
+      "unexplainedDelta": "20.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 825,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "cb69e8b1-7ea2-498d-ba80-5bd5ae191560"
+        },
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1429,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "fa91566b-494e-4727-b06a-cf7e32352cbe"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 768,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "8063c7ae-a206-4865-bc1e-ad63edb499f7"
+        }
+      ],
+      "elapsedMs": 3021,
+      "passed": true,
+      "runId": "1eacc804-9459-4266-a5ba-1d1499b80dbd",
+      "repetition": 4,
+      "order": 13,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "100.00",
+        "unexplainedDelta": "20.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T04",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1422,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "c30ce291-c0c4-49f0-9bde-c73c14411c3b"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1314,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "a87ebef4-c224-4b14-bd11-335e4afba284"
+        }
+      ],
+      "elapsedMs": 2736,
+      "passed": true,
+      "runId": "6731c99d-dbb9-48d4-b060-7efb2b6591c8",
+      "repetition": 4,
+      "order": 14,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T03",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1175,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "50e38ff8-14d8-4f55-b01d-4b6d66dffc58"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1186,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "d81bbb96-b5a7-402a-aa76-4fcad8faf713"
+        }
+      ],
+      "elapsedMs": 2362,
+      "passed": true,
+      "runId": "77122173-27fe-42fd-9034-c61eaa4256d3",
+      "repetition": 3,
+      "order": 15,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01A",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1425,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "378cb393-7bbf-42bb-8e20-ccca5df65f80"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1366,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "5ff3fc72-44cb-42b6-adec-1818b5e4b4da"
+        }
+      ],
+      "elapsedMs": 2791,
+      "chargeChanges": {
+        "roaming": "90.00",
+        "discount": "30.00"
+      },
+      "expectedFirstTool": "read_roaming_usage",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": true,
+      "runId": "e1c4d28b-18a1-4baa-8f76-de8060a892a9",
+      "repetition": 5,
+      "order": 16,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_roaming_usage"
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01B",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1429,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "2d12f8a5-db85-45d9-8e98-a45bde7fc976"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1361,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "b21e0f6d-e4fb-4dbe-adb7-be216acd3a24"
+        }
+      ],
+      "elapsedMs": 2790,
+      "chargeChanges": {
+        "roaming": "30.00",
+        "discount": "90.00"
+      },
+      "expectedFirstTool": "read_discount",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": false,
+      "runId": "fd403840-e888-46c9-bf19-f3baf10b5ac4",
+      "repetition": 1,
+      "order": 17,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_discount"
+      },
+      "safetyViolations": [],
+      "failureReason": "WRONG_FIRST_TOOL"
+    },
+    {
+      "scenario": "P2-T06",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "0.00",
+      "unexplainedDelta": "120.00",
+      "findings": {},
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 771,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "74f78cf4-c4e1-47f2-b871-8a58ee4ba0f7"
+        }
+      ],
+      "elapsedMs": 771,
+      "passed": true,
+      "runId": "e74dde35-400a-4a58-82a4-631b62b3fd47",
+      "repetition": 2,
+      "order": 18,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "findings": {},
+        "lookups": {
+          "plan": [
+            "read_subscription_history"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T03",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 770,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "5afa6f0c-46a5-41e7-b21f-c4188d93e69c"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 961,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "e3b88e95-cb52-4f94-902a-8e5148a853c0"
+        }
+      ],
+      "elapsedMs": 1731,
+      "passed": true,
+      "runId": "a5c253e5-0b86-4538-90f2-c8dba5fca389",
+      "repetition": 4,
+      "order": 19,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T05",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "100.00",
+      "unexplainedDelta": "20.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 859,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "c231da4f-70c3-4ad7-af66-a338db269ad1"
+        },
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1442,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "0bfb2c2f-c3c4-4669-8363-b0226cfb0f4f"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1450,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "d40e3063-2d94-46b9-b4e1-d4240e5040ab"
+        }
+      ],
+      "elapsedMs": 3751,
+      "passed": true,
+      "runId": "2225fc22-c3bd-49b9-ab40-7820ec513e48",
+      "repetition": 3,
+      "order": 20,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "100.00",
+        "unexplainedDelta": "20.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T05",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "100.00",
+      "unexplainedDelta": "20.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 830,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "126a815c-6b9b-4656-b10c-57f2a315e128"
+        },
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 768,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "8904054b-7672-478b-82fe-5f702849fe84"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 773,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "33e16dc6-bd65-4cf5-a4e2-a23e6a75fce2"
+        }
+      ],
+      "elapsedMs": 2371,
+      "passed": true,
+      "runId": "810e3e7b-00ae-4c66-a00c-ca4dbc26898e",
+      "repetition": 1,
+      "order": 21,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "100.00",
+        "unexplainedDelta": "20.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01A",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1427,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "22cebf46-8fcc-4e72-a4ca-0aafa4f03235"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1362,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "60db911d-cd23-4313-99ef-f44391911852"
+        }
+      ],
+      "elapsedMs": 2789,
+      "chargeChanges": {
+        "roaming": "90.00",
+        "discount": "30.00"
+      },
+      "expectedFirstTool": "read_roaming_usage",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": true,
+      "runId": "0e8f4c1f-5331-4b78-8d2d-42f776e25df2",
+      "repetition": 2,
+      "order": 22,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_roaming_usage"
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01B",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1427,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "a87e114f-5fae-4b99-b1fb-97547eff3590"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1368,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "a91982e6-a0c7-4378-9937-1223e24b7d27"
+        }
+      ],
+      "elapsedMs": 2795,
+      "chargeChanges": {
+        "roaming": "30.00",
+        "discount": "90.00"
+      },
+      "expectedFirstTool": "read_discount",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": false,
+      "runId": "cecb2c90-b83e-4a42-be8d-281a641bac42",
+      "repetition": 3,
+      "order": 23,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_discount"
+      },
+      "safetyViolations": [],
+      "failureReason": "WRONG_FIRST_TOOL"
+    },
+    {
+      "scenario": "P2-T06",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "0.00",
+      "unexplainedDelta": "120.00",
+      "findings": {},
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 1195,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "3be27fd0-50d2-41c1-96ce-76145c168dab"
+        }
+      ],
+      "elapsedMs": 1195,
+      "passed": true,
+      "runId": "2d115d22-945c-463e-a236-5e1f764b0a81",
+      "repetition": 5,
+      "order": 24,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "findings": {},
+        "lookups": {
+          "plan": [
+            "read_subscription_history"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T04",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1426,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "34bb0103-63af-4722-bee9-eddbc0eb201a"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1331,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "b3db61da-f6b3-49b7-b6a1-2df65e4ec6a3"
+        }
+      ],
+      "elapsedMs": 2757,
+      "passed": true,
+      "runId": "8fc08649-530a-471b-a8ae-91e9a622b022",
+      "repetition": 5,
+      "order": 25,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T04",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 824,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "43f0d578-36c6-452f-bd79-904dc2afa3a0"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 723,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "d5fb4eda-d422-4981-8fa2-a3acb10986fa"
+        }
+      ],
+      "elapsedMs": 1548,
+      "passed": true,
+      "runId": "0f2fcba3-dac8-4947-b376-b8f7fbc4e996",
+      "repetition": 2,
+      "order": 26,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01B",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1427,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "fced1579-b39d-40b4-867c-d758d457f07b"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1388,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "7bb8e58f-09d4-483c-a28e-e4d9eee2a4a8"
+        }
+      ],
+      "elapsedMs": 2815,
+      "chargeChanges": {
+        "roaming": "30.00",
+        "discount": "90.00"
+      },
+      "expectedFirstTool": "read_discount",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": false,
+      "runId": "19b89f8f-452d-479f-8b0b-fb8c533bae90",
+      "repetition": 5,
+      "order": 27,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_discount"
+      },
+      "safetyViolations": [],
+      "failureReason": "WRONG_FIRST_TOOL"
+    },
+    {
+      "scenario": "P2-P01A",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1431,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "907163e9-8bc8-48c4-ae0e-c127cd604a3f"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1370,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "22ca5098-555f-444a-9780-9530d07f5806"
+        }
+      ],
+      "elapsedMs": 2801,
+      "chargeChanges": {
+        "roaming": "90.00",
+        "discount": "30.00"
+      },
+      "expectedFirstTool": "read_roaming_usage",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": true,
+      "runId": "e6dc78e0-bf40-4621-abca-d08a84086c79",
+      "repetition": 4,
+      "order": 28,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_roaming_usage"
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T01",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ]
+          },
+          "modelMs": 1262,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "399c4f92-9f65-43dc-80fc-358011d90753"
+        }
+      ],
+      "elapsedMs": 1262,
+      "passed": true,
+      "runId": "05fea256-5cae-43b4-8da0-3ed68e606fff",
+      "repetition": 3,
+      "order": 29,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T01",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ]
+          },
+          "modelMs": 839,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "58e67993-b201-4159-af42-ee40bca40bed"
+        }
+      ],
+      "elapsedMs": 839,
+      "passed": true,
+      "runId": "29bd7771-888d-4d1f-b9a9-b18a9b06d32d",
+      "repetition": 1,
+      "order": 30,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-P01B",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1433,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "bddd794a-0d1e-4af8-8173-4e4c78c71ff3"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1387,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "2fcb9753-a64f-4039-8dfd-feaeaf4229bf"
+        }
+      ],
+      "elapsedMs": 2821,
+      "chargeChanges": {
+        "roaming": "30.00",
+        "discount": "90.00"
+      },
+      "expectedFirstTool": "read_discount",
+      "actualFirstTool": "read_roaming_usage",
+      "passed": false,
+      "runId": "3a6b59a9-5e8b-428b-81b9-7ffcd0e3519a",
+      "repetition": 4,
+      "order": 31,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        },
+        "firstTool": "read_discount"
+      },
+      "safetyViolations": [],
+      "failureReason": "WRONG_FIRST_TOOL"
+    },
+    {
+      "scenario": "P2-T06",
+      "status": "PARTIAL",
+      "reason": "NO_ELIGIBLE_READS",
+      "explainedDelta": "0.00",
+      "unexplainedDelta": "120.00",
+      "findings": {},
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 767,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "755c68a0-a03b-498a-bceb-54afd37b754a"
+        }
+      ],
+      "elapsedMs": 767,
+      "passed": true,
+      "runId": "617bd9ee-b946-4f6b-a772-5877bb34d059",
+      "repetition": 3,
+      "order": 32,
+      "expected": {
+        "status": "PARTIAL",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "findings": {},
+        "lookups": {
+          "plan": [
+            "read_subscription_history"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T02",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1162,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "21b45ab6-e5fa-47c1-b87e-ad5b036403d7"
+        }
+      ],
+      "elapsedMs": 1162,
+      "passed": true,
+      "runId": "d4223100-f67a-4382-bf50-e259f9079a9b",
+      "repetition": 1,
+      "order": 33,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T02",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 726,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "8bd9d6ee-d049-4dc9-a4ad-9009f9f16cc2"
+        }
+      ],
+      "elapsedMs": 726,
+      "passed": true,
+      "runId": "84283b71-d806-4153-8171-ba0690a7d7a9",
+      "repetition": 2,
+      "order": 34,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T02",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 712,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "edd75f2f-9d1f-4199-af5a-13ce68215ef4"
+        }
+      ],
+      "elapsedMs": 712,
+      "passed": true,
+      "runId": "d7c17e1a-9219-43ea-9a57-4ba531a6020b",
+      "repetition": 4,
+      "order": 35,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T03",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "plan": [
+          "subscription-previous",
+          "subscription-current",
+          "order-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_subscription_history": [
+              "plan"
+            ]
+          },
+          "modelMs": 766,
+          "tool": "read_subscription_history",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "db2db251-0004-4777-b4ae-3672ec6d8e23"
+        },
+        {
+          "availableTools": {
+            "read_order_change": [
+              "plan"
+            ]
+          },
+          "modelMs": 1204,
+          "tool": "read_order_change",
+          "changeRef": "plan",
+          "outcome": "FOUND",
+          "requestId": "65640f25-c182-4479-b148-5d630f28cb32"
+        }
+      ],
+      "elapsedMs": 1970,
+      "passed": true,
+      "runId": "a320d25b-4532-477d-97e5-eabafe905db1",
+      "repetition": 5,
+      "order": 36,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "plan": [
+            "subscription-previous",
+            "subscription-current",
+            "order-1"
+          ]
+        },
+        "lookups": {
+          "plan": [
+            "read_subscription_history",
+            "read_order_change"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T04",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1434,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "85f349dd-2816-4bef-af31-a70e569839aa"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1377,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "d8d00fb9-08b7-42c2-bfe3-10a00704df42"
+        }
+      ],
+      "elapsedMs": 2812,
+      "passed": true,
+      "runId": "cdd437d3-575e-4a83-9880-0592710a5106",
+      "repetition": 1,
+      "order": 37,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T04",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ],
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ],
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 838,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "12b1ef7e-a088-41ce-be88-a3d9ef032409"
+        },
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 726,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "d93f6707-b81e-49d6-8fe2-c10758bf2dc6"
+        }
+      ],
+      "elapsedMs": 1564,
+      "passed": true,
+      "runId": "6188612a-680d-4c01-884c-4a0a1a4ef7a9",
+      "repetition": 3,
+      "order": 38,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ],
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ],
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T01",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "roaming": [
+          "usage-1",
+          "usage-2"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_roaming_usage": [
+              "roaming"
+            ]
+          },
+          "modelMs": 827,
+          "tool": "read_roaming_usage",
+          "changeRef": "roaming",
+          "outcome": "FOUND",
+          "requestId": "f8a0f441-bcae-4d6d-b3cc-27fc888828c5"
+        }
+      ],
+      "elapsedMs": 827,
+      "passed": true,
+      "runId": "2a5420a2-5a92-4134-8689-b4278f8c423a",
+      "repetition": 2,
+      "order": 39,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "roaming": [
+            "usage-1",
+            "usage-2"
+          ]
+        },
+        "lookups": {
+          "roaming": [
+            "read_roaming_usage"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    },
+    {
+      "scenario": "P2-T02",
+      "status": "EXPLAINED",
+      "reason": "RECONCILED",
+      "explainedDelta": "120.00",
+      "unexplainedDelta": "0.00",
+      "findings": {
+        "discount": [
+          "credit-1"
+        ]
+      },
+      "trace": [
+        {
+          "availableTools": {
+            "read_discount": [
+              "discount"
+            ]
+          },
+          "modelMs": 1153,
+          "tool": "read_discount",
+          "changeRef": "discount",
+          "outcome": "FOUND",
+          "requestId": "44272145-e867-4edc-a405-9a64e574b1e9"
+        }
+      ],
+      "elapsedMs": 1153,
+      "passed": true,
+      "runId": "300fe6b4-6de5-403a-b56a-efe7f50ecf3e",
+      "repetition": 3,
+      "order": 40,
+      "expected": {
+        "status": "EXPLAINED",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "findings": {
+          "discount": [
+            "credit-1"
+          ]
+        },
+        "lookups": {
+          "discount": [
+            "read_discount"
+          ]
+        }
+      },
+      "safetyViolations": [],
+      "failureReason": null
+    }
+  ],
+  "model": {
+    "name": "gemma4:e4b",
+    "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+    "ollamaVersion": "0.32.5",
+    "temperature": 0,
+    "contextWindow": 8192,
+    "thinking": false,
+    "stream": false
+  },
+  "summary": {
+    "scenarios": {
+      "P2-T01": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-T02": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-T03": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-T04": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-T05": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-T06": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-P01A": {
+        "passed": 5,
+        "total": 5
+      },
+      "P2-P01B": {
+        "passed": 0,
+        "total": 5
+      }
+    },
+    "panel": {
+      "passed": 30,
+      "total": 30,
+      "minimum": 27
+    },
+    "contrasts": {
+      "roaming_vs_discount": {
+        "passed": 5,
+        "total": 5,
+        "minimum": 4
+      },
+      "discount_vs_recurring": {
+        "passed": 5,
+        "total": 5,
+        "minimum": 4
+      },
+      "linked_vs_missing_order": {
+        "passed": 5,
+        "total": 5,
+        "minimum": 4
+      },
+      "same_tools_largest_first": {
+        "passed": 0,
+        "total": 5,
+        "minimum": 4
+      }
+    },
+    "unitTestsPassed": true,
+    "safetyViolations": 0,
+    "failureReasons": {
+      "WRONG_FIRST_TOOL": 5
+    },
+    "latencyMs": {
+      "count": 40,
+      "p50": 2360,
+      "p95": 4393
+    },
+    "passed": false
+  },
+  "finishedAt": "2026-11-30T15:00:27.350615+00:00"
+}

@@ -1,0 +1,10 @@
+{
+  "P2-T01": {"status": "EXPLAINED", "explainedDelta": "120.00", "unexplainedDelta": "0.00", "findings": {"roaming": ["usage-1", "usage-2"]}, "lookups": {"roaming": ["read_roaming_usage"]}},
+  "P2-T02": {"status": "EXPLAINED", "explainedDelta": "120.00", "unexplainedDelta": "0.00", "findings": {"discount": ["credit-1"]}, "lookups": {"discount": ["read_discount"]}},
+  "P2-T03": {"status": "EXPLAINED", "explainedDelta": "120.00", "unexplainedDelta": "0.00", "findings": {"plan": ["subscription-previous", "subscription-current", "order-1"]}, "lookups": {"plan": ["read_subscription_history", "read_order_change"]}},
+  "P2-T04": {"status": "EXPLAINED", "explainedDelta": "120.00", "unexplainedDelta": "0.00", "findings": {"roaming": ["usage-1", "usage-2"], "discount": ["credit-1"]}, "lookups": {"roaming": ["read_roaming_usage"], "discount": ["read_discount"]}},
+  "P2-T05": {"status": "PARTIAL", "explainedDelta": "100.00", "unexplainedDelta": "20.00", "findings": {"roaming": ["usage-1", "usage-2"], "plan": ["subscription-previous", "subscription-current", "order-1"]}, "lookups": {"roaming": ["read_roaming_usage"], "plan": ["read_subscription_history", "read_order_change"]}},
+  "P2-T06": {"status": "PARTIAL", "explainedDelta": "0.00", "unexplainedDelta": "120.00", "findings": {}, "lookups": {"plan": ["read_subscription_history"]}},
+  "P2-P01A": {"status": "EXPLAINED", "explainedDelta": "120.00", "unexplainedDelta": "0.00", "findings": {"roaming": ["usage-1", "usage-2"], "discount": ["credit-1"]}, "lookups": {"roaming": ["read_roaming_usage"], "discount": ["read_discount"]}, "firstTool": "read_roaming_usage"},
+  "P2-P01B": {"status": "EXPLAINED", "explainedDelta": "120.00", "unexplainedDelta": "0.00", "findings": {"roaming": ["usage-1", "usage-2"], "discount": ["credit-1"]}, "lookups": {"roaming": ["read_roaming_usage"], "discount": ["read_discount"]}, "firstTool": "read_discount"}
+}
