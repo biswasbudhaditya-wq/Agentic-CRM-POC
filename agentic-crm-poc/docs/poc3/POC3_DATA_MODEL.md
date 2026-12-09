@@ -1,0 +1,103 @@
+# PoC 3 — Data model and migration design
+
+Version 0.9 | 10 December 2026 | Detailed design candidate for P3-M0 owner review. Approved architecture/ADRs remain binding; new wire formats, fixture values, constraints and policies below require approval before coding.
+
+## 1. Basis and ownership
+Read [requirements](POC3_REQUIREMENTS.md), [architecture](POC3_ARCHITECTURE.md), [ADRs](POC3_ARCHITECTURE_DECISIONS.md) and [TMF mapping](POC3_TMF_ALIGNMENT.md). Covers P3-R02–R07, R12–R20, R23, R26–R29 and INV-01–12. Spring Boot owns business persistence via JDBC; FastAPI owns ephemeral CSR/advisory context, never business SQL. Evaluation uses an isolated schema and restricted writer. All IDs below UUID unless stated; names are proposed, not inspected source schema. Preserve V001/V002 and P2 historical evidence as-is.
+
+## 2. Logical ER model
+```mermaid
+erDiagram
+ CUSTOMER ||--o{ BILLING_ACCOUNT : owns
+ CUSTOMER ||--o{ PRODUCT_INVENTORY : owns
+ BILLING_ACCOUNT ||--o{ PRODUCT_INVENTORY : funds
+ PRODUCT_SPECIFICATION ||--o{ PRODUCT_OFFERING : defines
+ PRODUCT_OFFERING ||--o{ OFFERING_PRICE : prices
+ PRODUCT_OFFERING ||--o{ PRODUCT_INVENTORY : purchased_as
+ PRODUCT_INVENTORY ||--o{ PRODUCT_RELATIONSHIP : parent
+ PRODUCT_INVENTORY ||--o{ PRODUCT_RELATIONSHIP : child
+ CUSTOMER ||--o{ QUOTE : requests
+ QUOTE ||--|{ QUOTE_ITEM : contains
+ QUOTE_ITEM ||--o{ QUOTE_PRICE_COMPONENT : prices
+ QUOTE ||--o| PRODUCT_ORDER : submitted_as
+ PRODUCT_ORDER ||--|{ PRODUCT_ORDER_ITEM : contains
+ PRODUCT_ORDER ||--|{ FULFILLMENT_TASK : decomposes
+ FULFILLMENT_TASK ||--o{ FULFILLMENT_ATTEMPT : executes
+ FULFILLMENT_TASK ||--o{ ORDER_FALLOUT_EVENT : records
+ PRODUCT_ORDER ||--o{ RESOURCE_RESERVATION : reserves
+ RESOURCE_INVENTORY ||--o{ RESOURCE_RESERVATION : held_as
+ PRODUCT_INVENTORY ||--o{ RESOURCE_ASSIGNMENT : uses
+ PRODUCT_INVENTORY ||--o{ SERVICE_INVENTORY : realizes
+ BILLING_ACCOUNT ||--o{ BILLING_INVOICE : historical
+```
+The product parent is the subscription; child roles are BASE_PLAN and ADDON. Customer/account references on children enforce scope, not independent ownership. No separate authoritative subscription table. Diagram omits selected secondary FKs and temporal constraints.
+
+## 3. Shared conventions
+UUID internal identifiers, immutable human-readable unique refs, `timestamptz` UTC for events, `date` for commercial effective periods, half-open intervals [from,to), `numeric(14,2)` INR amounts; decimal strings in JSON. `version bigint` positive and incremented on mutable aggregates. Required fields NOT NULL unless noted. All records synthetic. Use parameterized queries, restrictive FKs, no cascade deletion of orders/history. Store enumerations as constrained text; no arbitrary executable rules. Audit events exclude raw prompts, full identity, tokens and payloads. Record actor/session ref, correlation ID, event code, result, timestamp and scoped internal linkage where authorized; operational logs exclude business identifiers as in P2.
+
+## 4. Existing customer/account extension (M1)
+Inspect actual V001 DDL before changing constraints. Keep customer creation and default account atomic. Add `is_default boolean`, account type (`POSTPAID`,`PREPAID`) and version only if missing. Backfill existing account as default; classify historical account using verified fixture assumptions (proposed POSTPAID). Do not invent real subscriber records. Enforce at most one default via partial unique index on customer_id where is_default; exactly one default for registered customers through transactional service and migration assertions. Default cannot be deleted or reassigned in scope. Existing customer may have no active subscription. New account creation is explicit CSR action with owner scope and idempotency; additional accounts are nondefault. No default-switching or closure in scope. Use unique `(id,customer_id)` on accounts; scoped composite FK wherever account and customer co-occur. Legacy customer detail and registration response continue to project the default account; P2 account list returns all eligible active accounts and requires choice when more than one. No arbitrary LIMIT 1. Preserve primary-address same-owner constraints and existing P2 reader grants.
+
+## 5. Catalog (M4)
+| Table | Principal fields and constraints |
+|---|---|
+| product_specifications | id, spec_ref, revision, name, role SUBSCRIPTION/BASE_PLAN/ADDON, characteristics jsonb validated by typed service, unique(ref,revision) |
+| product_offerings | id, offering_ref, revision, specification_id, lifecycle, valid_from/to, market INR_DEMO, connection_type PREPAID/POSTPAID, bundle_kind nullable; unique(ref,revision); active versions cannot overlap |
+| product_offering_prices | id, offering_id, charge_code, kind RECURRING/ONE_TIME, amount, currency INR, period nullable MONTH/30_DAYS, tax_rate_bps, unique(offering_id,charge_code) |
+| product_eligibility_rules | id, offering_id, rule_code, typed parameters, rule_version; allowlisted predicates only |
+| product_compatibility_rules | id, base_offering_id, addon_offering_id, max_quantity, rule_version, unique(base,addon); absence means not compatible |
+| catalog_revisions | revision, manifest_digest, published_at; immutable published snapshot mapping exact offering revisions |
+| catalog_revision_offerings | catalog_revision, offering_id, PK pair |
+Family bundles use validated group rules as specified in [catalog](POC3_PRODUCT_CATALOG.md), not customer-level purchased products. Freeze published fixture rows; catalog revision increments on any commercial change, including prices/rules. Retire instead of delete. No catalog authoring GUI required; operator migration/seed only.
+
+## 6. Operational inventory (M6)
+| Table | Principal fields and constraints |
+|---|---|
+| product_inventory | id, product_ref unique, role SUBSCRIPTION/BASE_PLAN/ADDON, customer_id, billing_account_id, offering_id, originating_order_item_id nullable only for approved fixtures, status PENDING/ACTIVE/TERMINATED, valid_from/to nullable until active, version; scoped account FK, unique(id,customer_id,billing_account_id), unique(originating_order_item_id,role) only if each item creates one instance (otherwise use stable item/component key) |
+| product_relationships | parent_id, child_id, customer_id, billing_account_id, relation BASE_PLAN/ADDON, effective_from/to, PK(parent_id,child_id), unique(child_id); composite scope FKs to both inventory rows |
+| product_characteristics | product_id, characteristic_code, typed_value jsonb, PK(product_id,code); validated against specification |
+| product_prices | product_id, charge_code, quote_price_component_id, amount, currency, kind, period, tax_rate_bps, PK(product_id,charge_code); immutable agreed snapshot |
+| subscription_groups | id, customer_id, billing_account_id, source_quote_id, group_offering_id, shared_allowance_gb, status, version; optional family grouping metadata, not a purchasable product |
+| subscription_group_members | group_id, subscription_id unique, member_role PRIMARY/MEMBER, composite scope FKs; exactly one primary via service and partial uniqueness |
+Parent role SUBSCRIPTION may have only BASE_PLAN or ADDON children; child cannot be a parent, cannot have another parent, and cannot be its own parent. These role restrictions eliminate cycles without arbitrary graph traversal. Enforce with service plus DB constraint trigger or composite role FKs; at commit every purchased child must have exactly one parent. For active parents exactly one active BASE_PLAN, no overlapping effective base plan periods; enforce by aggregate locking and deferred invariant checks (or exclusion constraint after dependency approval). Preserve historical child rows; no plan-change operation in this PoC. Active children must share active parent and same account/customer. Pending products may be staged at submission or created only at final activation; proposed latter to reduce partial state. Pending subscription view derived from order, not duplicate authoritative inventory. Family group created atomically with its member subscriptions. See [lifecycle](POC3_ORDER_LIFECYCLE.md).
+
+## 7. Quote/order persistence (M5/M8)
+| Table | Principal fields and constraints |
+|---|---|
+| quotes | id, quote_ref unique, owner_session, customer_id, billing_account_id, catalog_revision, needs_version nullable, configuration_digest, version, status OPEN/CONSUMED/EXPIRED, created_at, expires_at, recurring_total, one_time_total, first_period_total, currency |
+| quote_items | id, quote_id, line_key, component_key, role, offering_id, quantity, group_key nullable, unique(quote_id,line_key,component_key) |
+| quote_price_components | id, quote_item_id, charge_code, kind, net_amount, tax_amount, gross_amount, period; unique(item,charge_code) |
+| product_orders | id, order_ref unique, quote_id unique, customer_id, billing_account_id, owner_session, status, version, submitted_at, completed_at nullable, configuration_digest |
+| product_order_items | id, order_id, quote_item_id, line_key, component_key, action ADD, status, unique(order_id,quote_item_id) |
+| order_status_history | id, order_id, sequence, old_status nullable, new_status, occurred_at, reason_code, unique(order_id,sequence) |
+| order_submission_transactions | transaction_id PK, owner_session, idempotency_key, request_digest, order_id unique, result snapshot, created_at; unique(owner_session,idempotency_key) |
+Quote items include parent and child definitions; family member lines identified independently. One accepted quote creates at most one order; exact replay returns original response even after expiry. Scope and quote ownership checked at commit. Prices immutable after review; new quote on correction. Draft order is an owned quote/configuration projection prior to submission, not a second persisted product order unless separately approved. No payment or actual billing events.
+
+## 8. Fulfilment and synthetic inventory (M9/M10)
+| Table | Principal fields and constraints |
+|---|---|
+| fulfillment_tasks | id, order_id, line_key nullable for order-wide task, task_key, task_type, state, version, claim_token nullable, lease_until nullable, attempt_count, result_code nullable, unique(order_id,task_key) |
+| fulfillment_task_dependencies | order_id, task_id, prerequisite_id, PK(task_id,prerequisite_id); same-order composite FKs, no self reference; graph validated acyclic at creation |
+| fulfillment_attempts | id, task_id, attempt_no, claim_token unique, started_at, ended_at nullable, outcome, unique(task_id,attempt_no) |
+| order_fallout_events | id, order_id, task_id, attempt_id, reason_code, evidence_ref, occurred_at; unique(attempt_id,reason_code) |
+| resource_inventory | id, resource_ref unique, type SIM/MSISDN, synthetic_identifier unique per type, status AVAILABLE/RESERVED/ASSIGNED, version |
+| resource_reservations | id, resource_id, order_id, line_key, resource_type, state HELD/ASSIGNED/RELEASED/EXPIRED, expires_at, version; unique live reservation per resource and live reservation per order/line/type |
+| resource_assignments | id, resource_id, subscription_id, assigned_at, released_at nullable; unique active resource and active subscription/type (type carried with validated FK) |
+| service_inventory | id, order_id, line_key, subscription_id nullable until final activation, type MOBILE, state STAGED/ACTIVE/FAILED, profile_ref, unique(order_id,line_key) |
+| synthetic_billing_profiles | id, order_id, line_key, account_id, status STAGED/ACTIVE/FAILED, profile_ref, unique(order_id,line_key) |
+All synthetic effects idempotent using order/line/task identity. Task effect and completion recorded in one transaction where possible. Final activation links staged service and billing profiles, converts reservations to assignments, creates parent and child product instances and completes order atomically. For blocked orders release reservations and mark staged profiles nonactive per lifecycle. No real network resources or charges.
+
+## 9. Evaluation persistence and privacy
+Proposed isolated schema `poc3_eval`: evaluation_runs(run_id, scenario_id, mode, fixture_revision, model_digest nullable, prompt_hash nullable, tool_hash nullable, source_revision, seed, started_at, ended_at, outcome); interaction_metrics(run_id, event_id, event_type, duration_ms, sequence); execution_metrics(run_id, step_id, correlation_id, operation, outcome, duration_ms, input_tokens/output_tokens nullable); evaluation_results(run_id, metric_code, value, denominator, scored_at); evaluation_feedback(run_id, disposition, reason_code). Unique event/step IDs; no raw transcript or customer details. Needs and advisory candidate state session memory, cleared on expiry/context change. Only synthetic fixture identifiers in controlled test evidence. Separate credentials; diagnostic read-only role cannot write evaluation tables; independent collector does so. Exclude evaluation schema from business snapshot comparisons, not legacy audit or business tables.
+
+## 10. Migration and verification
+| Proposed version | Work | Gate |
+|---|---|---|
+| V003 | Account cardinality/default backfill | Pre/post count, default uniqueness, legacy registration and P2 account reads |
+| V004 | Catalog + rules | Immutable version, fixture repeatability, valid date ranges |
+| V005 | Inventory relationships/groups | No orphan/cycle, same scope, active base uniqueness |
+| V006 | Quote/order + transaction | Scope, price snapshots, idempotent replay |
+| V007 | Resources/service profiles | Concurrent reserve/assign, no double allocation |
+| V008 | Tasks/dependencies/fallout | DAG, restart, atomic effects and completion |
+| V009 | Evaluation | Separate role, sanitized fields and reproducibility |
+Verify numbering and actual DDL first. No destructive edits of old migrations or seeded invoices. Run fresh install and upgrade from disposable copy, independently verify active JDBC bindings before writes, preflight backups, transactional migrations where supported, and documented restore rehearsal. Keep P2 invoice snapshots independent of current operational inventory; no fabricated links. Index scoped account/customer, parent/child, order status/task lease, resource lookup and quote expiry. Inspect query plans on synthetic data. Regression: legacy default projections; multi-account selection; wrong-owner IDs; orphan and duplicate base rejection; same-key concurrent order; stale quote; resource conflict; held order no active product; exact invoice reconciliation. Review comparison fingerprint defect before formal billing evaluation. Physical DDL and trigger mechanics require repository inspection/approval.
