@@ -104,6 +104,8 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
       psql(['-1', '-f', 'database/migrations/V002__create_billing_evidence_tables.sql',
         '-f', 'database/roles/grant_poc2_billing_read.sql']);
     }
+    psql(['-1', '-f', 'database/migrations/V003__extend_billing_accounts.sql']);
+    psql(['-1', '-f', 'database/migrations/V003_1__number_public_references.sql']);
     const port = await localhostPort();
     const application = 'crm_m4_' + prefix + '_' + databaseSuffix;
     const base = 'http://127.0.0.1:' + port;
@@ -199,6 +201,108 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv[2] === '--poc3-m2-browser') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m2-browser separately.');
+    await withCore('poc3_browser', async ({ settings, children }) => {
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: origin,
+      });
+      await startWorkspaceProxy(children, origin, config);
+      console.log('P3-M2 disposable browser workspace: ' + origin + '/poc3');
+      console.log('Press Enter to stop services and remove the test database.');
+      process.stdin.resume();
+      await once(process.stdin, 'data');
+      process.stdin.pause();
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m2-manual') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m2-manual separately.');
+    await withCore('poc3_manual', async ({ settings, children }) => {
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(),
+        CRM_UI_ORIGIN: 'http://127.0.0.1:3000',
+      });
+      await test('poc3-m2-manual', config);
+      await test('poc3-m2-ui-recovery', config);
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m3-workspace') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m3-workspace separately.');
+    await withCore('poc3_workspace', async ({ settings, children }) => {
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(),
+        CRM_UI_ORIGIN: 'http://127.0.0.1:3000',
+      });
+      await test('poc3-m3-workspace', config);
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m3-session') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m3-session separately.');
+    await withCore('poc3_session', async ({ settings, children }) => {
+      const { config } = await startAgent(children, settings, {
+        CRM_SESSION_TTL_SECONDS: '1', OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(),
+        CRM_UI_ORIGIN: 'http://127.0.0.1:3000',
+      });
+      await test('poc3-m3-session', config);
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m1') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m1 separately.');
+    await withCore('phase5', async ({ settings }) => {
+      await test('customer-read-smoke', settings);
+      await test('customer-confirmation-smoke', settings);
+      await test('poc3-m1-accounts', settings);
+    }, { billingApi: true, onCleanup: ({ databaseRemoved, loginRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && loginRemoved && servicesStopped);
+    } });
+    console.log('P3-M1 account and legacy Core CRM verification passed.');
+    return;
+  }
+  if (process.argv[2] === '--poc3-m1-foundation') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m1-foundation separately.');
+    await withCore('phase5', async ({ db, settings, psql }) => {
+      assert.equal(sql(db, 'SELECT count(*) FROM billing_accounts WHERE is_default'), '50');
+      assert.equal(sql(db, "SELECT count(*) FROM billing_accounts WHERE account_type = 'POSTPAID' AND version = 1"), '50');
+      assert.equal(sql(db, `SELECT count(*) FROM public.billing_accounts AS a
+        JOIN public.customer_addresses AS d ON d.id = a.billing_address_id AND d.customer_id = a.customer_id`), '50');
+      await test('customer-read-smoke', settings);
+      await test('customer-confirmation-smoke', settings);
+      const customer = sql(db, "SELECT id FROM customers WHERE customer_ref = 'CRM-000001'");
+      const account = randomUUID();
+      psql(['-c', `INSERT INTO billing_accounts
+        (id, account_ref, customer_id, billing_address_id, account_type, is_default)
+        SELECT '${account}', 'BA-P3-M1-SECOND', customer_id, billing_address_id, 'PREPAID', false
+        FROM billing_accounts WHERE account_ref = 'BA-000001'`]);
+      assert.equal(sql(db, `SELECT count(*) || '|' || count(*) FILTER (WHERE is_default)
+        FROM billing_accounts WHERE customer_id = '${customer}'`), '2|1');
+      assert.throws(() => psql(['-c', `INSERT INTO billing_accounts
+        (id, account_ref, customer_id, billing_address_id, is_default)
+        SELECT '${randomUUID()}', 'BA-P3-M1-DUPLICATE', customer_id, billing_address_id, true
+        FROM billing_accounts WHERE account_ref = 'BA-000001'`]), /billing_accounts_one_default_per_customer_idx/);
+      const response = await fetch(settings.CRM_API_URL + '/api/customers/' + customer, {
+        headers: { Authorization: 'Bearer ' + toolToken, 'X-CSR-Session': 'poc3-m1-foundation' },
+        signal: AbortSignal.timeout(6000),
+      });
+      const result = await response.json();
+      assert.equal(response.status, 200, JSON.stringify(result));
+      assert.equal(result.defaultBillingAccount.accountRef, 'BA-000001');
+      console.log('P3-M1 V003 backfill, default uniqueness, legacy registration and explicit default projection passed.');
+    }, { billing: true });
+    return;
+  }
   if (process.argv.includes('--poc2-m2')) {
     assert.equal(process.argv.length, 3, 'Run --poc2-m2 separately.');
     assert.equal(process.env.PGHOSTADDR ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for P2-M2.');

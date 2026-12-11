@@ -156,7 +156,7 @@ assert.deepEqual(keyRaces.map((response) => response.status).sort(), [201, 409])
 expect(keyRaces.find((response) => response.status === 409), 409, "IDEMPOTENCY_CONFLICT");
 
 for (const { index, table, condition } of [
-  { index: 81, table: "billing_accounts", condition: "length(account_ref) <> 35" },
+  { index: 81, table: "billing_accounts", condition: "account_ref !~ '^BA-[0-9]{6,}$'" },
   { index: 82, table: "audit_events", condition: "operation <> 'CUSTOMER_CREATE'" },
 ]) {
   const pending = await draft(index);

@@ -20,7 +20,9 @@ class CustomerQueries {
             WHERE (:name = '' OR strpos(lower(btrim(regexp_replace(full_name, '[[:space:]]+', ' ', 'g'))),
                                        lower(:name)) > 0)
               AND (:mobile = '' OR mobile = :mobile)
-              AND (:customerRef = '' OR customer_ref = :customerRef)
+              AND (:customerRef = '' OR customer_ref = :customerRef OR id IN (
+                  SELECT resource_id FROM reference_reassignments
+                  WHERE kind = 'CUSTOMER' AND old_ref = :customerRef))
             ORDER BY lower(btrim(regexp_replace(full_name, '[[:space:]]+', ' ', 'g'))), customer_ref
             LIMIT :limit
             """;
@@ -30,7 +32,7 @@ class CustomerQueries {
                    b.id AS billing_id, b.account_ref, b.status AS billing_status
             FROM customers c
             LEFT JOIN customer_addresses a ON a.customer_id = c.id
-            LEFT JOIN billing_accounts b ON b.customer_id = c.id
+            LEFT JOIN billing_accounts b ON b.customer_id = c.id AND b.is_default
             WHERE c.id = :id
             """;
     private static final String DUPLICATE_SQL = """

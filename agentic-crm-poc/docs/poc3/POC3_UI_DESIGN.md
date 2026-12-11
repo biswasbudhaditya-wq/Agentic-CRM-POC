@@ -9,7 +9,7 @@ Traditional operations invoke non-inference FastAPI handlers. Core CRM owns all 
 ## 2. Workspace layout
 ```text
 +--------------------------------------------------------------------------+
-| ICBX | Customer / subscription / order search | Session | AI availability |
+| POC | Customer / subscription / order search | Session | AI availability |
 +--------------+---------------------------------------+-------------------+
 | Dashboard    | Breadcrumb / selected context         | AI assistant      |
 | Customers    | Customer header / permitted actions   | Customer/account  |
@@ -27,7 +27,8 @@ Traditional operations invoke non-inference FastAPI handlers. Core CRM owns all 
 Proposed desktop dimensions: 220px sidebar, flexible main content, 360px collapsible assistant (minimum main content 480px; collapse assistant before crowding). At <=1024px collapse sidebar; at <=768px use drawer navigation, stacked content and full-width assistant sheet. These are starting breakpoints, not design-system mandates. Never obscure confirmation/recovery controls. Preserve clear heading hierarchy and readable table alternatives at narrow widths. Use text plus icon for status, not color alone. Do not expose internal UUIDs unless needed for technical support; show customer/product/order refs and masked resources.
 
 ## 3. Screen register and route proposal
-Routes are client-side design proposals, not new backend contracts. Bind to the approved gateway operations in the API document; M0 must finalize additional manual browse endpoints. CSR-specific deep links require fresh server scope validation.
+Routes are client-side design proposals, not new backend contracts. Bind to the gateway operations in the API document. CSR-specific deep links require fresh server scope validation.
+The implemented P3-M2 manual screens use `/poc3` as a prefix: `/poc3/customers`, `/poc3/customers/new`, `/poc3/customers/:ref`, and `/poc3/accounts`. The legacy chatbot remains at `/`; `/poc3-preview` remains a static layout preview. Opening a deep link without a selected customer prompts a new search rather than exposing record data.
 | Screen ID | Client route | Main content / action | Requirement / milestone |
 |---|---|---|---|
 | UI-01 | `/` | Landing, synthetic environment notice, quick tasks, service availability | R03,R30 / M2–3 |

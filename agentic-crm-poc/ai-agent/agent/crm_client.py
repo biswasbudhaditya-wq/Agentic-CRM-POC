@@ -21,6 +21,11 @@ class ConfirmationOutcomeUnknown(Exception):
         self.transaction_id = transaction_id
 
 
+class AccountOutcomeUnknown(Exception):
+    def __init__(self, transaction_id: UUID):
+        self.transaction_id = transaction_id
+
+
 class _CrmTransport:
     def __init__(self, base_url: str, token: str):
         self._base_url = base_url
@@ -100,6 +105,12 @@ class CrmClient(_CrmTransport):
         return _record(self._request("GET", f"/customers/{customer_id}", session, trace), "id", customer_id,
                        {"customerRef", "fullName", "mobileMasked", "status", "email", "address", "defaultBillingAccount"})
 
+    def list_accounts(self, customer_id, session, trace, *, limit=20, cursor=None):
+        query = {"limit": limit}
+        if cursor is not None:
+            query["cursor"] = cursor
+        return self._request("GET", f"/customers/{customer_id}/accounts?" + urlencode(query), session, trace)
+
     def prepare_draft(self, attributes, session, trace):
         return self._request("POST", "/customers/validate", session, trace, {"attributes": attributes})
 
@@ -109,6 +120,34 @@ class CrmClient(_CrmTransport):
 
 
 class TrustedCrmClient(_CrmTransport):
+    def create_account(self, customer_id, account_type, transaction_id, key, session, trace):
+        if not self._token:
+            raise CrmUnavailable
+        try:
+            status, payload = self._request("POST", f"/customers/{customer_id}/accounts", session, trace, {
+                "type": account_type, "transactionId": str(transaction_id),
+            }, success_status=201, idempotency_key=key)
+        except CrmUnavailable as error:
+            if not error.may_have_received_request:
+                raise
+            raise AccountOutcomeUnknown(transaction_id) from error
+        except CrmInvalidResponse as error:
+            raise AccountOutcomeUnknown(transaction_id) from error
+        if status >= 500:
+            raise AccountOutcomeUnknown(transaction_id)
+        if status == 201:
+            try:
+                valid = (str(UUID(payload["id"])) == payload["id"]
+                         and isinstance(payload["accountRef"], str) and bool(payload["accountRef"])
+                         and payload["type"] == account_type and payload["status"] == "ACTIVE"
+                         and payload["isDefault"] is False and type(payload["version"]) is int
+                         and payload["version"] >= 1)
+            except (KeyError, TypeError, ValueError):
+                valid = False
+            if not valid:
+                raise AccountOutcomeUnknown(transaction_id)
+        return status, payload
+
     def review_duplicates(self, draft_id, version, candidate_ids, session, trace):
         return self._request("POST", f"/drafts/{draft_id}/duplicate-review", session, trace, {
             "version": version,

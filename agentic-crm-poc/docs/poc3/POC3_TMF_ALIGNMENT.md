@@ -61,7 +61,7 @@ TMFC050's context-based recommendation role, TMFC027's configuration/pricing rol
 | TMF679 | Product Offering Qualification | Selected eligibility operations; Core CRM | v5 |
 | TMF680 | Recommendation Management | Advisory facade, FastAPI; authoritative eligibility/prices in Core CRM | v4 |
 | TMF760 | Product Configuration Management | Selected compatible configuration; Core CRM | v5 |
-| TMF648 | Quote Management | Selected quote operations; Core CRM | v5 |
+| TMF648 | Quote Management | Selected quote operations; Core CRM | v4 stable (owner-approved; exact asset mapping pending) |
 | TMF622 | Product Ordering Management | Capture, authorized submit, enquiry; Core CRM | v5 |
 | TMF678 | Customer Bill Management | Map existing finalized bill reads; Core CRM | v5 |
 | TMF641 | Service Ordering Management | Limited synthetic task representation | Verify if exposed |
@@ -69,7 +69,7 @@ TMFC050's context-based recommendation role, TMFC027's configuration/pricing rol
 | TMF639 | Resource Inventory Management | Minimal SIM/MSISDN projection | Verify if exposed |
 | TMF632 | Party Management | Conceptual only; retain customer baseline | Not required |
 
-Directory checked 9 December 2026: TMF680 lists v2/v4 and TMF760 v5; multiple core APIs list v4/v5. Candidate majors are planning references, not a claim of latest release or final selection. Choose stable exact specification versions, not previews by default. No need for all API operations or independent services. No payment, prepay balance, trouble ticket or service qualification integration required.
+Directory checked 9 December 2026: TMF680 lists v2/v4 and TMF760 v5; multiple core APIs list v4/v5. The owner selected stable TMF648 v4 because v5 is a preview. Other candidate majors remain planning references pending exact asset and operation mapping; none is a certification claim. Choose stable exact specification versions, not previews by default. No need for all API operations or independent services. No payment, prepay balance, trouble ticket or service qualification integration required.
 
 ## 6. Contract and state mapping checklist (M0)
 For each exposed API record official specification URL, exact version/release, supported resource/operation, required/optional attributes, local projection, identifiers and reference types, lifecycle mapping, monetary semantics, pagination/filtering, authorization, error mapping, deviations and contract tests. Record unsupported operations explicitly. Use existing service credentials behind gateway, not browser. Preserve legacy `/api/customers`, `/api/drafts`, `/api/transactions`, `/api/billing/...`; adapters share business services. Maintain versioned OpenAPI definitions, do not name custom endpoints as conformant TMF endpoints unless documented mapping supports them.

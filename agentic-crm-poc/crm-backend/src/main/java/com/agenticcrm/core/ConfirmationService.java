@@ -109,8 +109,8 @@ class ConfirmationService {
         UUID customerId = UUID.randomUUID();
         UUID addressId = UUID.randomUUID();
         UUID billingId = UUID.randomUUID();
-        String customerRef = reference("CRM-", customerId);
-        String billingRef = reference("BA-", billingId);
+        String customerRef = nextReference("CRM-", "customer_public_ref_seq");
+        String billingRef = nextReference("BA-", "account_public_ref_seq");
         int inserted = jdbc.update("""
                 INSERT INTO customers (id, customer_ref, full_name, mobile, email, identity_ref)
                 VALUES (:id, :reference, :name, :mobile, :email, :identityRef)
@@ -130,8 +130,8 @@ class ConfirmationService {
                         .addValue("region", address.region()).addValue("postalCode", address.postalCode())
                         .addValue("countryCode", address.countryCode()));
         jdbc.update("""
-                INSERT INTO billing_accounts (id, account_ref, customer_id, billing_address_id)
-                VALUES (:id, :reference, :customer, :address)
+                INSERT INTO billing_accounts (id, account_ref, customer_id, billing_address_id, account_type, is_default)
+                VALUES (:id, :reference, :customer, :address, 'POSTPAID', true)
                 """, Map.of("id", billingId, "reference", billingRef, "customer", customerId, "address", addressId));
 
         OffsetDateTime completedAt = OffsetDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MICROS);
@@ -164,8 +164,9 @@ class ConfirmationService {
                 row.getString("account_ref"), row.getObject("completed_at", OffsetDateTime.class).toInstant().toString());
     }
 
-    private static String reference(String prefix, UUID id) {
-        return prefix + id.toString().replace("-", "").toUpperCase(Locale.ROOT);
+    private String nextReference(String prefix, String sequence) {
+        Long number = jdbc.queryForObject("SELECT nextval('public." + sequence + "')", Map.of(), Long.class);
+        return prefix + String.format(Locale.ROOT, "%06d", number);
     }
 
     private static String fingerprint(String session, UUID draftId, int version, UUID transactionId) {

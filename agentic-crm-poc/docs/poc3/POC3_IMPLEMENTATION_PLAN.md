@@ -1,12 +1,12 @@
 # PoC 3 — Implementation plan and milestone gates
 
-**Version 0.9 | 10 December 2026 | P3-M0 review candidate**
+**Version 1.0 | 10 December 2026 | M0 directions approved; M1 authorized**
 
 ## 1. Authority and baseline
 
 The owner approved the five decisions in [architecture decisions](POC3_ARCHITECTURE_DECISIONS.md), the customer-centric subscription hierarchy and mandatory/limited synthetic scope. This plan translates those decisions into work packages; detailed parameters and execution are not automatically authorized. Start with P3-M0 read-only review. Preserve legacy requirements, data, behavior and evidence. No source changes until M0 approval and explicit milestone authorization.
 
-Reported PoC 2 source baseline: `poc2-development` commit `ceeaf888eb0dcd451b43937e1a23b3eb8aabbd4c`; source publication authorized 9 December 2026. Formal release sign-off/tag pending in [release summary](../poc2/POC2_RELEASE_SUMMARY.md). PoC 1 accepted, `poc-v1.0.0` reported in [P2-M7](../poc2/P2_M7_VERIFICATION.md). Verify actual repository, hashes, worktree and branch before any Git write. M7 tested an earlier assembled working tree; latest-bill follow-up has separate regression evidence and the formal 30-trial panel was not rerun after that feature. Do not claim same revision tested. Proposed branch `poc3-development` from the owner-accepted source baseline only after explicit approval. Preserve existing branch and tags. Never overwrite uncommitted user work.
+Reported PoC 2 source baseline: `poc2-development` commit `ceeaf888eb0dcd451b43937e1a23b3eb8aabbd4c`; source publication authorized 9 December 2026. Formal release sign-off/tag pending in [release summary](../poc2/POC2_RELEASE_SUMMARY.md). PoC 1 accepted, `poc-v1.0.0` reported in [P2-M7](../poc2/P2_M7_VERIFICATION.md). M7 tested an earlier assembled working tree; latest-bill follow-up has separate regression evidence and the formal 30-trial panel was not rerun after that feature. Do not claim same revision tested. M0 verified `poc3-development` at `78700072b416ae6c34f7cb4d7aab1f4a44f6b6b8` with four pre-existing untracked files. Preserve existing branch, tags and user work. See the [approved M0 decisions](P3_M0_DECISION_REGISTER.md); verify actual Git status before any future Git write.
 
 ## 2. Specification map
 
@@ -85,7 +85,7 @@ Read-only intake: verify repo root and `git status --short --branch`, `git rev-p
 Required M0 decision register:
 - Confirm exact source revision, release disposition and proposed branch; identify local changes and backup needs.
 - Review all 13 design documents plus this plan; trace approved ADRs, P3-R01–R30, P3-N01–N10 and P3-T01–T80; reconcile any contradictions through owner approval.
-- Inspect actual V001/V002 and constraints; approve additive migration order, legacy default-account projection, separate operational inventory, parent/child uniqueness/cycle/scope and effective-date rules. Review quote tables timing: V006 proposal combines quote and order, but M5 needs quote persistence before M8. Decide split or staged additive migrations and renumber later migrations if necessary; never edit applied migrations.
+- Inspect actual V001/V002 and constraints; implement the approved additive migration order and legacy default-account projection. The owner separated M5 quote persistence from M8 order and initial task graph persistence; see the [decision register](P3_M0_DECISION_REGISTER.md) and [data model](POC3_DATA_MODEL.md). Never edit applied migrations.
 - Pin official TMF API versions, resource paths, selected operations, payload/state mapping and deviations. Existing API routes and legacy authorization remain compatible. No formal certification.
 - Approve catalog fixture values, gross versus net budget, 18% synthetic tax, first-period fee, prepaid validity, family group charging/shared allowance, limits and exact price rounding. Approve deterministic rank and no-match policy.
 - Resolve standalone quote invalidation/version binding and trusted confirmation/recovery ownership; finalize expiry/lease/lock order/technical retry and task failure cleanup. Reconcile conflicting resource reservation/attempt semantics if found. No autonomous business retry.
@@ -195,7 +195,9 @@ Scope: all approved requirements and safeguards. Run counterbalanced human trial
 
 Exit: all required safety/regression tests pass, Critical/High resolved, failed gates recorded with explicit owner disposition, final evaluation report and release summary, updated memory/README, explicit owner milestone acceptance and separate Git commit/tag/push decisions. No production ROI or certification claim. If AI adds no incremental benefit over rules, recommend rules/manual for that workflow.
 
-## 11. Existing findings and proposed treatment schedule
+## 11. Existing findings and owner disposition
+
+The owner deferred correction of all seven PoC 2 findings to the end phase. The schedule below is the earlier proposal, not authorization to fix during M1–M14. Use verified disposable database bindings for every write test, keep affected intermediate gates provisional, and retain the failed priority result until a passing rerun. See the [M0 decision register](P3_M0_DECISION_REGISTER.md).
 
 | ID (local tracking) | Recorded severity | Finding | Proposed gate / owner approval required |
 |---|---|---|---|

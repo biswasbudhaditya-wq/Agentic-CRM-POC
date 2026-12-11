@@ -23,22 +23,47 @@ class CsrSession:
     transaction_ids: set[UUID] = field(default_factory=set)
     lock: Lock = field(default_factory=Lock, repr=False)
     selected_customer_summary: dict | None = field(default=None, repr=False)
+    selected_account_id: UUID | None = None
+    selected_account_summary: dict | None = field(default=None, repr=False)
+    account_candidates: dict[UUID, dict] = field(default_factory=dict, repr=False)
     selection_epoch: int = 0
     investigation: "Investigation | None" = field(default=None, repr=False)
 
     def set_customer_selection(self, customer_id: UUID | None, detail: dict | None = None):
         """Update the workspace selection while the caller holds the session lock."""
         self.selected_customer_id = customer_id
+        self.selected_account_id = None
+        self.selected_account_summary = None
+        self.account_candidates.clear()
         self.selected_customer_summary = (
             {key: detail[key] for key in ("id", "customerRef", "fullName", "mobileMasked") if key in detail}
             if detail is not None else None
         )
         self.selection_epoch += 1
 
+    def workspace(self) -> dict:
+        """Return only server-validated selections while holding the session lock."""
+        return {
+            "contextVersion": self.selection_epoch,
+            "customer": self.selected_customer_summary,
+            "account": self.selected_account_summary,
+            "subscription": None,
+            "order": None,
+            "quote": None,
+            "draft": ({"id": str(self.active_draft_id), "version": self.active_draft_version}
+                      if self.active_draft_id else None),
+            "allowedActions": (["SEARCH_CUSTOMER"] +
+                (["SELECT_CUSTOMER"] if self.customer_candidates else []) +
+                (["READ_ACCOUNTS"] if self.selected_customer_id else []) +
+                (["SELECT_ACCOUNT"] if self.account_candidates else [])),
+        }
+
     def chat_context(self) -> dict:
         """Capture a comparable snapshot while the caller holds the session lock."""
         return {
+            "contextVersion": self.selection_epoch,
             "selectedCustomerId": str(self.selected_customer_id) if self.selected_customer_id else None,
+            "selectedAccountId": str(self.selected_account_id) if self.selected_account_id else None,
             "draftId": str(self.active_draft_id) if self.active_draft_id else None,
             "draftVersion": self.active_draft_version,
             "customerCandidates": sorted(map(str, self.customer_candidates)),

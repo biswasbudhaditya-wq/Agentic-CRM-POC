@@ -1,6 +1,6 @@
-# Agentic Telecom CRM PoC 1
+# Agentic Telecom CRM
 
-PoC 1 demonstrates local customer search and registration with one primary address and one default billing account. See the [release summary](docs/POC1_RELEASE_SUMMARY.md), [implemented architecture](docs/ARCHITECTURE.md), and [final verification](docs/M4_VERIFICATION.md).
+PoC 1 demonstrates local customer search and registration with one primary address and one default billing account. PoC 2 adds billing investigation. The current PoC 3 M1 branch extends Core CRM to support multiple billing accounts; later PoC 3 domains are not yet implemented. See the [PoC 1 release summary](docs/POC1_RELEASE_SUMMARY.md), [implemented architecture](docs/ARCHITECTURE.md), and [M1 plan](docs/poc3/POC3_IMPLEMENTATION_PLAN.md#p3-m1--customer-and-billing-account-extension).
 
 Run the commands below from inside `agentic-crm-poc/` in the checkout. The verified environment used JDK 17, Maven 3.9.16, Python 3.14.6, Node.js 24.16.0, npm 12.2.3, PostgreSQL 17.12, and Ollama 0.32.5. Use separate terminals for the long-running services.
 
@@ -42,6 +42,8 @@ psql -X -h 127.0.0.1 -d agentic_crm_poc \
 ```
 
 Apply V001 once per database. To reseed, run only the seed file with `--single-transaction`. It adds missing fixture rows and preserves existing fixture rows. The expected initial dataset is 50 customers, 50 primary addresses, and 50 default billing accounts. Registration drafts, creation transactions, and audit events start empty.
+
+The current Core CRM build requires `database/migrations/V003__extend_billing_accounts.sql` followed by `database/migrations/V003_1__number_public_references.sql` before startup. In a **new disposable database**, apply V001, V002 when billing evidence is needed, V003, then V003_1; seed before V003_1 so its reserved `CRM-000001`–`CRM-000050` and `BA-000001`–`BA-000050` references initialize the counters. Apply each migration once with `psql --single-transaction`. V003_1 converts any existing nonnumbered customer/account references and stores the old-to-new mapping. On 11 December 2026, the verified `agentic_crm_poc` demo database was backed up and upgraded atomically through V003_1; do not reapply those migrations there.
 
 ## Run Core CRM
 
@@ -126,6 +128,18 @@ npm run dev
 
 Open `http://127.0.0.1:3000`. The workspace opens a CSR session automatically. Once it shows **Session active**, send a message such as `Find Priya Sen` to search the seeded demo data. If the session expires, **Start new session** clears the transcript and opens a fresh session.
 
+The PoC 3 manual customer workspace is at `http://127.0.0.1:3000/poc3`. With Core CRM and the agent running, it can search and select customers, show Customer 360 with billing accounts, create/edit/review/confirm registration drafts, and create another billing account from the selected customer's **Accounts** screen. Its gateway calls do not invoke Ollama. Use only fictional customer details and `DEMO-` identity references. Registration confirmation writes a customer and its default account; a lost response is checked by transaction ID and retried only with the saved key in the original session. Additional account creation is a separate trusted action: review the type, confirm once, and on an uncertain response explicitly retry only the saved request. It does not change the default account or create a subscription. Subscription and order panels indicate unavailable domains. The workspace currently opens an anonymous demo CSR session, so it is for loopback PoC use and does not authenticate a real user.
+
+P3-M3 tasks 1–4 add a server-owned context bar and optional contextual assistant to `/poc3`. Customer/account selections use `/api/workspace` and versioned `/api/workspace/selection`; a new search clears dependent scope. The Accounts screen can explicitly select an account. The assistant uses the same demo session and may search customers or prepare a draft through the existing bounded chat handler; it cannot confirm a registration or create an account. Manual actions remain available when Ollama is offline. Restart the FastAPI agent from current source before trying these new routes. The original `/` chatbot and billing mode remain available.
+
+P3-M3 also clears displayed customer/account context when the demo session expires while preserving pending transaction references for explicit recovery in the original session. Request lifecycle events are logged with fixed operation names, assigned/actual route mode, status, duration and correlation ID; no customer identifier, raw request body, conversation or credential is logged by this event recorder. These are machine interaction timings, not measured CSR handling time. Run `node integration-tests/run-m4.mjs --poc3-m3-workspace` and `--poc3-m3-session` with the documented disposable PostgreSQL prerequisites to verify scope and expiry.
+
+For M3 browser checks, build the UI and start the disposable `--poc3-m2-browser` runner described below. Pass its printed origin to `CRM_TEST_UI_ORIGIN=http://127.0.0.1:<printed-port> node integration-tests/poc3-m3-live-browser.mjs` for live customer/account scope and narrow-layout checks. `node integration-tests/poc3-m3-ui-check.mjs` checks the built preview at port 4173 with mocked gateway responses, including assistant keyboard focus and model-outage fallback. Both scripts launch local headless Chrome and save synthetic screenshots under `integration-tests/evidence/`.
+
+The static layout preview remains at `http://127.0.0.1:3000/poc3-preview`; it makes no CRM or model calls and cannot create records. Its accounts page is only a layout preview. The existing chatbot remains at `/`.
+
+Run `node integration-tests/run-m4.mjs --poc3-m2-manual` with the documented disposable PostgreSQL test prerequisites to verify the model-offline gateway flow, lost account response replay, and database effects. For an isolated browser check, build the UI, run `node integration-tests/run-m4.mjs --poc3-m2-browser`, open the printed URL, and press Enter in the runner terminal to stop services and remove its verified disposable database.
+
 Choose **View** on a search result to see the primary address and default billing account. To try registration, ask the agent to prepare a draft for a fictional customer with a full name, mobile number, synthetic `DEMO-` identity reference, and complete primary address. Supply corrections through chat. If the draft reports possible duplicates, review each candidate. Use **Record distinct customer** only after verifying that the draft describes someone else. An identity match blocks creation.
 
 Review the displayed draft version and address, then click **Confirm registration** to create the customer. If the response is lost, **Check status** looks up the saved transaction reference. When Core CRM has no recorded result and the original session still owns the draft, **Retry confirmation** reuses the saved identifiers. The workspace preserves a pending reference across a refresh or session loss. Recovery requires the original session.
@@ -190,7 +204,7 @@ psql -X -h 127.0.0.1 -d postgres -v ON_ERROR_STOP=1 \
 node integration-tests/run-m4.mjs --poc2-m2
 ```
 
-The suite applies `V001` and `V002`, grants billing reads, verifies the Core CRM JDBC binding, and seeds and checks the billing fixtures. It reruns PoC 1 customer search and registration confirmation against the upgraded database, then drops the database it created. Ollama and the agent are optional for this database milestone.
+The suite applies `V001` through `V003`, grants billing reads, verifies the Core CRM JDBC binding, and seeds and checks the billing fixtures. It reruns PoC 1 customer search and registration confirmation against the upgraded database, then drops the database it created. Ollama and the agent are optional for this database milestone.
 
 To provision a separate local PoC 2 database, first apply `V001` and the PoC 1 demo seed. As its owner, apply `V002`, `database/roles/grant_poc2_billing_read.sql`, and `database/seed/seed_poc2_billing.sql` with `psql -X -v ON_ERROR_STOP=1 --single-transaction`. Apply `V002` once per database. Rerun the billing seed on its own to check or restore the canonical fixtures. The billing group has no login. A dedicated Core CRM billing login can inherit it once the billing API is configured. [P2-M2 verification](docs/poc2/P2_M2_VERIFICATION.md)
 
@@ -201,6 +215,12 @@ Provision a dedicated PostgreSQL login that inherits `agentic_crm_billing_reader
 Load `billing.env` alongside `db.env` and `service.env` before starting Core CRM. The billing token enables the routes and requires the separate database configuration. In Apidog, use `BillingReadBearer` and `X-CSR-Session` from the Core CRM OpenAPI spec. Start with `GET /api/billing/customers?customerRef=CRM-000031`, then follow the returned customer and account IDs to the comparison and evidence routes.
 
 To verify all billing routes, run `node integration-tests/run-m4.mjs --poc2-m3` with the P2-M2 test prerequisites and permission for the test operator to create and drop a temporary PostgreSQL login. The runner independently verifies both JDBC connections against the disposable database. [Core CRM OpenAPI](docs/core-crm.openapi.yaml) · [P2-M3 verification](docs/poc2/P2_M3_VERIFICATION.md)
+
+## PoC 3 M1 billing accounts
+
+Core CRM now exposes `GET /api/customers/{customerId}/accounts` with the ordinary tool token and `POST` on the same path with the trusted action token. The list accepts `limit` (1–50, default 20) and an opaque customer-bound `cursor`. The create body is `{ "type": "PREPAID", "transactionId": "<UUID>" }` with a separate UUID `Idempotency-Key` header and the owning `X-CSR-Session`. New accounts are nondefault, use the existing default billing address and do not create subscriptions. Save both UUIDs before sending; after an uncertain response, retry explicitly with the same body, key and session. See [the API specification](docs/core-crm.openapi.yaml) and [PoC 3 contracts](docs/poc3/POC3_API_CONTRACTS.md).
+
+With JDK 17, a built Core CRM JAR, and a loopback PostgreSQL test cluster where the test operator can create disposable databases and a temporary billing login, run `node integration-tests/run-m4.mjs --poc3-m1`. The runner verifies Core CRM and billing JDBC bindings before writes, exercises account scope and idempotency plus legacy search/registration, and removes its database and temporary login. This does not require FastAPI or Ollama.
 
 ## Run a PoC 2 billing investigation
 

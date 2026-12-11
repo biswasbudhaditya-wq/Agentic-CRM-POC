@@ -9,6 +9,8 @@ export type Address = {
 
 export type CustomerSummary = { id: string; customerRef: string; fullName: string; mobileMasked: string };
 export type CustomerSearch = { items: CustomerSummary[]; hasMore: boolean };
+export type AccountSummary = { id: string; accountRef: string; type: 'POSTPAID' | 'PREPAID'; status: string; isDefault: boolean; version: number };
+export type AccountPage = { items: AccountSummary[]; nextCursor: string | null };
 export type CustomerDetail = CustomerSummary & {
   status: string;
   email: string | null;
@@ -73,6 +75,17 @@ export function isCustomerSummary(value: unknown): value is CustomerSummary {
 
 export function isCustomerSearch(value: unknown): value is CustomerSearch {
   return isRecord(value) && Array.isArray(value.items) && value.items.every(isCustomerSummary) && typeof value.hasMore === 'boolean';
+}
+
+export function isAccountPage(value: unknown): value is AccountPage {
+  return isRecord(value) && Array.isArray(value.items) && value.items.every(isAccountSummary) &&
+    (value.nextCursor === null || typeof value.nextCursor === 'string');
+}
+
+export function isAccountSummary(value: unknown): value is AccountSummary {
+  return isRecord(value) && isUuid(value.id) && typeof value.accountRef === 'string' &&
+    (value.type === 'POSTPAID' || value.type === 'PREPAID') && typeof value.status === 'string' &&
+    typeof value.isDefault === 'boolean' && isVersion(value.version);
 }
 
 export function isCustomerDetail(value: unknown): value is CustomerDetail {

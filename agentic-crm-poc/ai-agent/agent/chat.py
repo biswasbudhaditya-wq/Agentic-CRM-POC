@@ -145,8 +145,12 @@ class ChatService:
                 validation = data["validation"]
                 missing = validation["missingFields"]
                 invalid = [item["field"] for item in validation["fieldErrors"]]
-                session.active_draft_id = UUID(data["draftId"])
-                session.active_draft_version = data["version"]
+                draft_id = UUID(data["draftId"])
+                draft_version = data["version"]
+                if session.active_draft_id != draft_id or session.active_draft_version != draft_version:
+                    session.active_draft_id = draft_id
+                    session.active_draft_version = draft_version
+                    session.selection_epoch += 1
                 if data["state"] == "BLOCKED":
                     return "Review the duplicate findings and any validation issues in the draft."
                 if missing or invalid:

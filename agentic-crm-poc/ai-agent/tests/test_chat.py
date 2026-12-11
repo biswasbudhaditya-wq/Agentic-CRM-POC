@@ -126,6 +126,30 @@ class ChatTests(TestCase):
         self.assertEqual(body["code"], "CHAT_CONTEXT_CHANGED")
         self.crm.search.assert_not_called()
 
+    def test_account_scope_change_discards_inflight_assistant_reply(self):
+        started, release = Event(), Event()
+        self.session.selected_customer_id = uuid4()
+
+        def model_chat(messages, tools):
+            started.set()
+            assert release.wait(5)
+            return {"content": "old account context"}
+
+        self.model.chat.side_effect = model_chat
+        with ThreadPoolExecutor(max_workers=2) as pool:
+            pending = pool.submit(self.chat.turn, self.session, "Summarize this account", "trace")
+            try:
+                self.assertTrue(started.wait(2))
+                with self.session.lock:
+                    self.session.selected_account_id = uuid4()
+                    self.session.selection_epoch += 1
+            finally:
+                release.set()
+            status, body = pending.result(timeout=2)
+        self.assertEqual(status, 409)
+        self.assertEqual(body["code"], "CHAT_CONTEXT_CHANGED")
+        self.assertNotIn("old account context", str(body))
+
     def test_model_and_tool_logs_include_only_safe_metadata(self):
         secret = "DEMO-LOGS-PRIVATE"
         self.model.chat.return_value = {"tool_calls": [call("search_customer", {"name": secret})]}

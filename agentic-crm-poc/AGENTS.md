@@ -1,12 +1,12 @@
 # Agentic Telecom CRM — Project instructions
 
-**Revision:** PoC 3 handoff, 10 December 2026. Owner-approved architecture decisions; detailed design remains subject to P3-M0. Activate this file only after owner review. This is not authorization to implement, remediate or perform Git writes.
+**Revision:** PoC 3 P3-M3 tasks 1–7, 11 December 2026. The owner approved the M0 directions recorded in [the decision register](docs/poc3/P3_M0_DECISION_REGISTER.md), authorized P3-M1 and P3-M2, and requested P3-M3 tasks 1–7. Git publication remains separately gated.
 
 ## Scope and current gate
 
 Build a local synthetic-data intelligent telecom CRM with traditional, deterministic and AI-assisted workflows. Preserve accepted PoC 1 customer search/registration and delivered PoC 2 billing investigation/latest bill lookup. PoC 3 adds multiple billing accounts, customer-centric subscription inventory, commercial catalog, qualification/configuration/quote, AI-assisted subscription advisory after customer registration, trusted new-subscription ordering, minimal synthetic SIM/MSISDN inventory, deterministic simulated fulfilment, read-only order fallout diagnosis, hybrid workspace and comparative business evaluation. Real activation, external BSS/OSS, charging/rating, invoice generation, payments, real KYC, submitted-order cancellation/amendment/business retry, trouble tickets, autonomous recovery and enterprise rollout are excluded. P2-R11 postal-code update remains deferred.
 
-Current gate: **P3-M0 — review and design approval only**. Read MEMORY and the contracts; inspect checkout read-only; identify contradictions, baseline and findings; propose decisions and verification plan. Do not change application source, migrations, dependencies or runtime configuration, execute write-path tests, create branches/commits/tags or publish without explicit authorization. Owner approval of the five ADRs does not approve every provisional design parameter.
+Current gate: **P3-M4 authorized; M3 hands-on checks passed by owner report and independent review deferred by the owner**. Follow the [M4 execution plan](docs/poc3/P3_M4_EXECUTION_PLAN.md) and do not begin P3-M5 without authorization. P3-M2/M3 independent reviews remain pending; LEG-04/LEG-06 remain open under the owner's end-phase deferral. Preserve approved architecture and legacy behavior. Do not create branches/commits/tags, publish, change dependencies, or remediate the seven deferred PoC 2 findings without their separate authorization. Write-path checks require verified disposable database bindings. See [P3-M3 verification](docs/poc3/P3_M3_VERIFICATION.md).
 
 ## Required reading
 

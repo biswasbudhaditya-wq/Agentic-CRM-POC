@@ -11,6 +11,8 @@ tags:
     description: Database connectivity checks.
   - name: Customers
     description: Customer lookup and confirmed creation.
+  - name: Accounts
+    description: Customer-scoped billing account reads and trusted creation.
   - name: Registration drafts
     description: Draft validation, editing, and duplicate review.
   - name: Transactions
@@ -136,6 +138,71 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/customers/{customerId}/accounts:
+    get:
+      tags: [Accounts]
+      operationId: listCustomerBillingAccounts
+      summary: List one customer's billing accounts
+      description: Stable account-reference and UUID order. A cursor belongs to the customer in the path.
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200':
+          description: Scoped account page, including the existing default account.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountPage' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+    post:
+      tags: [Accounts]
+      operationId: createCustomerBillingAccount
+      summary: Create an additional nondefault billing account
+      description: >-
+        Trusted action. Keep the transaction ID, idempotency key, request body and owning
+        CSR session for an explicit retry after an uncertain response. Exact replay returns
+        the original 201 account summary; conflicting key or transaction use returns 409.
+      security:
+        - TrustedActionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateAccountRequest' }
+      responses:
+        '201':
+          description: One additional account created or its exact successful result replayed.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AccountSummary' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/DatabaseUnavailable' }
   /api/customers/validate:
@@ -531,6 +598,11 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    CustomerId:
+      name: customerId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     CsrSession:
       name: X-CSR-Session
       in: header
@@ -547,7 +619,7 @@ components:
       name: Idempotency-Key
       in: header
       required: true
-      description: UUID allocated before the first confirmation and reused on retry.
+      description: UUID allocated before the first trusted creation request and reused on retry.
       schema: { type: string, format: uuid }
   headers:
     CorrelationId:
@@ -670,7 +742,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
     Conflict:
-      description: Draft state, version, duplicate findings, idempotency key, or transaction ID conflict.
+      description: Draft/account state, version, duplicate findings, idempotency key, or transaction ID conflict.
       headers:
         X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
       content:
@@ -868,6 +940,34 @@ components:
         id: { type: string, format: uuid }
         accountRef: { type: string }
         status: { type: string }
+    AccountSummary:
+      type: object
+      additionalProperties: false
+      required: [id, accountRef, type, status, isDefault, version]
+      properties:
+        id: { type: string, format: uuid }
+        accountRef: { type: string }
+        type: { type: string, enum: [POSTPAID, PREPAID] }
+        status: { type: string }
+        isDefault: { type: boolean }
+        version: { type: integer, minimum: 1 }
+    AccountPage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/AccountSummary' }
+        nextCursor: { type: [string, 'null'] }
+    CreateAccountRequest:
+      type: object
+      additionalProperties: false
+      required: [type, transactionId]
+      properties:
+        type: { type: string, enum: [POSTPAID, PREPAID] }
+        transactionId: { type: string, format: uuid }
     CustomerDetail:
       allOf:
         - $ref: '#/components/schemas/CustomerSummary'

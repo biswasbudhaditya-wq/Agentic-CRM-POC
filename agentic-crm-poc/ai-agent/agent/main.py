@@ -10,10 +10,12 @@ from .billing_crm import BillingCrmClient
 from .billing_investigation import BillingInvestigations, InvestigationError
 from .chat import ChatService
 from .config import Settings
-from .crm_client import ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
+from .interaction_telemetry import record as record_interaction
+from .crm_client import AccountOutcomeUnknown, ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
 from .ollama_client import ModelInvalidResponse, ModelUnavailable, OllamaClient
 from .sessions import SESSION_COOKIE, SessionStore
 from .tools import InvalidToolCall, canonical_uuid
+from time import monotonic
 
 CORRELATION_HEADER = "X-Correlation-Id"
 
@@ -50,12 +52,53 @@ class InvestigationSelection(BaseModel):
     id: str
 
 
+class WorkspaceSelection(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    kind: Literal["CUSTOMER", "ACCOUNT", "SUBSCRIPTION", "ORDER"]
+    id: str
+
+
 class DuplicateReviewRequest(ReviewedDraftRequest):
     decision: Literal["DISTINCT_CUSTOMER"]
     candidate_ids: list[str] = Field(alias="candidateIds", min_length=1)
 
 
 class ConfirmDraftRequest(ReviewedDraftRequest):
+    transaction_id: str = Field(alias="transactionId")
+
+
+class ManualAddress(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    line1: str | None = None
+    line2: str | None = None
+    city: str | None = None
+    region: str | None = None
+    postal_code: str | None = Field(default=None, alias="postalCode")
+    country_code: str | None = Field(default=None, alias="countryCode")
+
+
+class ManualAttributes(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    full_name: str | None = Field(default=None, alias="fullName")
+    mobile: str | None = None
+    identity_ref: str | None = Field(default=None, alias="identityRef")
+    email: str | None = None
+    address: ManualAddress | None = None
+
+
+class ManualDraftRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    attributes: ManualAttributes
+
+
+class ManualDraftEditRequest(ManualDraftRequest):
+    version: int = Field(ge=1, le=2147483647)
+
+
+class ManualAccountRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    type: Literal["POSTPAID", "PREPAID"]
     transaction_id: str = Field(alias="transactionId")
 
 
@@ -92,11 +135,18 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
 
     @app.middleware("http")
     async def set_correlation_id(request: Request, call_next):
+        started = monotonic()
         request.state.correlation_id = _correlation_id(request.headers.get(CORRELATION_HEADER))
-        response = await call_next(request)
+        record_interaction(request.url.path, request.method, request.state.correlation_id, started, None)
+        try:
+            response = await call_next(request)
+        except Exception:
+            record_interaction(request.url.path, request.method, request.state.correlation_id, started, 500)
+            raise
         response.headers[CORRELATION_HEADER] = request.state.correlation_id
-        if request.url.path.startswith("/api/billing-investigations"):
+        if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace")):
             response.headers["Cache-Control"] = "no-store"
+        record_interaction(request.url.path, request.method, request.state.correlation_id, started, response.status_code)
         return response
 
     @app.exception_handler(AgentError)
@@ -137,6 +187,15 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
         return JSONResponse(status_code=504, headers={"Cache-Control": "no-store"}, content={
             "code": "CONFIRMATION_OUTCOME_UNKNOWN",
             "message": "Check the transaction status or retry with the original transaction ID and idempotency key.",
+            "correlationId": request.state.correlation_id,
+            "transactionId": str(error.transaction_id),
+        })
+
+    @app.exception_handler(AccountOutcomeUnknown)
+    async def handle_unverified_account(request: Request, error: AccountOutcomeUnknown):
+        return JSONResponse(status_code=504, headers={"Cache-Control": "no-store"}, content={
+            "code": "ACCOUNT_OUTCOME_UNKNOWN",
+            "message": "The account result is unverified. Retry the original request with its saved transaction ID and idempotency key.",
             "correlationId": request.state.correlation_id,
             "transactionId": str(error.transaction_id),
         })
@@ -193,7 +252,10 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             if record_type == "draft":
                 status, payload = crm.get_draft(record_id, session.reference, trace)
                 if status == 200 and session.active_draft_id == record_id:
-                    session.active_draft_version = payload.get("version")
+                    version = payload.get("version")
+                    if session.active_draft_version != version:
+                        session.active_draft_version = version
+                        session.selection_epoch += 1
             else:
                 status, payload = crm.get_transaction(record_id, session.reference, trace)
                 if status == 200:
@@ -220,6 +282,151 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
         session = require_session(request)
         status, payload = chat.select_customer(session, resource_uuid(id), request.state.correlation_id)
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/manual/customers", summary="Search customers without model inference")
+    def manual_search(request: Request) -> JSONResponse:
+        session = require_session(request)
+        permitted = {"name", "mobile", "customerRef"}
+        fields = list(request.query_params.multi_items())
+        if not fields or len(fields) > 3 or len({name for name, _ in fields}) != len(fields) or any(
+                name not in permitted or not value.strip() for name, value in fields):
+            raise AgentError(400, "INVALID_REQUEST", "Supply one nonblank name, mobile or customerRef criterion per field.")
+        criteria = dict(fields)
+        with session.lock:
+            status, payload = crm.search(criteria, session.reference, request.state.correlation_id)
+            if status == 200:
+                try:
+                    if type(payload.get("hasMore")) is not bool or not isinstance(payload.get("items"), list):
+                        raise ValueError
+                    session.customer_candidates = {resource_uuid(item["id"]) for item in payload["items"]}
+                except (KeyError, TypeError, ValueError, AgentError) as error:
+                    raise CrmInvalidResponse from error
+                session.set_customer_selection(None)
+        return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/manual/customers/{id}", summary="Read a customer selected from this session's results")
+    def manual_customer(id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        status, payload = chat.select_customer(session, resource_uuid(id), request.state.correlation_id)
+        return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/manual/customers/{id}/accounts", summary="Read accounts for the selected customer")
+    def manual_accounts(id: str, request: Request, limit: int = 20, cursor: str | None = None) -> JSONResponse:
+        session = require_session(request)
+        customer_id = resource_uuid(id)
+        if limit < 1 or limit > 50 or cursor is not None and len(cursor) > 2048:
+            raise AgentError(400, "INVALID_REQUEST", "Supply a valid account page size and cursor.")
+        if set(request.query_params) - {"limit", "cursor"} or any(
+                len(request.query_params.getlist(name)) != 1 for name in request.query_params):
+            raise AgentError(400, "INVALID_REQUEST", "Remove unsupported or repeated account query parameters.")
+        with session.lock:
+            if session.selected_customer_id != customer_id:
+                raise AgentError(404, "CUSTOMER_NOT_FOUND", "Select this customer first.")
+            status, payload = crm.list_accounts(customer_id, session.reference, request.state.correlation_id,
+                                                limit=limit, cursor=cursor)
+            if status == 200 and (not isinstance(payload.get("items"), list)
+                                  or payload.get("nextCursor") is not None and not isinstance(payload["nextCursor"], str)):
+                raise CrmInvalidResponse
+            if status == 200:
+                try:
+                    session.account_candidates.update({resource_uuid(item["id"]): item for item in payload["items"]})
+                except (KeyError, TypeError, AgentError) as error:
+                    raise CrmInvalidResponse from error
+        return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/workspace", summary="Read this session's authoritative workspace context")
+    def get_workspace(request: Request) -> dict:
+        session = require_session(request)
+        with session.lock:
+            return session.workspace()
+
+    @app.post("/api/workspace/selection", summary="Select a currently offered workspace resource")
+    def select_workspace(body: WorkspaceSelection, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        selected_id = resource_uuid(body.id)
+        if body.kind in {"SUBSCRIPTION", "ORDER"}:
+            raise AgentError(409, "DOMAIN_UNAVAILABLE", "This workspace domain is not available yet.")
+        if body.kind == "CUSTOMER":
+            with session.lock:
+                if body.context_version != session.selection_epoch:
+                    raise AgentError(409, "STALE_CONTEXT", "Reload the workspace before selecting a resource.")
+                if selected_id not in session.customer_candidates:
+                    raise AgentError(404, "CUSTOMER_NOT_FOUND", "Select a customer from this session's results.")
+                status, payload = crm.get_customer(selected_id, session.reference, request.state.correlation_id)
+                if status != 200:
+                    return JSONResponse(status_code=status, content=payload)
+                if payload.get("id") != str(selected_id):
+                    raise CrmInvalidResponse
+                session.set_customer_selection(selected_id, payload)
+                return session.workspace()
+        with session.lock:
+            if body.context_version != session.selection_epoch:
+                raise AgentError(409, "STALE_CONTEXT", "Reload the workspace before selecting a resource.")
+            if session.selected_customer_id is None or selected_id not in session.account_candidates:
+                raise AgentError(404, "ACCOUNT_NOT_FOUND", "Choose an account offered for the selected customer.")
+            account = session.account_candidates[selected_id]
+            session.selected_account_id = selected_id
+            session.selected_account_summary = account.copy()
+            session.selection_epoch += 1
+            return session.workspace()
+
+    @app.post("/api/manual/customers/{id}/accounts", status_code=201,
+              summary="Explicitly create an account for the selected customer")
+    def manual_create_account(id: str, body: ManualAccountRequest, request: Request,
+                              idempotency_key: Annotated[str, Header(alias="Idempotency-Key")]) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        customer_id = resource_uuid(id)
+        transaction_id = resource_uuid(body.transaction_id)
+        key = resource_uuid(idempotency_key)
+        with session.lock:
+            if session.selected_customer_id != customer_id:
+                raise AgentError(404, "CUSTOMER_NOT_FOUND", "Select this customer first.")
+            status, payload = trusted_crm.create_account(customer_id, body.type, transaction_id, key,
+                                                         session.reference, request.state.correlation_id)
+        return JSONResponse(status_code=status, content=payload)
+
+    def bind_draft(session, payload) -> None:
+        try:
+            draft_id = resource_uuid(payload["draftId"])
+            version = payload["version"]
+            if type(version) is not int or version < 1 or not isinstance(payload["validation"], dict):
+                raise ValueError
+        except (KeyError, TypeError, ValueError, AgentError) as error:
+            raise CrmInvalidResponse from error
+        if session.active_draft_id != draft_id or session.active_draft_version != version:
+            session.active_draft_id = draft_id
+            session.active_draft_version = version
+            session.selection_epoch += 1
+
+    @app.post("/api/manual/drafts", summary="Create a registration draft without model inference")
+    def manual_create_draft(body: ManualDraftRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        with session.lock:
+            status, payload = crm.prepare_draft(body.attributes.model_dump(by_alias=True, exclude_unset=True),
+                                                session.reference, request.state.correlation_id)
+            if status == 200:
+                bind_draft(session, payload)
+        return JSONResponse(status_code=status, content=payload)
+
+    @app.patch("/api/manual/drafts/{id}", summary="Edit the active manual registration draft")
+    def manual_edit_draft(id: str, body: ManualDraftEditRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        draft_id = resource_uuid(id)
+        with session.lock:
+            if session.active_draft_id != draft_id:
+                raise AgentError(404, "DRAFT_NOT_FOUND", "This draft is not active in the CSR session.")
+            if session.active_draft_version != body.version:
+                raise AgentError(409, "STALE_DRAFT", "Reload the draft before editing.")
+            status, payload = crm.update_draft(draft_id, body.version,
+                                               body.attributes.model_dump(by_alias=True, exclude_unset=True),
+                                               session.reference, request.state.correlation_id)
+            if status == 200:
+                bind_draft(session, payload)
+        return JSONResponse(status_code=status, content=payload)
 
     @app.post("/api/billing-investigations", summary="Start a billing investigation")
     def start_investigation(body: InvestigationRequest, request: Request):
@@ -248,6 +455,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             )
             if status == 200 and session.active_draft_id == draft_id:
                 session.active_draft_version = payload.get("version")
+                session.selection_epoch += 1
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
 
     @app.post("/api/drafts/{id}/confirm", status_code=201, summary="Explicitly confirm a reviewed draft")
@@ -267,6 +475,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                 if session.active_draft_id == draft_id:
                     session.active_draft_id = None
                     session.active_draft_version = None
+                    session.selection_epoch += 1
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
 
     return app
