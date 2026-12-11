@@ -2,7 +2,7 @@
 
 **Initiated:** 11 December 2026. The owner authorized proceeding to P3-M4 while deferring the separate P3-M3 independent human review. This plan follows `POC3_IMPLEMENTATION_PLAN.md` and the approved PoC 3 architecture. It is an execution checklist, not a claim of implementation or test completion.
 
-**Progress:** Tasks 1–8 are implemented and locally verified: contract, V004, `CAT-DEMO-1`, standalone Core CRM reads and structural qualification, static and live catalog screens, and regression checks. See [M4 verification](P3_M4_VERIFICATION.md) and the focused Task 2–5 reports. Independent human review and owner acceptance remain open.
+**Progress:** Tasks 1–8 are implemented and locally verified: contract, V004, `CAT-DEMO-1`, standalone Core CRM reads and structural qualification, static and live catalog screens, and regression checks. See [M4 verification](P3_M4_VERIFICATION.md) and the focused Task 2–5 reports. The owner saw the live catalog and approved the implementation to date; independent human code review remains open.
 
 ## Boundary and acceptance
 
