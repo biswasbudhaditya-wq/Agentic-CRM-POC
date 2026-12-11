@@ -201,6 +201,69 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv[2] === '--poc3-m4-schema') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m4-schema separately.');
+    for (const [prefix, billing] of [['poc3_catalog', false], ['poc3_catalog_upgrade', true]]) {
+      await withCore(prefix, async ({ settings, psql }) => {
+        psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql']);
+        await test('poc3-m4-catalog-schema', settings);
+      }, { billing, onCleanup: ({ databaseRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && servicesStopped);
+        console.log(prefix + ' disposable database and Core CRM service cleaned up.');
+      } });
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m4-seed') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m4-seed separately.');
+    for (const [prefix, billing] of [['poc3_seed', false], ['poc3_seed_upgrade', true]]) {
+      await withCore(prefix, async ({ db, settings, psql }) => {
+        psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql']);
+        psql(['-1', '-f', 'database/seed/seed_poc3_catalog.sql']);
+        const publication = sql(db, "SELECT manifest_digest || '|' || published_at::text FROM catalog_revisions WHERE revision='CAT-DEMO-1'");
+        psql(['-1', '-f', 'database/seed/seed_poc3_catalog.sql']);
+        assert.equal(sql(db, "SELECT manifest_digest || '|' || published_at::text FROM catalog_revisions WHERE revision='CAT-DEMO-1'"), publication);
+        await test('poc3-m4-catalog-seed', settings);
+      }, { billing, onCleanup: ({ databaseRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && servicesStopped);
+        console.log(prefix + ' disposable database and Core CRM service cleaned up.');
+      } });
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m4-api') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m4-api separately.');
+    await withCore('poc3_catalog_api', async ({ settings, psql }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql']);
+      psql(['-1', '-f', 'database/seed/seed_poc3_catalog.sql']);
+      await test('poc3-m4-catalog-api', settings);
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M4 API disposable database and Core CRM service cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m4-browser') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m4-browser separately.');
+    await withCore('poc3_catalog_browser', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql']);
+      psql(['-1', '-f', 'database/seed/seed_poc3_catalog.sql']);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: origin,
+      });
+      await startWorkspaceProxy(children, origin, config);
+      const snapshot = sql(db, "SELECT (SELECT count(*) FROM product_offerings),(SELECT count(*) FROM product_offering_prices),(SELECT count(*) FROM audit_events)");
+      const browserSettings = { ...config, CRM_TEST_UI_ORIGIN: origin };
+      await test('poc3-m4-catalog-gateway', browserSettings);
+      await test('poc3-m4-catalog-browser', browserSettings);
+      assert.equal(sql(db, "SELECT (SELECT count(*) FROM product_offerings),(SELECT count(*) FROM product_offering_prices),(SELECT count(*) FROM audit_events)"), snapshot);
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M4 browser database and services cleaned up.');
+    } });
+    return;
+  }
   if (process.argv[2] === '--poc3-m2-browser') {
     assert.equal(process.argv.length, 3, 'Run --poc3-m2-browser separately.');
     await withCore('poc3_browser', async ({ settings, children }) => {

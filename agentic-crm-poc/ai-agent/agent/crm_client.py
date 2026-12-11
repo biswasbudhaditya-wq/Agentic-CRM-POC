@@ -88,6 +88,18 @@ def _creation_result(payload, transaction_id):
 
 
 class CrmClient(_CrmTransport):
+    def catalog_offerings(self, filters, session, trace):
+        query = urlencode(filters)
+        return self._request("GET", "/catalog/offerings" + ("?" + query if query else ""), session, trace)
+
+    def catalog_offering(self, offering_id: UUID, revision, session, trace):
+        query = "?" + urlencode({"catalogRevision": revision}) if revision else ""
+        return self._request("GET", f"/catalog/offerings/{offering_id}{query}", session, trace)
+
+    def catalog_addons(self, offering_id: UUID, revision, session, trace):
+        query = "?" + urlencode({"catalogRevision": revision}) if revision else ""
+        return self._request("GET", f"/catalog/offerings/{offering_id}/addons{query}", session, trace)
+
     def get_draft(self, draft_id: UUID, session: str, trace: str) -> tuple[int, dict[str, Any]]:
         return _record(self._request("GET", f"/drafts/{draft_id}", session, trace), "draftId", draft_id,
                        {"version", "state", "attributes", "validation", "expiresAt"})

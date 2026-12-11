@@ -16,6 +16,8 @@ def classify(path: str) -> tuple[str, str] | None:
         return "workspace_read", "MANUAL"
     if path == "/api/workspace/selection":
         return "workspace_select", "MANUAL"
+    if path == "/api/catalog/offerings" or path.startswith("/api/catalog/offerings/"):
+        return "catalog_read", "MANUAL"
     if path == "/api/manual/customers":
         return "customer_search", "MANUAL"
     if path.startswith("/api/manual/customers/"):

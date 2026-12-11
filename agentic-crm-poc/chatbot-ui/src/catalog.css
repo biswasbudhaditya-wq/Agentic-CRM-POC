@@ -1,0 +1,40 @@
+.p3-catalog { min-width: 0; }
+.p3-catalog-head { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 1rem; }
+.p3-catalog-head h2 { margin: .15rem 0 .4rem; color: var(--ink-wash-deep-blue); font-family: Georgia, serif; font-size: clamp(1.7rem, 3vw, 2.5rem); }
+.p3-catalog-head p:last-child { margin-bottom: 0; line-height: 1.5; }
+.p3-catalog-revision, .p3-catalog-preview { display: inline-block; padding: .45rem .7rem; border: 1px solid var(--ink-wash-slate); border-radius: 100px; color: var(--ink-wash-deep-blue); background: var(--ink-wash-white); font-size: .73rem; font-weight: 750; white-space: nowrap; }
+.p3-catalog-preview { border-radius: .45rem; margin-bottom: 1rem; }
+.p3-catalog-filters { display: flex; flex-wrap: wrap; gap: .8rem; margin-bottom: 1.2rem; }
+.p3-catalog-filters label { display: grid; gap: .35rem; flex: 1 1 10rem; color: var(--ink-wash-deep-blue); font-size: .76rem; font-weight: 700; }
+.p3-catalog-filters select, .p3-catalog-filters input { min-width: 0; width: 100%; min-height: 2.7rem; padding: .55rem .7rem; color: var(--ink-wash-charcoal); background: var(--ink-wash-white); border: 1px solid var(--ink-wash-slate); border-radius: .45rem; }
+.p3-catalog-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); gap: 1rem; }
+.p3-catalog-card { display: flex; flex-direction: column; gap: .6rem; }
+.p3-catalog-card h3 { margin: 0; color: var(--ink-wash-deep-blue); font-size: 1.15rem; }
+.p3-catalog-card p { margin: 0; }
+.p3-catalog-card > small { color: var(--ink-wash-slate); line-height: 1.4; }
+.p3-catalog-card button { align-self: start; margin-top: auto; }
+.p3-catalog-card-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
+.p3-catalog-ref { color: var(--ink-wash-deep-blue); font-size: .75rem; font-weight: 800; letter-spacing: .07em; overflow-wrap: anywhere; }
+.p3-catalog-status-label { padding: .25rem .45rem; border: 1px solid var(--ink-wash-slate); border-radius: .4rem; color: var(--ink-wash-deep-blue); font-size: .66rem; font-weight: 800; }
+.p3-catalog-status-label.is-retired { color: var(--ink-wash-charcoal); background: var(--ink-wash-gray); }
+.p3-catalog-meta { color: var(--ink-wash-slate); font-size: .75rem !important; font-weight: 700; }
+.p3-catalog-money { color: var(--ink-wash-deep-blue); font-weight: 800; }
+.p3-catalog-back, .p3-catalog-more { margin: .3rem 0 1rem; }
+.p3-catalog-detail { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem; }
+.p3-catalog-detail article { min-width: 0; }
+.p3-catalog-detail h3 { margin: .9rem 0 .5rem; color: var(--ink-wash-deep-blue); }
+.p3-catalog-detail dl { display: grid; grid-template-columns: 9rem minmax(0,1fr); gap: .55rem; padding-top: 1rem; border-top: 1px solid var(--ink-wash-gray); font-size: .78rem; }
+.p3-catalog-detail dt { color: var(--ink-wash-slate); }
+.p3-catalog-detail dd { margin: 0; overflow-wrap: anywhere; }
+.p3-catalog-detail ul { padding-left: 1.2rem; line-height: 1.7; }
+.p3-catalog-warning { padding: .7rem; border-left: .25rem solid var(--ink-wash-deep-blue); background: var(--ink-wash-sky); font-weight: 700; }
+.p3-catalog-charge-list { display: grid; gap: .65rem; }
+.p3-catalog-charge-list > div { display: grid; gap: .2rem; padding: .7rem 0; border-top: 1px solid var(--ink-wash-gray); }
+.p3-catalog-charge-list strong { color: var(--ink-wash-deep-blue); }
+.p3-catalog-charge-list span, .p3-catalog-charge-list small { color: var(--ink-wash-slate); }
+.p3-catalog-alert { display: grid; gap: .5rem; margin: 1rem 0; padding: 1rem; border: 1px solid var(--ink-wash-slate); border-radius: .65rem; background: var(--ink-wash-white); }
+.p3-catalog-alert button { justify-self: start; padding: .4rem .7rem; border: 1px solid var(--ink-wash-slate); border-radius: .4rem; color: var(--ink-wash-deep-blue); background: var(--ink-wash-sky); }
+.p3-catalog-alert small { overflow-wrap: anywhere; }
+.p3-catalog-status { padding: 1.2rem; }
+.p3-catalog-preview-main { max-width: 90rem; margin: auto; }
+@media (max-width: 600px) { .p3-catalog-head { flex-direction: column; } .p3-catalog-revision { white-space: normal; } .p3-catalog-filters label { flex-basis: 100%; } .p3-catalog-detail dl { grid-template-columns: 1fr; gap: .15rem; } .p3-catalog-detail dd { margin-bottom: .7rem; } }

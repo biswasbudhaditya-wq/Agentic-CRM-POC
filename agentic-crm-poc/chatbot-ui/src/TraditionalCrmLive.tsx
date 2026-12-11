@@ -7,8 +7,9 @@ import { createManualAccount, createManualDraft, editManualDraft, listCustomerAc
   type ManualAttributes, type SearchCriteria } from './traditionalApi';
 import { Glyph } from './TraditionalCrmPreview';
 import { getWorkspace, selectWorkspace, type WorkspaceContext } from './workspaceApi';
+import { CatalogBrowser } from './CatalogBrowser';
 
-type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts';
+type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog';
 type Session = 'opening' | 'active' | 'unavailable' | 'expired';
 type SearchField = 'name' | 'mobile' | 'customerRef';
 type FormValues = {
@@ -26,6 +27,7 @@ const rejectionCodes = new Set([
 
 function initialScreen(): Screen {
   const path = window.location.pathname;
+  if (path.startsWith('/poc3/catalog')) return 'catalog';
   if (path.endsWith('/accounts')) return 'accounts';
   if (path.endsWith('/customers/new')) return 'new-customer';
   if (path.includes('/customers/')) return 'customer';
@@ -59,6 +61,10 @@ function initials(name: string): string {
 
 export function TraditionalCrmLive() {
   const [screen, setScreen] = useState<Screen>(initialScreen);
+  const [catalogRef, setCatalogRef] = useState<string | null>(() => {
+    const match = window.location.pathname.match(/^\/poc3\/catalog\/([^/]+)$/);
+    try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
+  });
   const [menuOpen, setMenuOpen] = useState(false);
   const [session, setSession] = useState<Session>('opening');
   const [sessionAttempt, setSessionAttempt] = useState(0);
@@ -138,7 +144,10 @@ export function TraditionalCrmLive() {
   }, [sessionAttempt]);
 
   useEffect(() => {
-    const onPopState = () => { beginScopeRead(); setScreen(initialScreen()); setError(null); };
+    const onPopState = () => { beginScopeRead(); setScreen(initialScreen());
+      const match = window.location.pathname.match(/^\/poc3\/catalog\/([^/]+)$/);
+      try { setCatalogRef(match ? decodeURIComponent(match[1]) : null); } catch { setCatalogRef(null); }
+      setError(null); };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
@@ -147,9 +156,11 @@ export function TraditionalCrmLive() {
     beginScopeRead();
     const path = next === 'home' ? '/poc3' : next === 'new-customer' ? '/poc3/customers/new'
       : next === 'accounts' ? '/poc3/accounts'
+      : next === 'catalog' ? '/poc3/catalog' + (ref ? '/' + encodeURIComponent(ref) : '')
       : next === 'customer' && ref ? '/poc3/customers/' + encodeURIComponent(ref) : '/poc3/customers';
     window.history.pushState(null, '', path);
     setScreen(next);
+    setCatalogRef(next === 'catalog' ? ref ?? null : null);
     setError(null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -432,11 +443,13 @@ export function TraditionalCrmLive() {
   const titles: Record<Screen, string> = {
     home: 'Customer workspace', customers: 'Find a customer', 'new-customer': 'Register a customer',
     customer: 'Customer 360', accounts: 'Billing accounts',
+    catalog: 'Product catalog',
   };
   const crumb: Record<Screen, string> = {
     home: 'Overview', customers: 'Customers', 'new-customer': 'Customers / New',
     customer: 'Customers / ' + (customer?.customerRef ?? 'Select a customer'),
     accounts: 'Customers / ' + (customer?.customerRef ?? 'Select a customer') + ' / Accounts',
+    catalog: 'Catalog' + (catalogRef ? ' / ' + catalogRef : ''),
   };
 
   return <div className="p3-preview p3-live">
@@ -450,12 +463,13 @@ export function TraditionalCrmLive() {
       <button type="button" className={screen === 'home' ? 'is-active' : ''} aria-current={screen === 'home' ? 'page' : undefined} onClick={() => go('home')}><Glyph name="grid" /> Overview</button>
       <button type="button" className={screen === 'customers' || screen === 'customer' || screen === 'new-customer' ? 'is-active' : ''} aria-current={screen === 'customers' || screen === 'customer' || screen === 'new-customer' ? 'page' : undefined} onClick={() => go('customers')}><Glyph name="person" /> Customers</button>
       <button type="button" className={screen === 'accounts' ? 'is-active' : ''} aria-current={screen === 'accounts' ? 'page' : undefined} onClick={() => go('accounts')}><Glyph name="wallet" /> Accounts</button>
+      <button type="button" className={screen === 'catalog' ? 'is-active' : ''} aria-current={screen === 'catalog' ? 'page' : undefined} onClick={() => go('catalog')}><Glyph name="grid" /> Catalog</button>
       <p className="p3-nav-caption p3-nav-caption-later">LATER MILESTONES</p>
-      <span className="p3-nav-future">Subscriptions</span><span className="p3-nav-future">Catalog</span><span className="p3-nav-future">Orders</span><span className="p3-nav-future">Analytics</span>
-      <div className="p3-nav-bottom"><a href="/">Open existing CRM agent <Glyph name="arrow" /></a><span>PoC 3 · M2 manual workflow</span></div>
+      <span className="p3-nav-future">Subscriptions</span><span className="p3-nav-future">Orders</span><span className="p3-nav-future">Analytics</span>
+      <div className="p3-nav-bottom"><a href="/">Open existing CRM agent <Glyph name="arrow" /></a><span>PoC 3 · CRM workspace</span></div>
     </nav><main id="p3-main" className="p3-main">
       <div className="p3-breadcrumb">{crumb[screen]}</div>
-      <div className="p3-page-heading"><div><p className="p3-eyebrow">TRADITIONAL CRM</p><h1>{titles[screen]}</h1><p className="p3-subtitle">Manual customer work through Core CRM, without model inference.</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
+      <div className="p3-page-heading"><div><p className="p3-eyebrow">TRADITIONAL CRM</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
       <div className="p3-preview-note" role="status"><span className="p3-note-dot" /> Synthetic PoC · {session === 'active' ? 'Demo CSR session active' : session === 'opening' ? 'Opening demo session' : session === 'expired' ? 'Demo session expired' : 'Demo session unavailable'}{busy ? ` · ${busy}…` : ''}. This is not a signed-in user identity.</div>
       <section className="p3-context-bar" aria-label="Current workspace context"><strong>Current context</strong>
         <span>Customer: {workspace?.customer?.customerRef ?? 'None selected'}</span>
@@ -479,6 +493,8 @@ export function TraditionalCrmLive() {
         onType={(next) => { setAccountType(next); setAccountReviewed(false); }} reviewed={accountReviewed}
         onReview={() => setAccountReviewed(true)} onCreate={createAccount} pending={pendingAccount}
         onRetry={retryAccount} creation={accountCreation} recoveryNotice={accountRecoveryNotice} />}
+      {screen === 'catalog' && <CatalogBrowser selectedRef={catalogRef} onOpen={(ref) => go('catalog', ref)}
+        onBack={() => go('catalog')} active={session === 'active'} onExpired={expireSession} />}
       <section className="p3-card p3-context-assistant" aria-labelledby="p3-assistant-heading"><div className="p3-card-head"><div>
         <p className="p3-eyebrow">OPTIONAL AI ASSISTANCE</p><h2 id="p3-assistant-heading">Contextual assistant</h2>
         <p>Uses this demo session's selected customer. Manual CRM actions remain available without the model.</p></div></div>

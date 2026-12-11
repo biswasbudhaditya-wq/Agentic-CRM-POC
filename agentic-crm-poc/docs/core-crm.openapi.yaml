@@ -13,6 +13,8 @@ tags:
     description: Customer lookup and confirmed creation.
   - name: Accounts
     description: Customer-scoped billing account reads and trusted creation.
+  - name: Catalog (planned M4)
+    description: Contract frozen for P3-M4; routes are not yet implemented in Core CRM.
   - name: Registration drafts
     description: Draft validation, editing, and duplicate review.
   - name: Transactions
@@ -198,6 +200,141 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/AccountSummary' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/catalog/offerings:
+    get:
+      tags: [Catalog]
+      x-implementation-status: implemented-m4
+      operationId: listCatalogOfferings
+      summary: List immutable offerings from a published catalog revision
+      description: >-
+        ACTIVE defaults to today's UTC effective date. RETIRED or ALL without asOf has no date filter.
+        Explicit asOf applies half-open validity to specification, offering and charge definitions.
+        Retired offerings are never qualified for a new purchase.
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: connectionType
+          in: query
+          schema: { type: string, enum: [POSTPAID, PREPAID] }
+        - name: role
+          in: query
+          schema: { type: string, enum: [SUBSCRIPTION, BASE_PLAN, ADDON] }
+        - name: lifecycle
+          in: query
+          schema: { type: string, enum: [ACTIVE, RETIRED, ALL], default: ACTIVE }
+        - name: asOf
+          in: query
+          schema: { type: string, format: date }
+        - name: catalogRevision
+          in: query
+          schema: { type: string, maxLength: 64 }
+        - name: offeringRef
+          in: query
+          schema: { type: string, maxLength: 64 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200':
+          description: Revision-bound page ordered by offeringRef, revision and ID.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogOfferingPage' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/catalog/offerings/{offeringId}:
+    get:
+      tags: [Catalog]
+      x-implementation-status: implemented-m4
+      operationId: getCatalogOffering
+      summary: Read one immutable offering by UUID
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/CatalogOfferingId'
+        - name: catalogRevision
+          in: query
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: Offering from the requested or current published revision.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogOffering' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/catalog/offerings/{offeringId}/addons:
+    get:
+      tags: [Catalog]
+      x-implementation-status: implemented-m4
+      operationId: listCompatibleCatalogAddons
+      summary: Read explicit add-on compatibility for one base offering
+      description: This definition read does not qualify a customer or account.
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/CatalogOfferingId'
+        - name: catalogRevision
+          in: query
+          schema: { type: string, maxLength: 64 }
+      responses:
+        '200':
+          description: Explicit compatible add-ons; missing rows imply denial.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogAddonPage' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/catalog/validate-configuration:
+    post:
+      tags: [Catalog]
+      x-implementation-status: implemented-m4
+      operationId: validateCatalogConfiguration
+      summary: Validate a proposed plan and add-on combination without pricing or persistence
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogValidationRequest' }
+      responses:
+        '200':
+          description: Eligible or ineligible result with stable violation codes.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/CatalogQualification' }
         '400': { $ref: '#/components/responses/InvalidRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
@@ -573,6 +710,11 @@ components:
       in: path
       required: true
       schema: { type: string, format: uuid }
+    CatalogOfferingId:
+      name: offeringId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
     AccountId:
       name: accountId
       in: path
@@ -940,6 +1082,147 @@ components:
         id: { type: string, format: uuid }
         accountRef: { type: string }
         status: { type: string }
+    CatalogOfferingPage:
+      type: object
+      additionalProperties: false
+      required: [catalogRevision, items, nextCursor]
+      properties:
+        catalogRevision: { type: string, example: CAT-DEMO-1 }
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/CatalogOffering' }
+        nextCursor: { type: [string, 'null'] }
+    CatalogOffering:
+      type: object
+      additionalProperties: false
+      required: [id, offeringRef, revision, name, catalogRevision, specificationRef, specificationRevision, specificationValidFrom, specificationValidTo, role, connectionType, lifecycle, validFrom, validTo, characteristics, charges]
+      properties:
+        id: { type: string, format: uuid }
+        offeringRef: { type: string, example: POST-499 }
+        revision: { type: integer, minimum: 1 }
+        name: { type: string, example: Connect 499 }
+        catalogRevision: { type: string, example: CAT-DEMO-1 }
+        specificationRef: { type: string, example: PLAN-POST }
+        specificationRevision: { type: integer, minimum: 1 }
+        specificationValidFrom: { type: string, format: date }
+        specificationValidTo: { type: [string, 'null'], format: date }
+        role: { type: string, enum: [SUBSCRIPTION, BASE_PLAN, ADDON] }
+        connectionType: { type: string, enum: [POSTPAID, PREPAID, BOTH], description: BOTH is permitted only for add-on definitions and still requires explicit compatibility. }
+        lifecycle: { type: string, enum: [ACTIVE, RETIRED] }
+        validFrom: { type: string, format: date, description: Inclusive commercial start date. }
+        validTo: { type: [string, 'null'], format: date, description: Exclusive commercial end date; null is open-ended. }
+        characteristics:
+          $ref: '#/components/schemas/CatalogCharacteristics'
+        charges:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogCharge' }
+    CatalogCharge:
+      type: object
+      additionalProperties: false
+      required: [chargeCode, kind, applicableConnectionType, netAmount, currency, period, taxRateBps, validFrom, validTo]
+      properties:
+        chargeCode: { type: string, example: RENTAL }
+        kind: { type: string, enum: [RECURRING, ONE_TIME] }
+        applicableConnectionType: { type: string, enum: [POSTPAID, PREPAID] }
+        netAmount: { type: string, pattern: '^[0-9]+\.[0-9]{2}$', example: '499.00' }
+        currency: { type: string, const: INR }
+        period: { type: [string, 'null'], enum: [MONTH, 30_DAYS, null] }
+        taxRateBps: { type: integer, minimum: 0, maximum: 10000, example: 1800 }
+        validFrom: { type: string, format: date }
+        validTo: { type: [string, 'null'], format: date }
+    CatalogCharacteristics:
+      type: object
+      additionalProperties: false
+      description: Only fields applicable to the offering's role and kind are populated; Core CRM validates the combination.
+      properties:
+        dataGb: { type: integer, minimum: 0 }
+        ottTier: { type: string, enum: [NONE, BASIC, PREMIUM] }
+        roamingZone: { type: string, const: DEMO_A }
+        roamingDataGb: { type: integer, minimum: 0 }
+        roamingDays: { type: integer, minimum: 1 }
+        addonCategory: { type: string, enum: [DATA, OTT, ROAM] }
+        familyGroupRef: { type: string }
+        familyLineCount: { type: integer, enum: [3, 4] }
+        familySharedDataGb: { type: integer, minimum: 1 }
+        familyMemberRole: { type: string, enum: [PRIMARY, MEMBER] }
+    CatalogAddonPage:
+      type: object
+      additionalProperties: false
+      required: [catalogRevision, baseOfferingId, items]
+      properties:
+        catalogRevision: { type: string }
+        baseOfferingId: { type: string, format: uuid }
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogAddon' }
+    CatalogAddon:
+      type: object
+      additionalProperties: false
+      required: [offering, maxQuantity]
+      properties:
+        offering: { $ref: '#/components/schemas/CatalogOffering' }
+        maxQuantity: { type: integer, minimum: 1 }
+    CatalogValidationRequest:
+      type: object
+      additionalProperties: false
+      required: [customerId, accountId, catalogRevision, configuration]
+      properties:
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        catalogRevision: { type: string, example: CAT-DEMO-1 }
+        configuration: { $ref: '#/components/schemas/CatalogConfiguration' }
+    CatalogConfiguration:
+      type: object
+      additionalProperties: false
+      required: [lines]
+      properties:
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items: { $ref: '#/components/schemas/CatalogConfigurationLine' }
+        familyGroupRef: { type: [string, 'null'] }
+        sharedDataAccepted: { type: boolean, description: Required when familyGroupRef is supplied. }
+        guaranteedLineQuotaRequired: { type: boolean, description: Required when familyGroupRef is supplied. }
+    CatalogConfigurationLine:
+      type: object
+      additionalProperties: false
+      required: [lineKey, parentOfferingId, baseOfferingId, addons]
+      properties:
+        lineKey: { type: string, minLength: 1, maxLength: 32 }
+        parentOfferingId: { type: string, format: uuid }
+        baseOfferingId: { type: string, format: uuid }
+        addons:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogConfigurationAddon' }
+    CatalogConfigurationAddon:
+      type: object
+      additionalProperties: false
+      required: [offeringId, quantity]
+      properties:
+        offeringId: { type: string, format: uuid }
+        quantity: { type: integer, minimum: 1 }
+    CatalogQualification:
+      type: object
+      additionalProperties: false
+      required: [eligible, violations, catalogRevision, configurationDigest]
+      properties:
+        eligible: { type: boolean }
+        violations:
+          type: array
+          items: { $ref: '#/components/schemas/CatalogViolation' }
+        catalogRevision: { type: string }
+        configurationDigest: { type: [string, 'null'] }
+    CatalogViolation:
+      type: object
+      additionalProperties: false
+      required: [code, message]
+      properties:
+        code: { type: string }
+        lineKey: { type: string }
+        field: { type: string }
+        message: { type: string }
     AccountSummary:
       type: object
       additionalProperties: false

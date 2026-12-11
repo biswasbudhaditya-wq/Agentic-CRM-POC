@@ -144,7 +144,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             record_interaction(request.url.path, request.method, request.state.correlation_id, started, 500)
             raise
         response.headers[CORRELATION_HEADER] = request.state.correlation_id
-        if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace")):
+        if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace", "/api/catalog/")):
             response.headers["Cache-Control"] = "no-store"
         record_interaction(request.url.path, request.method, request.state.correlation_id, started, response.status_code)
         return response
@@ -303,6 +303,49 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                     raise CrmInvalidResponse from error
                 session.set_customer_selection(None)
         return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/catalog/offerings", summary="Browse published catalog without model inference")
+    def catalog_offerings(request: Request) -> JSONResponse:
+        session = require_session(request)
+        permitted = {"connectionType", "role", "lifecycle", "asOf", "catalogRevision", "offeringRef", "limit", "cursor"}
+        fields = list(request.query_params.multi_items())
+        if len(fields) > len(permitted) or len({key for key, _ in fields}) != len(fields) or any(
+                key not in permitted or not value or len(value) > 2048 for key, value in fields):
+            raise AgentError(400, "INVALID_REQUEST", "Supply distinct supported catalog filters.")
+        status, payload = crm.catalog_offerings(dict(fields), session.reference, request.state.correlation_id)
+        if status == 200 and (payload.get("catalogRevision") is None or not isinstance(payload.get("items"), list)
+                              or payload.get("nextCursor") is not None and not isinstance(payload["nextCursor"], str)):
+            raise CrmInvalidResponse
+        return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/catalog/offerings/{offering_id}/addons", summary="Read compatible catalog add-ons")
+    def catalog_addons(offering_id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        revision = catalog_revision_query(request)
+        canonical_id = resource_uuid(offering_id)
+        status, payload = crm.catalog_addons(canonical_id, revision,
+                                             session.reference, request.state.correlation_id)
+        if status == 200 and (not isinstance(payload.get("items"), list)
+                              or payload.get("baseOfferingId") != str(canonical_id)):
+            raise CrmInvalidResponse
+        return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/catalog/offerings/{offering_id}", summary="Read one published catalog offering")
+    def catalog_offering(offering_id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        revision = catalog_revision_query(request)
+        canonical_id = resource_uuid(offering_id)
+        status, payload = crm.catalog_offering(canonical_id, revision,
+                                               session.reference, request.state.correlation_id)
+        if status == 200 and payload.get("id") != str(canonical_id):
+            raise CrmInvalidResponse
+        return JSONResponse(status_code=status, content=payload)
+
+    def catalog_revision_query(request: Request) -> str | None:
+        fields = list(request.query_params.multi_items())
+        if len(fields) > 1 or any(key != "catalogRevision" or not value or len(value) > 64 for key, value in fields):
+            raise AgentError(400, "INVALID_REQUEST", "Supply one valid catalog revision.")
+        return fields[0][1] if fields else None
 
     @app.get("/api/manual/customers/{id}", summary="Read a customer selected from this session's results")
     def manual_customer(id: str, request: Request) -> JSONResponse:
