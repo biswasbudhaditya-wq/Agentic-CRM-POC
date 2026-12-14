@@ -13,8 +13,9 @@ import { AdvisorWizard } from './AdvisorWizard';
 import { CustomerSubscriptionOverview, SubscriptionBrowser } from './SubscriptionBrowser';
 import type { Quote } from './commercialApi';
 import { OrderWorkspace } from './OrderWorkspace';
+import { ResourceBrowser } from './ResourceBrowser';
 
-type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog' | 'matching' | 'advisor' | 'quote' | 'subscriptions' | 'orders';
+type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog' | 'matching' | 'advisor' | 'quote' | 'subscriptions' | 'orders' | 'resources';
 type Session = 'opening' | 'active' | 'unavailable' | 'expired';
 type SearchField = 'name' | 'mobile' | 'customerRef';
 type FormValues = {
@@ -34,6 +35,7 @@ function initialScreen(): Screen {
   const path = window.location.pathname;
   if (path.startsWith('/poc3/quotes/')) return 'quote';
   if (path.startsWith('/poc3/orders')) return 'orders';
+  if (path === '/poc3/resources') return 'resources';
   if (path === '/poc3/subscriptions') return 'subscriptions';
   if (path === '/poc3/match') return 'matching';
   if (path === '/poc3/advisor') return 'advisor';
@@ -177,6 +179,7 @@ export function TraditionalCrmLive() {
       : next === 'accounts' ? '/poc3/accounts'
       : next === 'subscriptions' ? '/poc3/subscriptions'
       : next === 'orders' ? '/poc3/orders' + (ref ? '/' + encodeURIComponent(ref) : '')
+      : next === 'resources' ? '/poc3/resources'
       : next === 'catalog' ? '/poc3/catalog' + (ref ? '/' + encodeURIComponent(ref) : '')
       : next === 'matching' ? '/poc3/match'
       : next === 'advisor' ? '/poc3/advisor'
@@ -479,7 +482,7 @@ export function TraditionalCrmLive() {
     home: 'Customer workspace', customers: 'Find a customer', 'new-customer': 'Register a customer',
     customer: 'Customer 360', accounts: 'Billing accounts',
     catalog: 'Product catalog',
-    matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders',
+    matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders', resources: 'Resources',
   };
   const crumb: Record<Screen, string> = {
     home: 'Overview', customers: 'Customers', 'new-customer': 'Customers / New',
@@ -487,7 +490,7 @@ export function TraditionalCrmLive() {
     accounts: 'Customers / ' + (customer?.customerRef ?? 'Select a customer') + ' / Accounts',
     catalog: 'Catalog' + (catalogRef ? ' / ' + catalogRef : ''),
     matching: 'Catalog / Match plans', advisor: 'Catalog / Product Advisor', quote: 'Catalog / Draft quote',
-    subscriptions: 'Customers / Subscriptions', orders: 'Customers / Product orders',
+    subscriptions: 'Customers / Subscriptions', orders: 'Customers / Product orders', resources: 'Resources / Inventory',
   };
 
   return <div className="p3-preview p3-live">
@@ -506,6 +509,7 @@ export function TraditionalCrmLive() {
       <button type="button" className={screen === 'advisor' ? 'is-active' : ''} aria-current={screen === 'advisor' ? 'page' : undefined} onClick={() => go('advisor')}><Glyph name="spark" /> Product Advisor</button>
       <button type="button" className={screen === 'subscriptions' ? 'is-active' : ''} aria-current={screen === 'subscriptions' ? 'page' : undefined} onClick={() => go('subscriptions')}><Glyph name="grid" /> Subscriptions</button>
       <button type="button" className={screen === 'orders' ? 'is-active' : ''} aria-current={screen === 'orders' ? 'page' : undefined} onClick={() => go('orders')}><Glyph name="grid" /> Orders</button>
+      <button type="button" className={screen === 'resources' ? 'is-active' : ''} aria-current={screen === 'resources' ? 'page' : undefined} onClick={() => go('resources')}><Glyph name="grid" /> Resources</button>
       <p className="p3-nav-caption p3-nav-caption-later">LATER MILESTONES</p>
       <span className="p3-nav-future">Analytics</span>
       <div className="p3-nav-bottom"><a href="/">Open existing CRM agent <Glyph name="arrow" /></a><span>PoC 3 · CRM workspace</span></div>
@@ -531,6 +535,7 @@ export function TraditionalCrmLive() {
       {screen === 'customer' && <><LiveCustomer360 customer={customer} accounts={accounts} nextCursor={accountCursor} onMore={loadMoreAccounts} go={go} disabled={!available} />
         {customer && <CustomerSubscriptionOverview customer={customer} accounts={accounts} active={session === 'active'} onAccount={openAccountSubscriptions} />}</>}
       {screen === 'subscriptions' && <SubscriptionBrowser workspace={workspace} active={session === 'active'} onAccounts={() => go('accounts')} />}
+      {screen === 'resources' && <ResourceBrowser active={session === 'active'} onExpired={expireSession} />}
       {screen === 'accounts' && <LiveAccounts customer={customer} accounts={accounts} nextCursor={accountCursor}
         onMore={loadMoreAccounts} onSelect={chooseAccount} selectedAccountId={workspace?.account?.id ?? null}
         go={go} disabled={!available || !!pending} type={accountType}

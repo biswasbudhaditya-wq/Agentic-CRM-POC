@@ -88,6 +88,9 @@ def _creation_result(payload, transaction_id):
 
 
 class CrmClient(_CrmTransport):
+    def list_resources(self, filters, session, trace):
+        return self._request("GET", "/resources?" + urlencode(filters), session, trace)
+
     def match_products(self, customer_id, account_id, revision, needs, session, trace, *, timeout=5):
         return self._request("POST", "/catalog/match", session, trace, {
             "customerId": str(customer_id), "accountId": str(account_id),

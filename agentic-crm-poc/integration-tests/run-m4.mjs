@@ -201,6 +201,64 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv[2] === '--poc3-m9-resources') {
+    assert.equal(process.argv.length, 3);
+    await withCore('poc3_m9_resources', async ({ db, settings, psql, children, core }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql',
+        '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+        '-f', 'database/seed/seed_poc3_resources.sql',
+        '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql']);
+      psql(['-1', '-f', 'database/seed/seed_poc3_resources.sql']);
+      assert.equal(sql(db, 'SELECT count(*) FROM resource_inventory'), '16');
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(),
+        CRM_UI_ORIGIN: origin,
+      });
+      try { await test('poc3-m9-resources', config); }
+      catch (error) { console.error(core.log.slice(-8000)); throw error; }
+      await startWorkspaceProxy(children, origin, config);
+      try { await test('poc3-m9-resource-browser', { ...config, CRM_TEST_UI_ORIGIN: origin }); }
+      catch (error) { console.error(core.log.slice(-8000)); throw error; }
+      assert.equal(sql(db, 'SELECT count(*) FROM product_inventory'), '0');
+      assert.equal(sql(db, 'SELECT count(*) FROM resource_assignments'), '0');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M9 disposable database and services cleaned up.');
+    } });
+    await withCore('poc3_m9_numeric_upgrade', async ({ db, psql }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql',
+        '-f', 'database/migrations/V008__create_synthetic_resources.sql']);
+      psql(['-1', '-c', `INSERT INTO resource_inventory(id,resource_ref,resource_type,synthetic_identifier)
+        SELECT ('b2a30000-0000-4000-8000-' || lpad(n::text,12,'0'))::uuid,
+          'SIM-' || lpad(n::text,6,'0'),'SIM','DEMO-SIM-' || lpad(n::text,6,'0')
+          FROM generate_series(1,8) n;
+        INSERT INTO resource_inventory(id,resource_ref,resource_type,synthetic_identifier)
+        SELECT ('b2a40000-0000-4000-8000-' || lpad(n::text,12,'0'))::uuid,
+          'MSISDN-' || lpad(n::text,6,'0'),'MSISDN','DEMO-NUMBER-' || lpad(n::text,6,'0')
+          FROM generate_series(1,8) n;`]);
+      psql(['-1', '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+        '-f', 'database/seed/seed_poc3_resources.sql']);
+      assert.equal(sql(db, `SELECT count(*) FILTER (WHERE resource_type='SIM' AND
+        synthetic_identifier ~ '^[0-9]{15}$'),count(*) FILTER (WHERE resource_type='MSISDN' AND
+        synthetic_identifier ~ '^[0-9]{10}$'),count(*) FROM resource_inventory`), '8|8|16');
+      assert.equal(sql(db, `SELECT synthetic_identifier FROM resource_inventory
+        WHERE resource_ref='MSISDN-000001'`), '4706267890');
+      assert.equal(sql(db, 'SELECT count(*) FROM resource_reservations'), '0');
+      console.log('P3-M9 original V008 pool upgraded to full numeric identifiers.');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+    } });
+    return;
+  }
   if (process.argv[2] === '--poc3-m8-gateway') {
     assert.equal(process.argv.length, 3, 'Run --poc3-m8-gateway separately.');
     await withCore('poc3_m8_gateway', async ({ db, settings, psql, children, core }) => {

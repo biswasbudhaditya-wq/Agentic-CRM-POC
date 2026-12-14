@@ -1,3 +1,4 @@
+import re
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
@@ -197,7 +198,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
         if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace",
                                         "/api/catalog/", "/api/product-matches", "/api/product-advisories",
                                         "/api/quote-preview", "/api/quotes", "/api/product-orders",
-                                        "/api/order-transactions", "/api/manual/customers")):
+                                        "/api/order-transactions", "/api/manual/customers", "/api/resources")):
             response.headers["Cache-Control"] = "no-store"
         record_interaction(request.url.path, request.method, request.state.correlation_id, started, response.status_code)
         return response
@@ -629,6 +630,34 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             if status == 200 and payload.get("transactionId") != str(transaction):
                 raise CrmInvalidResponse
             return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/resources", summary="Read fictional resource inventory")
+    def list_resources(request: Request) -> JSONResponse:
+        session = require_session(request)
+        fields = list(request.query_params.multi_items())
+        allowed = {"type", "status", "cursor", "limit"}
+        if (len(fields) > len(allowed) or len({key for key, _ in fields}) != len(fields) or any(
+                key not in allowed or not value or len(value) > 64 for key, value in fields)):
+            raise AgentError(400, "INVALID_REQUEST", "Supply distinct supported resource filters.")
+        filters = dict(fields)
+        if filters.get("type", "ALL") not in {"ALL", "SIM", "MSISDN"} or \
+                filters.get("status", "ALL") not in {"ALL", "AVAILABLE", "RESERVED", "ASSIGNED"} or \
+                filters.get("cursor") is not None and not re.fullmatch(r"(?:SIM|MSISDN)-[0-9]{6}", filters["cursor"]) or \
+                not filters.get("limit", "20").isdigit() or not 1 <= int(filters.get("limit", "20")) <= 50:
+            raise AgentError(400, "INVALID_REQUEST", "Supply valid resource filters and page size.")
+        status, payload = crm.list_resources(filters, session.reference, request.state.correlation_id)
+        if status == 200 and (not isinstance(payload.get("items"), list) or
+                              not all(isinstance(item, dict) and
+                                      re.fullmatch(r"(?:SIM|MSISDN)-[0-9]{6}", item.get("resourceRef", "")) and
+                                      item.get("resourceType") in {"SIM", "MSISDN"} and
+                                      isinstance(item.get("syntheticIdentifier"), str) and
+                                      re.fullmatch(r"[0-9]{10}" if item["resourceType"] == "MSISDN" else r"[0-9]{15}",
+                                                   item["syntheticIdentifier"]) and
+                                      item.get("status") in {"AVAILABLE", "RESERVED", "ASSIGNED"}
+                                      for item in payload["items"]) or
+                              payload.get("nextCursor") is not None and not isinstance(payload["nextCursor"], str)):
+            raise CrmInvalidResponse
+        return JSONResponse(status_code=status, content=payload)
 
     @app.get("/api/orders", summary="List orders in the selected customer account")
     def list_orders(request: Request, limit: int = 20, cursor: str | None = None) -> JSONResponse:

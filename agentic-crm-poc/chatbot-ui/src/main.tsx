@@ -14,6 +14,7 @@ import './commercial.css';
 import './subscription.css';
 import './advisor.css';
 import './order.css';
+import './resource.css';
 
 const root = document.getElementById('root');
 if (!root) throw new Error('The workspace root is missing.');

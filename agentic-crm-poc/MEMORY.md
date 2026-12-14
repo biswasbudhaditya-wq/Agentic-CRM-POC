@@ -2,8 +2,8 @@
 
 **Handoff date:** 14 December 2026
 
-**Current milestone:** P3-M8 tasks 1–8 are implemented and author-verified; V007 is applied to the local demo and rebuilt Core CRM/FastAPI health and M8 routes passed. The owner accepted M8 and authorized commit/push on `poc3-development`. Independent human review and M8-R01–R03 follow-up remain deferred to the end phase, alongside the seven historical PoC 2 findings and M7 revisit. M9 has not started.
-**Authority:** Current explicit owner decisions, approved contracts and AGENTS.md govern. The owner authorized M8 implementation, integrated verification, V007 demo migration, then accepted M8 and separately authorized commit/push. No branch/tag or later milestone authorization is implied.
+**Current milestone:** P3-M9 tasks 1–8 are implemented and author-verified. The owner separately authorized live V008, then requested full unmasked fictional resource identifiers. Additive V008_1 converted the live pool to 10-digit MSISDN / 15-digit SIM values after a second verified backup; fresh and upgrade disposable tests passed. The owner manually checked the corrected Resources screen, then explicitly authorized this M9 commit and push. Independent human review remains deferred. M10 owns expiry scheduling, assignment and activation and is not yet authorized.
+**Authority:** Current explicit owner decisions, approved contracts and AGENTS.md govern. The owner authorized M9 work, live V008, the numeric identifier change, and now one M9 commit/push. This does not authorize M10.
 
 The owner approved the six P3-M0 directions and deferred all seven PoC 2 findings to end-phase review. See [P3-M0 decision register](docs/poc3/P3_M0_DECISION_REGISTER.md). Branch `poc3-development` is at `78700072b416ae6c34f7cb4d7aab1f4a44f6b6b8` before M1 edits; four pre-existing untracked files must be preserved. The integrated runner is the only approved write-test entry point until an independently verified alternative exists.
 

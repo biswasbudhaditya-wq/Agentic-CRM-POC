@@ -31,7 +31,7 @@ Paths below include `/api`. UUID IDs; customer and billing account public refere
 | GET /api/customers/{customerId}/orders/{orderId}/tasks | orderRevision required; scoped Task[] | diagnostic / 641-inspired |
 | GET /api/customers/{customerId}/orders/{orderId}/fallout | orderRevision required; scoped Fallout[] | diagnostic / local |
 | GET /api/customers/{customerId}/orders/{orderId}/evidence/{evidenceRef} | orderRevision required; typed Evidence | diagnostic / 638,639-inspired |
-| GET /api/resources | type,status,cursor; minimized synthetic resource list | authorized inventory screen / 639 |
+| GET /api/resources | type,status,cursor,limit; fictional resourceRef, resourceType, full numeric syntheticIdentifier (10-digit MSISDN / 15-digit SIM), status | demo-session inventory screen / 639 |
 | GET /api/billing/customers/{customerId}/accounts/{accountId}/invoices | paged finalized invoice summaries | billing read / 678 |
 | GET /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{invoiceId} | scoped finalized invoice and signed line items | billing read / 678 |
 Reservation and activation are internal domain service methods, not public mutation APIs. Resource read list not exposed to unrestricted AI. Existing P2 routes and response fields preserved; new comparison-revision protection proposed as additive contract, old clients retain behavior until approved migration. For new P3 investigations require revision on every follow-up; server computes fingerprint including invoice pair/line amounts and evidence version or snapshot, not only invoice ID. If mismatch, discard ledger and restart. No real invoice creation.

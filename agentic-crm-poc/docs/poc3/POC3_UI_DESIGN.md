@@ -24,7 +24,7 @@ Traditional operations invoke non-inference FastAPI handlers. Core CRM owns all 
 | Status / correlation reference / pending confirmation recovery           |
 +--------------------------------------------------------------------------+
 ```
-Proposed desktop dimensions: 220px sidebar, flexible main content, 360px collapsible assistant (minimum main content 480px; collapse assistant before crowding). At <=1024px collapse sidebar; at <=768px use drawer navigation, stacked content and full-width assistant sheet. These are starting breakpoints, not design-system mandates. Never obscure confirmation/recovery controls. Preserve clear heading hierarchy and readable table alternatives at narrow widths. Use text plus icon for status, not color alone. Do not expose internal UUIDs unless needed for technical support; show customer/product/order refs and masked resources.
+Proposed desktop dimensions: 220px sidebar, flexible main content, 360px collapsible assistant (minimum main content 480px; collapse assistant before crowding). At <=1024px collapse sidebar; at <=768px use drawer navigation, stacked content and full-width assistant sheet. These are starting breakpoints, not design-system mandates. Never obscure confirmation/recovery controls. Preserve clear heading hierarchy and readable table alternatives at narrow widths. Use text plus icon for status, not color alone. Do not expose internal UUIDs unless needed for technical support; show customer/product/order refs. The owner subsequently requested full fictional SIM/MSISDN identifiers in UI-15 for this PoC.
 
 ## 3. Screen register and route proposal
 Routes are client-side design proposals, not new backend contracts. Bind to the gateway operations in the API document. CSR-specific deep links require fresh server scope validation.
@@ -45,7 +45,7 @@ The implemented P3-M2 manual screens use `/poc3` as a prefix: `/poc3/customers`,
 | UI-12 | `/orders/:ref` | Header, quote snapshot, line items, fulfilment timeline, blockers, investigation | R17–22 / M8–11 |
 | UI-13 | `/billing` | Account selection, finalized invoice list, latest amount and comparison | R23–25 / M12 |
 | UI-14 | `/billing/:ref` | Signed invoice lines, evidence and comparison result; no payment actions | R23–25 / M12 |
-| UI-15 | `/resources` | Synthetic SIM/MSISDN list, masked refs, availability/read-only status | R18 / M9 |
+| UI-15 | `/resources` | Full fictional 15-digit SIM and 10-digit MSISDN identifiers, public refs, availability/read-only status | R18 / M9 |
 | UI-16 | `/analytics` | Comparative metrics, scenario breakdown, distributions, data freshness and export | R26–28 / M14 |
 The subscription detail is a panel or nested route under UI-06, with read-only historical rate-plan assignments and resource links. No plan-change, cancellation, payment, manual activation, retry or trouble-ticket button in scope. Catalog is seed-managed; no commercial administration CRUD assumed.
 

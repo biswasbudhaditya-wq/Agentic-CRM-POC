@@ -21,6 +21,8 @@ tags:
     description: Trusted acceptance of reviewed quotes; fulfilment is deferred.
   - name: Subscriptions
     description: Account-scoped reads from the common operational product inventory.
+  - name: Resources
+    description: Fictional SIM and MSISDN inventory; allocation remains internal.
   - name: Registration drafts
     description: Draft validation, editing, and duplicate review.
   - name: Transactions
@@ -346,6 +348,35 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/resources:
+    get:
+      tags: [Resources]
+      x-implementation-status: implemented-m9
+      operationId: listSyntheticResources
+      summary: Read full fictional resource identifiers and availability
+      description: Requires the ordinary service credential and CSR demo session. The identifiers are fictional and never used for network provisioning.
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: type
+          in: query
+          schema: { type: string, enum: [ALL, SIM, MSISDN], default: ALL }
+        - name: status
+          in: query
+          schema: { type: string, enum: [ALL, AVAILABLE, RESERVED, ASSIGNED], default: ALL }
+        - name: cursor
+          in: query
+          schema: { type: string, pattern: '^(SIM|MSISDN)-[0-9]{6}$' }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { description: Fictional resource page, content: { application/json: { schema: { $ref: '#/components/schemas/SyntheticResourcePage' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/DatabaseUnavailable' }
   /api/customers/{customerId}/accounts/{accountId}/subscriptions:
@@ -1203,6 +1234,20 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    SyntheticResourcePage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/SyntheticResource' } }
+        nextCursor: { type: [string, 'null'], pattern: '^(SIM|MSISDN)-[0-9]{6}$' }
+    SyntheticResource:
+      type: object
+      required: [resourceRef, resourceType, syntheticIdentifier, status]
+      properties:
+        resourceRef: { type: string, pattern: '^(SIM|MSISDN)-[0-9]{6}$' }
+        resourceType: { type: string, enum: [SIM, MSISDN] }
+        syntheticIdentifier: { type: string, description: Full fictional 15-digit SIM or 10-digit MSISDN sequence }
+        status: { type: string, enum: [AVAILABLE, RESERVED, ASSIGNED] }
     SubscriptionPage:
       type: object
       required: [items, nextCursor]
