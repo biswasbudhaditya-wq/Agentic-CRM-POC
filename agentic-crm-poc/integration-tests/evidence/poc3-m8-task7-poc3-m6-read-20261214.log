@@ -1,0 +1,12 @@
+poc3_m6_read PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M6 scoped reads, pagination, historical assignments and catalog-change price snapshot passed.
+poc3-m6-inventory-api elapsed 205 ms
+P3-M6 model-offline gateway subscription scope, multiple accounts and detail passed.
+poc3-m6-inventory-gateway elapsed 113 ms
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m6-customer360-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m6-subscription-detail-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m6-subscription-detail-390px.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m6-family-detail-desktop.png
+P3-M6 live Customer 360 and subscription detail desktop/390px passed.
+poc3-m6-inventory-browser elapsed 1245 ms
+P3-M6 read database and services cleaned up.

@@ -1,13 +1,14 @@
 from dataclasses import dataclass, field
 from math import ceil
 from secrets import token_urlsafe
-from threading import Lock
+from threading import Lock, RLock
 from time import monotonic
 from typing import TYPE_CHECKING
 from uuid import UUID
 
 if TYPE_CHECKING:
     from .billing_investigation import Investigation
+    from .product_advisor import AdvisoryRun
 
 SESSION_COOKIE = "crm_session"
 
@@ -21,13 +22,19 @@ class CsrSession:
     active_draft_version: int | None = None
     customer_candidates: set[UUID] = field(default_factory=set)
     transaction_ids: set[UUID] = field(default_factory=set)
-    lock: Lock = field(default_factory=Lock, repr=False)
+    lock: RLock = field(default_factory=RLock, repr=False)
     selected_customer_summary: dict | None = field(default=None, repr=False)
     selected_account_id: UUID | None = None
     selected_account_summary: dict | None = field(default=None, repr=False)
     account_candidates: dict[UUID, dict] = field(default_factory=dict, repr=False)
     selection_epoch: int = 0
     investigation: "Investigation | None" = field(default=None, repr=False)
+    active_quote: dict | None = field(default=None, repr=False)
+    advisory: "AdvisoryRun | None" = field(default=None, repr=False)
+    advisory_quote_bindings: dict[str, tuple[str, int]] = field(default_factory=dict, repr=False)
+    active_order: dict | None = field(default=None, repr=False)
+    order_submission_requests: dict[str, tuple[str, int, str, str, str]] = field(default_factory=dict, repr=False)
+    order_review_authorized_quote_id: str | None = field(default=None, repr=False)
 
     def set_customer_selection(self, customer_id: UUID | None, detail: dict | None = None):
         """Update the workspace selection while the caller holds the session lock."""
@@ -35,6 +42,9 @@ class CsrSession:
         self.selected_account_id = None
         self.selected_account_summary = None
         self.account_candidates.clear()
+        self.active_quote = None
+        self.advisory = None
+        self.active_order = None
         self.selected_customer_summary = (
             {key: detail[key] for key in ("id", "customerRef", "fullName", "mobileMasked") if key in detail}
             if detail is not None else None
@@ -48,8 +58,11 @@ class CsrSession:
             "customer": self.selected_customer_summary,
             "account": self.selected_account_summary,
             "subscription": None,
-            "order": None,
-            "quote": None,
+            "order": self.active_order,
+            "quote": self.active_quote,
+            "advisory": ({"runId": self.advisory.id, "version": self.advisory.version,
+                          "status": self.advisory.status}
+                         if self.advisory and self.advisory.context_version == self.selection_epoch else None),
             "draft": ({"id": str(self.active_draft_id), "version": self.active_draft_version}
                       if self.active_draft_id else None),
             "allowedActions": (["SEARCH_CUSTOMER"] +

@@ -13,8 +13,14 @@ tags:
     description: Customer lookup and confirmed creation.
   - name: Accounts
     description: Customer-scoped billing account reads and trusted creation.
-  - name: Catalog (planned M4)
-    description: Contract frozen for P3-M4; routes are not yet implemented in Core CRM.
+  - name: Catalog
+    description: Published catalog reads, qualification, deterministic matching and pricing.
+  - name: Quotes
+    description: Session-owned draft quotations with immutable price snapshots.
+  - name: Product orders
+    description: Trusted acceptance of reviewed quotes; fulfilment is deferred.
+  - name: Subscriptions
+    description: Account-scoped reads from the common operational product inventory.
   - name: Registration drafts
     description: Draft validation, editing, and duplicate review.
   - name: Transactions
@@ -342,6 +348,291 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/customers/{customerId}/accounts/{accountId}/subscriptions:
+    get:
+      tags: [Subscriptions]
+      x-implementation-status: implemented-m6
+      operationId: listAccountSubscriptions
+      summary: List operational subscription parents and assigned products in one customer account
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 2048 }
+      responses:
+        '200': { description: Scope-bound product-reference page, content: { application/json: { schema: { $ref: '#/components/schemas/SubscriptionPage' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/customers/{customerId}/accounts/{accountId}/subscriptions/{subscriptionId}:
+    get:
+      tags: [Subscriptions]
+      x-implementation-status: implemented-m6
+      operationId: getAccountSubscription
+      summary: Read a scoped subscription with active and historical assignments and agreed prices
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: subscriptionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Operational inventory snapshot with assigned product history, content: { application/json: { schema: { $ref: '#/components/schemas/OperationalSubscription' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/catalog/match:
+    post:
+      tags: [Catalog]
+      x-implementation-status: implemented-m5
+      operationId: matchCatalogConfigurations
+      summary: Deterministically match confirmed needs to bounded eligible configurations
+      description: Returns LIMIT_REACHED instead of claiming a complete ranking if the search bound is reached. Does not call the model or write business data.
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogMatchRequest' }
+      responses:
+        '200': { description: Matched, no match, clarification or search limit result, content: { application/json: { schema: { $ref: '#/components/schemas/CatalogMatchResult' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/catalog/quote-preview:
+    post:
+      tags: [Catalog]
+      x-implementation-status: implemented-m5
+      operationId: previewCatalogQuote
+      summary: Requalify and calculate exact gross recurring and first-period prices
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CatalogValidationRequest' }
+      responses:
+        '200': { description: Exact synthetic INR price, content: { application/json: { schema: { $ref: '#/components/schemas/CommercialPrice' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/quotes:
+    post:
+      tags: [Quotes]
+      x-implementation-status: implemented-m5
+      operationId: createDraftQuote
+      summary: Persist a reviewed draft quote after independent requalification and pricing
+      security: [ { TrustedActionBearer: [] } ]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CommercialQuoteRequest' }
+      responses:
+        '201': { description: Session-owned draft quote with a 15-minute expiry, content: { application/json: { schema: { $ref: '#/components/schemas/CommercialQuote' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/quotes/{quoteId}:
+    get:
+      tags: [Quotes]
+      x-implementation-status: implemented-m5
+      operationId: getDraftQuote
+      summary: Read a quote owned by the same CSR session
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: quoteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Immutable configuration and price snapshot, content: { application/json: { schema: { $ref: '#/components/schemas/CommercialQuote' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/product-orders/confirm:
+    post:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: confirmProductOrder
+      summary: Atomically accept a current owned quote as an acknowledged order
+      description: Exact same-session key/body replay returns the original submission snapshot. Needs-bound quotes require a current persisted trusted review authorization. No task execution or product activation occurs.
+      security: [ { TrustedActionBearer: [] } ]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProductOrderConfirmationRequest' }
+      responses:
+        '201': { description: Original accepted-order submission result, content: { application/json: { schema: { $ref: '#/components/schemas/ProductOrderSubmission' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/quotes/{quoteId}/order-review:
+    post:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: authorizeQuoteOrderReview
+      summary: Persist trusted current-session review for a needs-bound quote
+      security: [ { TrustedActionBearer: [] } ]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - name: quoteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Current review authorization }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/quotes/{quoteId}/order-review/revoke:
+    post:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: revokeQuoteOrderReview
+      summary: Invalidate trusted review before needs or workspace correction
+      security: [ { TrustedActionBearer: [] } ]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - name: quoteId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Review revoked }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/order-transactions/{transactionId}:
+    get:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: getOriginalOrderTransaction
+      summary: Read original submission snapshot for the owning session
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - name: transactionId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Original order submission snapshot, content: { application/json: { schema: { $ref: '#/components/schemas/ProductOrderSubmission' } } } }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/product-orders/{orderId}:
+    get:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: getOwnedProductOrder
+      summary: Read current order, items, pending tasks and history for owning session
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Current order detail }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/customers/{customerId}/accounts/{accountId}/orders:
+    get:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: listAccountProductOrders
+      summary: Page through orders for one customer account
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          schema: { type: string, pattern: '^ORD-[0-9]{6,}$' }
+      responses:
+        '200': { description: Order summaries and nextCursor }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/customers/{customerId}/orders/{orderId}:
+    get:
+      tags: [Product orders]
+      x-implementation-status: implemented-m8
+      operationId: getCustomerProductOrder
+      summary: Read current customer order detail and task graph
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Current order detail }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/customers/validate:
     post:
       tags: [Registration drafts]
@@ -912,6 +1203,57 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    SubscriptionPage:
+      type: object
+      required: [items, nextCursor]
+      properties:
+        items: { type: array, maxItems: 50, items: { $ref: '#/components/schemas/OperationalSubscription' } }
+        nextCursor: { type: [string, 'null'], description: Opaque cursor bound to customer and account }
+    OperationalSubscription:
+      type: object
+      required: [id, productRef, customerId, accountId, accountRef, status, version, activeFrom, activeTo, offeringRef, catalogRevision, familyGroupRef, familyMemberRole, agreedPrices, basePlan, products]
+      properties:
+        id: { type: string, format: uuid }
+        productRef: { type: string, pattern: '^PRD-[0-9]{6,}$' }
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        accountRef: { type: string }
+        status: { type: string }
+        version: { type: integer, format: int64 }
+        activeFrom: { type: [string, 'null'], format: date-time }
+        activeTo: { type: [string, 'null'], format: date-time }
+        offeringRef: { type: string }
+        catalogRevision: { type: string }
+        familyGroupRef: { type: [string, 'null'] }
+        familyMemberRole: { type: [string, 'null'], enum: [PRIMARY, MEMBER, null] }
+        agreedPrices: { type: array, items: { $ref: '#/components/schemas/OperationalAgreedPrice' } }
+        basePlan: { oneOf: [{ $ref: '#/components/schemas/OperationalAssignedProduct' }, { type: 'null' }] }
+        products: { type: array, items: { $ref: '#/components/schemas/OperationalAssignedProduct' } }
+    OperationalAssignedProduct:
+      type: object
+      required: [id, productRef, role, offeringRef, catalogRevision, status, activeFrom, activeTo, agreedPrices]
+      properties:
+        id: { type: string, format: uuid }
+        productRef: { type: string, pattern: '^PRD-[0-9]{6,}$' }
+        role: { type: string, enum: [BASE_PLAN, ADDON] }
+        offeringRef: { type: string }
+        catalogRevision: { type: string }
+        status: { type: string }
+        activeFrom: { type: [string, 'null'], format: date-time }
+        activeTo: { type: [string, 'null'], format: date-time }
+        agreedPrices: { type: array, items: { $ref: '#/components/schemas/OperationalAgreedPrice' } }
+    OperationalAgreedPrice:
+      type: object
+      required: [chargeCode, kind, netAmount, taxAmount, grossAmount, currency, period, taxRateBps]
+      properties:
+        chargeCode: { type: string }
+        kind: { type: string, enum: [RECURRING, ONE_TIME] }
+        netAmount: { type: string, pattern: '^[0-9]+\\.[0-9]{2}$' }
+        taxAmount: { type: string, pattern: '^[0-9]+\\.[0-9]{2}$' }
+        grossAmount: { type: string, pattern: '^[0-9]+\\.[0-9]{2}$' }
+        currency: { type: string, const: INR }
+        period: { type: [string, 'null'], enum: [MONTH, 30_DAYS, null] }
+        taxRateBps: { type: integer }
     BillingAmount:
       type: string
       pattern: '^-?[0-9]+\.[0-9]{2}$'
@@ -1172,6 +1514,146 @@ components:
         accountId: { type: string, format: uuid }
         catalogRevision: { type: string, example: CAT-DEMO-1 }
         configuration: { $ref: '#/components/schemas/CatalogConfiguration' }
+    CatalogMatchRequest:
+      type: object
+      additionalProperties: false
+      required: [customerId, accountId, catalogRevision, needs]
+      properties:
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        catalogRevision: { type: string, maxLength: 64 }
+        needs: { $ref: '#/components/schemas/CommercialNeeds' }
+    CommercialNeeds:
+      type: object
+      additionalProperties: false
+      required: [version, lines]
+      properties:
+        version: { type: integer, minimum: 1 }
+        connectionType: { type: [string, 'null'], enum: [POSTPAID, PREPAID, null] }
+        budget: { $ref: '#/components/schemas/CommercialBudget' }
+        allowSharedData: { type: [boolean, 'null'] }
+        guaranteedLineQuotaRequired: { type: [boolean, 'null'] }
+        lines:
+          type: array
+          minItems: 1
+          maxItems: 4
+          items: { $ref: '#/components/schemas/CommercialNeedLine' }
+    CommercialBudget:
+      type: object
+      additionalProperties: false
+      required: [amount, basis, hard]
+      properties:
+        amount: { type: string, pattern: '^(0|[1-9][0-9]{0,8})\.[0-9]{2}$' }
+        basis: { type: string, enum: [RECURRING, FIRST_PERIOD] }
+        hard: { type: boolean }
+    CommercialNeedLine:
+      type: object
+      additionalProperties: false
+      required: [lineKey]
+      properties:
+        lineKey: { type: string, pattern: '^[A-Za-z0-9_-]{1,32}$' }
+        dataGb: { $ref: '#/components/schemas/CommercialNumberCriterion' }
+        ott: { type: object, additionalProperties: false, required: [value, hard], properties: { value: { type: string, enum: [NONE, BASIC, PREMIUM] }, hard: { type: boolean } } }
+        voice: { type: object, additionalProperties: false, required: [value, hard], properties: { value: { type: string, const: DOMESTIC_UNLIMITED }, hard: { type: boolean } } }
+        roaming: { type: object, additionalProperties: false, required: [required], properties: { required: { type: boolean }, zone: { type: string, const: DEMO_A }, days: { type: integer, minimum: 1, maximum: 365 }, dataGb: { type: integer, minimum: 1, maximum: 1000 }, hard: { type: boolean } } }
+        budget: { $ref: '#/components/schemas/CommercialBudget' }
+    CommercialNumberCriterion:
+      type: object
+      additionalProperties: false
+      required: [value, hard]
+      properties:
+        value: { type: integer, minimum: 0, maximum: 1000 }
+        hard: { type: boolean }
+    CatalogMatchResult:
+      type: object
+      required: [status, catalogRevision, needsVersion, candidates, unmetCriteria, question]
+      properties:
+        status: { type: string, enum: [MATCHED, NO_MATCH, NEEDS_CLARIFICATION, LIMIT_REACHED] }
+        catalogRevision: { type: string }
+        needsVersion: { type: integer }
+        candidates: { type: array, items: { $ref: '#/components/schemas/CommercialCandidate' } }
+        unmetCriteria: { type: array, items: { type: string } }
+        question: { type: [string, 'null'] }
+    CommercialCandidate:
+      type: object
+      required: [candidateRef, rank, label, configuration, price, verifiedBenefits, unmetPreferences]
+      properties:
+        candidateRef: { type: string }
+        rank: { type: integer, minimum: 1 }
+        label: { type: string }
+        configuration: { $ref: '#/components/schemas/CatalogConfiguration' }
+        price: { $ref: '#/components/schemas/CommercialPrice' }
+        verifiedBenefits: { type: array, items: { type: string } }
+        unmetPreferences: { type: array, items: { type: string } }
+    CommercialPrice:
+      type: object
+      required: [currency, recurringPeriod, recurringTotal, oneTimeTotal, firstPeriodTotal, catalogRevision, configurationDigest, components]
+      properties:
+        currency: { type: string, const: INR }
+        recurringPeriod: { type: string, enum: [MONTH, 30_DAYS] }
+        recurringTotal: { type: string, pattern: '^\d+\.\d{2}$' }
+        oneTimeTotal: { type: string, pattern: '^\d+\.\d{2}$' }
+        firstPeriodTotal: { type: string, pattern: '^\d+\.\d{2}$' }
+        catalogRevision: { type: string }
+        configurationDigest: { type: string }
+        components: { type: array, items: { $ref: '#/components/schemas/CommercialPriceComponent' } }
+    CommercialPriceComponent:
+      type: object
+      required: [lineKey, componentKey, chargeCode, kind, netAmount, taxAmount, grossAmount, period]
+      properties:
+        lineKey: { type: string }
+        componentKey: { type: string }
+        chargeCode: { type: string }
+        kind: { type: string, enum: [RECURRING, ONE_TIME] }
+        netAmount: { type: string }
+        taxAmount: { type: string }
+        grossAmount: { type: string }
+        period: { type: [string, 'null'], enum: [MONTH, 30_DAYS, null] }
+    CommercialQuoteRequest:
+      type: object
+      additionalProperties: false
+      required: [customerId, accountId, catalogRevision, configuration]
+      properties:
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        catalogRevision: { type: string }
+        configuration: { $ref: '#/components/schemas/CatalogConfiguration' }
+        needsVersion: { type: integer, minimum: 1 }
+    CommercialQuote:
+      type: object
+      required: [id, quoteRef, version, customerId, accountId, status, configuration, price, catalogRevision, configurationDigest, expiresAt, needsVersion]
+      properties:
+        id: { type: string, format: uuid }
+        quoteRef: { type: string, pattern: '^QT-[0-9]{6,}$' }
+        version: { type: integer, minimum: 1 }
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        status: { type: string, enum: [OPEN, EXPIRED, CONSUMED] }
+        configuration: { $ref: '#/components/schemas/CatalogConfiguration' }
+        price: { $ref: '#/components/schemas/CommercialPrice' }
+        catalogRevision: { type: string }
+        configurationDigest: { type: string }
+        expiresAt: { type: string, format: date-time }
+        needsVersion: { type: [integer, 'null'] }
+    ProductOrderConfirmationRequest:
+      type: object
+      additionalProperties: false
+      required: [quoteId, quoteVersion, transactionId]
+      properties:
+        quoteId: { type: string, format: uuid }
+        quoteVersion: { type: integer, minimum: 1 }
+        transactionId: { type: string, format: uuid }
+    ProductOrderSubmission:
+      type: object
+      additionalProperties: false
+      required: [transactionId, orderId, orderRef, quoteId, status, version]
+      properties:
+        transactionId: { type: string, format: uuid }
+        orderId: { type: string, format: uuid }
+        orderRef: { type: string, pattern: '^ORD-[0-9]{6,}$' }
+        quoteId: { type: string, format: uuid }
+        status: { type: string, const: ACKNOWLEDGED }
+        version: { type: integer, const: 1 }
     CatalogConfiguration:
       type: object
       additionalProperties: false

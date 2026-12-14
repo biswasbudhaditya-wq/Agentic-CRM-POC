@@ -1,0 +1,10 @@
+.p3-advisor-modes { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.7rem; color:var(--ink-wash-slate); }
+.p3-advisor-message, .p3-advisor-state { display:grid; gap:.7rem; }
+.p3-advisor-message label { color:var(--ink-wash-deep-blue); font-weight:700; }
+.p3-advisor-message textarea { width:100%; min-height:6rem; padding:.7rem; border:1px solid var(--ink-wash-slate); border-radius:.45rem; color:var(--ink-wash-charcoal); background:var(--ink-wash-white); font:inherit; resize:vertical; }
+.p3-advisor-message button, .p3-advisor-action { justify-self:start; }
+.p3-advisor-state { border-left:4px solid var(--ink-wash-deep-blue); }
+.p3-advisor-state strong { color:var(--ink-wash-deep-blue); }
+.p3-advisor-state span { color:var(--ink-wash-slate); font-size:.82rem; }
+.p3-advisor-state p { margin:0; line-height:1.5; }
+@media(max-width:600px){ .p3-advisor-modes { align-items:start; flex-direction:column; } .p3-advisor-message button,.p3-advisor-action { width:100%; } }

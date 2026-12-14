@@ -67,17 +67,30 @@ Parent role SUBSCRIPTION may have only BASE_PLAN or ADDON children; child cannot
 
 Operational parent subscription, base-plan assignment and add-on instances use `timestamptz` intervals `[active_from,active_to)`. Activation sets the start atomically; end remains null while active and is set only by an authorized future termination/change operation. Relationship effective intervals must stay within both related instance intervals. This PoC does not implement plan change or termination, so no end timestamp is fabricated. Historical quote/order price snapshots retain the agreed revision even if catalog validity later ends.
 
+### M6 tasks 1–3 physical baseline
+
+`V006__create_product_inventory.sql` implements one `product_inventory` table for all three roles. Each row has an immutable UUID and numbered `PRD-` reference, customer/account composite scope, exact catalog revision and offering, lifecycle status, effective timestamps and version. Active products require a published revision. The account type must match the offering type (or a BOTH add-on). `originating_order_item_id` remains nullable for M6 fixture creation and has a uniqueness guard; the order FK and trusted writer are deferred until the order/fulfilment migrations. No separate subscription table is created.
+
+`product_relationships` is a single-parent link from a SUBSCRIPTION to a BASE_PLAN or ADDON with composite scope foreign keys. Deferred triggers require every child to have exactly one matching-role parent at commit and exactly one active base for every active parent. They reject child-as-parent links, active children under nonactive parents, assignment dates outside parent dates, a second active base, and active add-ons without an explicit compatibility rule for the active base. The role shape rules out cycles. Parent row locks in deferred validation serialize concurrent additions to one subscription. Relationships and agreed `product_prices`/`product_characteristics` are immutable in the present no-change PoC lifecycle. Active intervals have a start and open end; terminated intervals require an exclusive end after the start. There is no termination or plan-change operation in M6.
+
+`product_prices` stores fixed-two-decimal agreed net, tax and gross values, period and tax rate rather than reading current catalog charges for an existing product. When a quote component ID is supplied, a trigger requires the same customer/account, offering, role and component amounts; null is permitted only for controlled M6 test fixtures at this milestone. `subscription_groups` and `subscription_group_members` store family metadata, not a second purchased product. Composite FKs keep members in the same scope. An active group needs the catalog's exact family line count, one primary and matching primary/member base roles. The application role has SELECT only on all six V006 tables; no public activation/write API exists in M6 tasks 1–3. M10 must add the trusted activation path, order provenance FK, and final order/task/resource checks before granting writes.
+
 ## 7. Quote persistence (M5) and order persistence (M8)
 | Table | Principal fields and constraints |
 |---|---|
-| quotes | id, quote_ref unique, owner_session, customer_id, billing_account_id, catalog_revision, needs_version nullable, configuration_digest, version, status OPEN/CONSUMED/EXPIRED, created_at, expires_at, recurring_total, one_time_total, first_period_total, currency |
-| quote_items | id, quote_id, line_key, component_key, role, offering_id, quantity, group_key nullable, unique(quote_id,line_key,component_key) |
+| quotes | id, quote_ref unique, owner_ref (CSR session), customer_id, account_id, catalog_revision, needs_version nullable, configuration_digest, configuration JSONB, price JSONB, version, status OPEN/CONSUMED/EXPIRED, recurring_period, created_at, expires_at, recurring_total, one_time_total, first_period_total, currency; account/customer composite FK and immutable commercial snapshot trigger |
+| quote_items | id, quote_id, line_key, component_key, role, offering_id, quantity, unique(quote_id,line_key,component_key); family group is recorded in the quote configuration snapshot |
 | quote_price_components | id, quote_item_id, charge_code, kind, net_amount, tax_amount, gross_amount, period; unique(item,charge_code) |
 | product_orders | id, order_ref unique, quote_id unique, customer_id, billing_account_id, owner_session, status, version, submitted_at, completed_at nullable, configuration_digest |
 | product_order_items | id, order_id, quote_item_id, line_key, component_key, action ADD, status, unique(order_id,quote_item_id) |
 | order_status_history | id, order_id, sequence, old_status nullable, new_status, occurred_at, reason_code, unique(order_id,sequence) |
 | order_submission_transactions | transaction_id PK, owner_session, idempotency_key, request_digest, order_id unique, result snapshot, created_at; unique(owner_session,idempotency_key) |
+| quote_order_authorizations (V007) | quote_id PK, owner_ref, needs_version, optional advisory_run_id/version, CURRENT/REVOKED, created_at/revoked_at; only matching current authorization permits a needs-bound quote to submit |
 Quote items include parent and child definitions; family member lines identified independently. One accepted quote creates at most one order; exact replay returns original response even after expiry. Scope and quote ownership checked at commit. Prices immutable after review; new quote on correction. Draft order is an owned quote/configuration projection prior to submission, not a second persisted product order unless separately approved. No payment or actual billing events.
+
+### M8 tasks 1–3 physical baseline
+
+`V007__create_product_orders.sql` adds the order header/items, status history, original submission transaction, review authorization and initial task/dependency tables. Order references use `ORD-` plus a numbered sequence. A successful Core confirmation is one transaction: exact replay first, locked quote validation and current price recomputation, order/item/graph/history/audit insertion, graph seal and quote consumption. The initial graph is persisted PENDING and cannot be appended after sealing; no resource reservation or product activation is granted. Needs-bound M5/M7 quotes are fail-closed until task 5 supplies and revokes a matching trusted review authorization. V007 remains unapplied to the live demo database.
 
 ## 8. Initial task graph (M8), synthetic inventory (M9) and fulfilment (M10)
 | Table | Principal fields and constraints |

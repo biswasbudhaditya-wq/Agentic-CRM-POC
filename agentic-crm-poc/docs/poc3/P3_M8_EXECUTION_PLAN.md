@@ -1,0 +1,35 @@
+# P3-M8 execution plan — trusted order capture and enquiry
+
+**Prepared:** 14 December 2026. **Status:** tasks 1–8 implemented and author-verified; the owner accepted M8 and authorized commit/push. Independent human review remains deferred. The owner separately authorized V007 on the local demo; it was applied after a verified backup. See [task 7 verification](P3_M8_TASK_7_VERIFICATION.md) and [task 8 handoff](P3_M8_TASK_8_HANDOFF.md).
+
+## Fixed scope
+
+M8 accepts an exact, current, owned draft quote through an explicit CSR confirmation. Core CRM persists one acknowledged product order, its immutable items, initial task graph, history, audit and submission transaction atomically, then consumes the quote. It exposes owner-scoped order and transaction enquiry. FastAPI adds a session-scoped trusted gateway; UI-10/11/12 show review, explicit confirmation, uncertain-result recovery and read-only order status. No task execution, resource reservation, product activation, cancellation or amendment in M8. M9 adds resources and M10 executes fulfilment. Core works with Ollama offline.
+
+The existing [M7 review finding M7-R02](P3_M7_TASK_8_HANDOFF.md#code-review-findings) is an M8 acceptance dependency: a stale advisory-bound quote must not become an accepted order through either the gateway or a direct Core path. The current gateway-only binding is insufficient for that future write. Choose and test a durable/rechecked binding before implementing confirmation. M7-R01 roaming form restoration and independent human reviews remain visible for the owner's end-phase review unless separately prioritized.
+
+## Tasks and gates
+
+| Task | Work | Evidence / exit |
+|---|---|---|
+| 1. Freeze order acceptance contract | Inspect V005 quote and V006 inventory baseline, decide durable advisory quote/needs binding, exact quote/version/catalog/account checks, order state/DTO, replay digest, session-loss recovery policy and initial fixed task graph | Contract and migration design align with ADR-004/005; direct Core and gateway paths reject stale advised quote; no unresolved acceptance rule |
+| 2. V007 order persistence | Add product orders, order items, status history, submission transactions, initial tasks and same-order dependencies; constrain ownership, uniqueness, immutable snapshots and acyclic graph; keep V001–V006 untouched | Fresh and PoC 2 upgrade disposable migration checks; negative scope, duplicate, malformed graph and privilege tests |
+| 3. Core trusted confirmation | Implement quote row lock, exact-key replay before new eligibility checks, requalification/repricing and atomic order/items/tasks/history/audit/quote consumption | P3-T36–T38, T48; concurrent same-key gives one order, conflicting key/payload fails, rollback leaves no partial order, no inventory activation |
+| 4. Core enquiry | Add owner-scoped order list/detail/status, task graph read and original transaction result; distinguish original replay snapshot from current order state | Foreign/nonexistent resources do not disclose existence; stable order refs/status; no writes on reads |
+| 5. FastAPI gateway | Add session/context-bound confirmation and reads through the separate trusted client; keep model registry read-only; protect uncertain write outcome and exact-key recovery | Model offline and attempted chat-only submission rejected; 504 retains identifiers; no automatic retry or cross-session replay |
+| 6. UI-10/11/12 | Review exact quote and line/price snapshots, confirm deliberately, retain key/transaction for uncertain outcome, show acknowledged order and pending task timeline | Desktop/390 px, keyboard/focus, expiry/conflict, lost response and recovery browser checks; no active-service claim |
+| 7. Integrated verification | Run disposable V007/Core/gateway/browser tests and legacy M1–M7 plus PoC 1/2 regressions; compare business digests | One accepted order per confirmation, zero active inventory/resource assignments, quote consumed once, all test services/DB removed |
+| 8. Handoff and review | Update API contract, Core OpenAPI, UI design, README, memory and verification report; inspect diff and present findings | Independent review and owner disposition remain explicit; no M8 acceptance, commit, push or live V007 migration inferred |
+
+## Proposed implementation areas
+
+`database/migrations/V007__create_product_orders.sql`; new focused Core order controller/service/validation classes beside `CommercialQuotes`; existing trusted client and session routes in `ai-agent/agent/`; quote review and order enquiry in `chatbot-ui/src/`; additive contract/OpenAPI updates; `integration-tests/` disposable runner and independently expected ORD fixtures. Avoid a generic orchestration refactor. Preserve V005 quote snapshots, V006 common inventory and legacy API behavior.
+
+## Task 1 frozen decisions for the tasks 1–3 slice
+
+1. V007 persists `quote_order_authorizations` keyed by quote, owner and needs version. A needs-bound quote cannot pass direct Core confirmation without a `CURRENT` authorization; a revoked authorization cannot be reused. The trusted gateway now creates authorization only after current-session review and revokes it *before* accepting a needs correction. If revocation fails, correction fails closed. An unversioned standalone Core quote can be confirmed through the trusted Core route.
+2. Exact replay locks the owner/key and transaction ID, looks up the original transaction before rechecking quote expiry, status or catalog, and returns the stored status-at-submission snapshot. A changed payload/key conflicts. The lost-session policy is fail closed: a new session cannot replay or inspect the old owner's transaction; tasks 4–6 supply same-session lookup and explicit uncertain-result recovery. The historical session-loss handoff finding remains deferred.
+3. The M8 graph contains order-wide VALIDATE; per-line RESERVE_MSISDN and RESERVE_SIM after validation, BILLING_SETUP after both, SERVICE_SETUP after billing; and order-wide ACTIVATE after every service task. All tasks remain PENDING. V007 enforces same-order dependencies, rejects cycles and seals items/tasks/dependencies after initial capture. M10 will add executor transitions.
+4. Core confirmation requires exact owner, quote version, OPEN/unexpired state, active customer/account, latest published catalog revision and equal recomputed configuration digest and price snapshot. One transaction inserts order/items/graph/history/audit/original result and consumes the quote. An injected failure rolls all of these back. Current order state is a separate task 4 read, never inferred from the replay snapshot.
+
+See [implementation plan](POC3_IMPLEMENTATION_PLAN.md#p3-m8--product-order-capture-and-enquiry), [order lifecycle](POC3_ORDER_LIFECYCLE.md), [data model](POC3_DATA_MODEL.md), [API contracts](POC3_API_CONTRACTS.md) and [test scenarios](POC3_TEST_SCENARIOS.md). The owner separately authorized the local demo V007 migration, recorded in the [M8 task 8 handoff](P3_M8_TASK_8_HANDOFF.md#owner-authorized-local-demo-v007-migration).

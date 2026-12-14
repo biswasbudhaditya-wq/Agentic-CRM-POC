@@ -33,7 +33,7 @@ class _CrmTransport:
         self._opener = local_opener()
 
     def _request(self, method, path, session, trace, body=None, *,
-                 success_status=200, idempotency_key=None) -> tuple[int, dict[str, Any]]:
+                 success_status=200, idempotency_key=None, timeout=5) -> tuple[int, dict[str, Any]]:
         if not self._token:
             raise CrmUnavailable
         headers = {
@@ -49,7 +49,7 @@ class _CrmTransport:
         request = Request(self._base_url + path, method=method, headers=headers,
                           data=None if body is None else json.dumps(body).encode())
         try:
-            status, payload = read_json(self._opener, request, timeout=5)
+            status, payload = read_json(self._opener, request, timeout=timeout)
             if status != success_status and not 400 <= status <= 599:
                 raise CrmInvalidResponse
             if status >= 400:
@@ -88,9 +88,38 @@ def _creation_result(payload, transaction_id):
 
 
 class CrmClient(_CrmTransport):
-    def catalog_offerings(self, filters, session, trace):
+    def match_products(self, customer_id, account_id, revision, needs, session, trace, *, timeout=5):
+        return self._request("POST", "/catalog/match", session, trace, {
+            "customerId": str(customer_id), "accountId": str(account_id),
+            "catalogRevision": revision, "needs": needs,
+        }, timeout=timeout)
+
+    def preview_quote(self, customer_id, account_id, revision, configuration, session, trace):
+        return self._request("POST", "/catalog/quote-preview", session, trace, {
+            "customerId": str(customer_id), "accountId": str(account_id),
+            "catalogRevision": revision, "configuration": configuration,
+        })
+
+    def get_quote(self, quote_id, session, trace):
+        return self._request("GET", f"/quotes/{quote_id}", session, trace)
+
+    def list_orders(self, customer_id, account_id, session, trace, *, limit=20, cursor=None):
+        query = {"limit": limit}
+        if cursor is not None:
+            query["cursor"] = cursor
+        return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}/orders?"
+                             + urlencode(query), session, trace)
+
+    def get_order(self, customer_id, order_id, session, trace):
+        return self._request("GET", f"/customers/{customer_id}/orders/{order_id}", session, trace)
+
+    def get_order_transaction(self, transaction_id, session, trace):
+        return self._request("GET", f"/order-transactions/{transaction_id}", session, trace)
+
+    def catalog_offerings(self, filters, session, trace, *, timeout=5):
         query = urlencode(filters)
-        return self._request("GET", "/catalog/offerings" + ("?" + query if query else ""), session, trace)
+        return self._request("GET", "/catalog/offerings" + ("?" + query if query else ""), session, trace,
+                             timeout=timeout)
 
     def catalog_offering(self, offering_id: UUID, revision, session, trace):
         query = "?" + urlencode({"catalogRevision": revision}) if revision else ""
@@ -123,6 +152,17 @@ class CrmClient(_CrmTransport):
             query["cursor"] = cursor
         return self._request("GET", f"/customers/{customer_id}/accounts?" + urlencode(query), session, trace)
 
+    def list_subscriptions(self, customer_id, account_id, session, trace, *, limit=20, cursor=None):
+        query = {"limit": limit}
+        if cursor is not None:
+            query["cursor"] = cursor
+        return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}/subscriptions?"
+                             + urlencode(query), session, trace)
+
+    def get_subscription(self, customer_id, account_id, subscription_id, session, trace):
+        return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}"
+                             f"/subscriptions/{subscription_id}", session, trace)
+
     def prepare_draft(self, attributes, session, trace):
         return self._request("POST", "/customers/validate", session, trace, {"attributes": attributes})
 
@@ -132,6 +172,29 @@ class CrmClient(_CrmTransport):
 
 
 class TrustedCrmClient(_CrmTransport):
+    def authorize_order_review(self, quote_id, needs_version, advisory, session, trace):
+        body = {"needsVersion": needs_version}
+        if advisory is not None:
+            body.update({"advisoryRunId": advisory[0], "advisoryVersion": advisory[1]})
+        return self._request("POST", f"/quotes/{quote_id}/order-review", session, trace, body)
+
+    def revoke_order_review(self, quote_id, session, trace):
+        return self._request("POST", f"/quotes/{quote_id}/order-review/revoke", session, trace,
+                             {}, timeout=5)
+
+    def confirm_order(self, quote_id, quote_version, transaction_id, key, session, trace):
+        return self._request("POST", "/product-orders/confirm", session, trace,
+                             {"quoteId": str(quote_id), "quoteVersion": quote_version,
+                              "transactionId": str(transaction_id)},
+                             success_status=201, idempotency_key=key, timeout=8)
+
+    def create_quote(self, customer_id, account_id, revision, configuration, needs_version, session, trace):
+        body = {"customerId": str(customer_id), "accountId": str(account_id),
+                "catalogRevision": revision, "configuration": configuration}
+        if needs_version is not None:
+            body["needsVersion"] = needs_version
+        return self._request("POST", "/quotes", session, trace, body, success_status=201)
+
     def create_account(self, customer_id, account_type, transaction_id, key, session, trace):
         if not self._token:
             raise CrmUnavailable

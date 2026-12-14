@@ -1,0 +1,37 @@
+.p3-commercial { min-width: 0; display: grid; gap: 1.25rem; }
+.p3-commercial > *, .p3-commercial-review, .p3-commercial-price, .p3-commercial-table-wrap { min-width: 0; max-width: 100%; }
+.p3-commercial > header h2 { margin: .15rem 0 .45rem; color: var(--ink-wash-deep-blue); font: 700 clamp(1.75rem,3vw,2.5rem) Georgia,serif; }
+.p3-commercial > header p:last-child { max-width: 46rem; line-height: 1.5; }
+.p3-commercial h3, .p3-commercial h4 { margin: 0 0 .55rem; color: var(--ink-wash-deep-blue); }
+.p3-commercial-form { display: grid; gap: 1rem; }
+.p3-commercial-form > p { margin: -.5rem 0 0; color: var(--ink-wash-slate); }
+.p3-commercial-fields, .p3-commercial-lines { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap: .9rem; }
+.p3-commercial label { display: grid; gap: .4rem; color: var(--ink-wash-deep-blue); font-size: .82rem; font-weight: 700; }
+.p3-commercial input:not([type=checkbox]), .p3-commercial select { width: 100%; min-width: 0; min-height: 2.75rem; padding: .55rem .65rem; color: var(--ink-wash-charcoal); background: var(--ink-wash-white); border: 1px solid var(--ink-wash-slate); border-radius: .45rem; }
+.p3-commercial-lines fieldset { min-width: 0; display: grid; gap: .8rem; border: 1px solid var(--ink-wash-gray); border-radius: .6rem; padding: .8rem; }
+.p3-commercial-lines legend { color: var(--ink-wash-deep-blue); font-weight: 800; }
+.p3-commercial-checks { display: flex; flex-wrap: wrap; gap: .9rem 1.5rem; }
+.p3-commercial-checks label { display: flex; align-items: center; gap: .5rem; line-height: 1.4; }
+.p3-commercial-checks input { accent-color: var(--ink-wash-deep-blue); width: 1rem; height: 1rem; }
+.p3-commercial-form > button, .p3-commercial-review > button { justify-self: start; }
+.p3-commercial-results { display: grid; gap: .9rem; }
+.p3-commercial-results > p { margin: 0; }
+.p3-commercial-candidate { display: grid; gap: .6rem; }
+.p3-commercial-candidate h4 { margin: .35rem 0 0; font-size: 1.25rem; }
+.p3-commercial-candidate p { margin: 0; line-height: 1.5; }
+.p3-commercial-candidate strong { color: var(--ink-wash-deep-blue); }
+.p3-commercial-candidate button { justify-self: start; }
+.p3-commercial-review { display: grid; gap: .9rem; }
+.p3-commercial-review > p { margin: 0; }
+.p3-commercial-totals { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,11rem),1fr)); gap: .7rem; }
+.p3-commercial-totals span { display: grid; gap: .4rem; padding: .8rem; border: 1px solid var(--ink-wash-gray); border-radius: .5rem; background: var(--ink-wash-sky); }
+.p3-commercial-totals strong { color: var(--ink-wash-deep-blue); font-size: 1.25rem; }
+.p3-commercial-table-wrap { overflow-x: auto; margin-top: 1rem; }
+.p3-commercial-scroll-hint { display: none; color: var(--ink-wash-slate); font-size: .77rem; }
+.p3-commercial table { width: 100%; border-collapse: collapse; text-align: left; font-size: .82rem; }
+.p3-commercial caption { text-align: left; color: var(--ink-wash-slate); font-weight: 700; padding-bottom: .5rem; }
+.p3-commercial th, .p3-commercial td { padding: .6rem; border-bottom: 1px solid var(--ink-wash-gray); }
+.p3-commercial th { color: var(--ink-wash-deep-blue); }
+.p3-commercial-note { color: var(--ink-wash-slate); font-size: .77rem; line-height: 1.45; }
+.p3-commercial-status, .p3-commercial-empty { padding: 1rem; }
+@media (max-width: 600px) { .p3-commercial-checks { display: grid; } .p3-commercial-table-wrap { margin-inline: -.25rem; } .p3-commercial-scroll-hint { display: block; } }

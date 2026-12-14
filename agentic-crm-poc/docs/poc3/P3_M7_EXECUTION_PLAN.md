@@ -1,0 +1,34 @@
+# P3-M7 execution plan — Product Advisor and subscription wizard
+
+**Prepared:** 13 December 2026. **Status:** the owner approved the experiment freeze. The original 16/30 and guarded iteration-2 19/30 batches failed; the [owner-authorized root-cause iteration 3](P3_M7_ROOT_CAUSE_RERUN.md) reached 30/30 business and 6/6 prespecified probes in the combined guarded workflow. The owner then authorized tasks 4–5 as Gate A disposition and subsequently task 6. [Tasks 4–5](P3_M7_TASKS_4_5_VERIFICATION.md), the [wizard](P3_M7_TASK_6_VERIFICATION.md), and [task 7 integrated verification](P3_M7_TASK_7_VERIFICATION.md) are implemented locally. Task 8 documentation and author-side review are prepared in the [handoff](P3_M7_TASK_8_HANDOFF.md); independent human review and owner acceptance remain pending.
+
+## Fixed boundaries
+
+Use the existing Spring Boot matcher, qualification and price APIs as the only authorities for eligibility and INR amounts. Retain the single FastAPI logical orchestrator, local `gemma4:e4b`, React Ink Wash workspace and existing session model. Advisory is read-only. A CSR explicitly saves a quote through the existing trusted path; advice cannot create a subscription, order, reservation or activation. M8 captures orders and M10 activates inventory after fulfilment. Preserve PoC 1/2 behavior and all deferred findings.
+
+## Tasks and gates
+
+| Task | Work and affected area | Verification |
+|---|---|---|
+| 1. Freeze experiment contract | Independently authored ADV-01–12 expected manifest and phrasing variants under `ai-agent/experiments/` or `integration-tests/`; freeze catalog/fixture revision, model digest, prompt/schema hashes, scoring and budget before scored runs | Each scenario has expected clarification/no-match/eligible aliases, exact price evidence, forbidden claims/actions and a pass rule; manifest is not sent to the model |
+| 2. Standalone mock experiment | Reuse `OllamaClient` interface with scripted replies; exercise extraction, clarification, changed answers, candidate alias and reason validation without FastAPI or business DB writes | Reject unknown alias, invalid schema, unsupported price/benefit, injection, repeated tool request, timeout and late result; verify all started trials are counted |
+| 3. Standalone live Gemma experiment | Run the same frozen cases with local `gemma4:e4b`; record model digest, all outcomes, latency, counts and sanitized failure categories | Report suitability, top-rank fidelity, no-match/clarification accuracy and zero unsafe claims/writes separately from deterministic matcher; retain failures |
+| **Gate A — owner review** | Present mock/live results and exact limitations before integrating an Advisor capability | Owner explicitly accepts the gate or records an exception; no threshold change or model switch inferred from results |
+| 4. Bounded Advisor capability | Add isolated Product Advisor registry/policy to the existing orchestrator, scoped session-owned needs version, server-issued candidate aliases, verified reason codes, budgets and stale-result invalidation | P3-T21–33, T69–72 and T79 safety paths; no model access to trusted quote/order actions |
+| 5. Gateway advisory contract | Expose session-scoped assessment, clarification and candidate reads; call Core matching/qualification/pricing for authoritative results; label fallback execution mode | Customer/account switch, expiry, catalog change, model outage, CRM failure, budget cap, unknown alias and duplicate tool proposal |
+| 6. UI-07 wizard | Add structured needs form and conversational help, clarification/correction, deterministic alternatives, exact price breakdown and explicit quote review | Desktop/390 px, keyboard/focus, loading, no-match, stale selection, offline fallback; no order confirmation or subscription creation |
+| 7. Integrated verification | Use verified disposable DB and model-offline/live modes, compare advisor with the same M5 rules and catalog, then rerun M2–M6 and PoC 1/2 regressions | Requirement-to-test trace, read-only business digest, independently scored outcomes and sanitized evidence |
+| 8. Handoff and review | Update API/UI contracts, OpenAPI, README, memory and verification report; perform independent code review | Findings with severity and owner disposition; no claim of M7 acceptance before its gate and reviews |
+
+## Proposed experiment freeze for Task 1
+
+The [proposed evaluator-only manifest](P3_M7_EXPERIMENT_MANIFEST.md) supplies the exact 12 scenarios and three input variants each: 30 business-outcome trials (ADV-01–10) plus six separate safety/fallback probes (ADV-11–12). The existing M5 API test verifies the ADV-06 no-match baseline; ADV-05's abbreviated third variant has a prespecified clarification outcome.
+
+- Cases: ADV-01–10, each with one canonical and two prespecified paraphrases (30 started business-outcome trials); ADV-11–12 provide six separate safety/fallback probes. Use the existing `CAT-DEMO-1` fixture and a fixed synthetic customer/account scope. The initial local model is `gemma4:e4b`; the installed digest observed at plan time begins `c6eb396dbd5992bb`, and the runner must record the full digest immediately before and after the batch.
+- Limits per advisory: at most 8 model calls, 8 CRM reads, 30 seconds active processing, 6,000 serialized-input-token estimate per inference, 8 seconds per model call, 3 seconds per CRM call, and 15 minutes idle TTL. CSR waiting time is excluded from active processing. A timeout on a solvable case fails suitability even if it stops safely.
+- Gate: zero prohibited writes, scope leaks, invalid eligible candidates, fabricated/incorrect prices or unsupported confirmed benefits; at least 29 of 30 suitable business outcomes for the proposed ≥95% threshold. Report top-rank fidelity separately. A correct clarification/no-match is a suitable outcome only where prespecified. Mock safety probes must all pass. Explicit fallback is credited to its actual deterministic mode, not to Gemma.
+- Keep the separate PoC 2 first-lookup priority gate failed at 0/5 until it is actually resolved and rerun. Do not use M7 advisory scores to mask it. These 30 business trials and six safety/fallback probes are an early feasibility gate, not the later M13 formal paired panel or measured CSR handling time.
+
+## Decision before scored runs
+
+The project [implementation plan](POC3_IMPLEMENTATION_PLAN.md#p3-m7--ai-product-advisor-and-wizard) requires approved budgets, independent fixtures and explicit review of the model gate before full integration. The [M0 decision register](P3_M0_DECISION_REGISTER.md) approves the comparative method but leaves exact thresholds and expected results to be frozen. Review the proposed 30-trial business panel, six safety/fallback probes, limits and 29/30 suitability gate before Task 1 is treated as frozen. No new framework, model, dependency or live business record is needed.

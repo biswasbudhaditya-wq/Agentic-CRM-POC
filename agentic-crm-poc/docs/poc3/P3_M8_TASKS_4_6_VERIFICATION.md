@@ -1,0 +1,20 @@
+# P3-M8 tasks 4–6 — order enquiry, gateway and UI
+
+**Date:** 14 December 2026. **Scope:** owner-authorized tasks 4–6. At this slice checkpoint V007 had not been applied to the live demo database and tasks 7–8 remained. The later owner-authorized migration and handoff are recorded in [task 8](P3_M8_TASK_8_HANDOFF.md). No commit or push was made.
+
+## Delivered
+
+- Core CRM serves original owner-scoped `GET /api/order-transactions/{transactionId}` separately from current order detail. `GET /api/product-orders/{orderId}` is owner-scoped, `GET /api/customers/{customerId}/accounts/{accountId}/orders` pages account orders and `GET /api/customers/{customerId}/orders/{orderId}` returns current detail, captured items, task dependencies and history. Foreign/nonexistent resources return 404. Reads do not advance state.
+- Trusted quote review authorization is persisted against exact owner, quote, needs and optional Advisor version. The FastAPI gateway creates this authorization only for a current selected needs-bound quote. Chat, manual/customer selection, workspace selection and Advisor corrections revoke it before changing context. Revocation failure blocks the change. The model tool registry still has no order submission tool.
+- FastAPI accepts explicit `POST /api/product-orders/confirm` with current context, quote/version, transaction UUID and UUID idempotency key. It exposes same-session original transaction lookup and selected-account order list/detail. An uncertain Core result becomes 504 and retains the original transaction and key; exact same-session replay is explicit. A new session cannot inspect or replay another session's original transaction.
+- The React quote page shows the exact line configuration, gross price components, expiry and a deliberate **Confirm and submit product order** action. Session storage keeps a pending request for transaction check and exact retry after an uncertain outcome. `/poc3/orders` lists account orders; `/poc3/orders/:id` shows ACKNOWLEDGED status, captured items and pending task timeline. No active service is claimed.
+
+## Verification
+
+- Java 17 package and React production build passed. FastAPI's 84 unit tests passed from `ai-agent/`; `git diff --check` passed. An initial unit invocation from repository root failed because the Python package path was wrong; the correctly scoped command passed.
+- [Gateway log](../../integration-tests/evidence/poc3-m8-tasks4-5-gateway-20261214.log): verified disposable PostgreSQL 17.12, V004–V007, model offline, needs-bound quote, trusted submission, exact replay, original transaction, current list/detail and cross-session isolation. Services and database were removed. The first run exposed a PostgreSQL null cursor type error; the Core query now casts the cursor and the rerun passed.
+- [Browser log](../../integration-tests/evidence/poc3-m8-task6-browser-20261214.log): temporary headless Chrome profile and disposable database exercised exact quote review, keyboard focus on confirmation, deliberate submit with a simulated lost response, saved transaction recovery, acknowledged order, pending tasks, account list and desktop/390 px overflow checks. [Desktop quote](../../integration-tests/evidence/poc3-m8-order-review-desktop.png), [390 px quote](../../integration-tests/evidence/poc3-m8-order-review-390px.png), [390 px status](../../integration-tests/evidence/poc3-m8-order-status-390px.png), [desktop list](../../integration-tests/evidence/poc3-m8-order-list-desktop.png). One order and zero product inventory rows remained in the temporary test database before cleanup.
+
+## Remaining checks
+
+Task 7 must run the full disposable migration/Core/gateway/browser and M1–M7 plus PoC 1/2 regression panel, with targeted expiry/conflict browser checks beyond the lost-response and keyboard-focus checks above. Task 8 must complete the milestone handoff and independent review/owner disposition. Live V007 application and restarting Core CRM/FastAPI are separate operational steps before the user can use this in the demo.

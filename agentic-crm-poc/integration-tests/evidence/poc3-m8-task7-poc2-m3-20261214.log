@@ -1,0 +1,8 @@
+phase5 PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+117 standalone billing HTTP checks, 15 fixture cases, read-only repeatable-read transaction, and unchanged PoC 1 and billing snapshots verified.
+Lookup audit recorded only the authorized operations, outcomes, actor, and trace.
+Customer read smoke test passed against PostgreSQL fixtures.
+customer-read-smoke elapsed 95 ms
+Confirmation smoke test passed: recovery, authorization, draft validation, concurrent retries and conflicts, and atomic rollback.
+customer-confirmation-smoke elapsed 508 ms
+P2-M3 standalone billing API, billing outage and PoC 1 compatibility passed.

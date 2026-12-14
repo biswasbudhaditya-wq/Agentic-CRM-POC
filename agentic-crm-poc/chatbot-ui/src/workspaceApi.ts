@@ -7,15 +7,24 @@ export type WorkspaceContext = {
   account: AccountSummary | null;
   draft: { id: string; version: number } | null;
   subscription: null;
-  order: null;
-  quote: null;
+  order: { id: string; orderRef: string; status: string; version: number; accountId: string } | null;
+  quote: { id: string; quoteRef: string; version: number; status: string } | null;
+  advisory: { runId: string; version: number; status: string } | null;
   allowedActions: string[];
 };
 
 function valid(value: unknown): value is WorkspaceContext {
   if (!isRecord(value) || !Number.isSafeInteger(value.contextVersion) || Number(value.contextVersion) < 0 ||
       !Array.isArray(value.allowedActions) || !value.allowedActions.every((action) => typeof action === 'string') ||
-      value.subscription !== null || value.order !== null || value.quote !== null) return false;
+      value.subscription !== null ||
+      !(value.order === null || isRecord(value.order) && isUuid(value.order.id) &&
+        typeof value.order.orderRef === 'string' && typeof value.order.status === 'string' &&
+        Number.isSafeInteger(value.order.version) && isUuid(value.order.accountId)) ||
+      !(value.quote === null || isRecord(value.quote) && isUuid(value.quote.id) &&
+        typeof value.quote.quoteRef === 'string' && Number.isSafeInteger(value.quote.version) &&
+        typeof value.quote.status === 'string') ||
+      !(value.advisory === null || isRecord(value.advisory) && isUuid(value.advisory.runId) &&
+        Number.isSafeInteger(value.advisory.version) && typeof value.advisory.status === 'string')) return false;
   const customer = value.customer;
   const account = value.account;
   const draft = value.draft;

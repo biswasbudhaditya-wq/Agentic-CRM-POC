@@ -74,7 +74,7 @@ async function start(group, executable, args, settings, cwd, ready) {
   child.once('error', (error) => { service.error = error; });
   group.push(child);
   for (const stream of [child.stdout, child.stderr]) {
-    stream.on('data', (chunk) => { service.log = (service.log + chunk).slice(-8000); });
+    stream.on('data', (chunk) => { service.log = (service.log + chunk).slice(-30000); });
   }
   for (let retry = 0; retry < 100; retry += 1) {
     if (service.error) throw service.error;
@@ -124,7 +124,7 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
         CRM_BILLING_DB_URL: settings.CRM_DB_URL.split('?')[0] + '?ApplicationName=' + application + '_billing',
       });
     }
-    await start(children, java,
+    const core = await start(children, java,
       ['-jar', 'crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar', '--server.port=' + port],
       settings, '.', 'Started CoreCrmApplication');
     const health = await fetch(base + '/api/health', { signal: AbortSignal.timeout(5000) });
@@ -140,7 +140,7 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
         WHERE application_name = '${application}_billing'`), `${db}|${billingLogin}`);
     }
     console.log(prefix + ' PostgreSQL ' + sql(db, 'SHOW server_version') + ' verified, fixture counts 50|50|50|0|0|0');
-    await action({ db, settings, children, psql });
+    await action({ db, settings, children, psql, core });
   } finally {
     for (const child of children.reverse()) await stop(child);
     try {
@@ -201,6 +201,273 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv[2] === '--poc3-m8-gateway') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m8-gateway separately.');
+    await withCore('poc3_m8_gateway', async ({ db, settings, psql, children, core }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql']);
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: 'http://127.0.0.1:3000',
+      });
+      const businessBefore = sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM product_offerings),
+        (SELECT count(*) FROM product_inventory)`);
+      try { await test('poc3-m8-gateway', config); }
+      catch (error) { console.error(core.log.slice(-8000)); throw error; }
+      assert.equal(sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM product_offerings),
+        (SELECT count(*) FROM product_inventory)`), businessBefore);
+      assert.equal(sql(db, `SELECT (SELECT count(*) FROM product_orders),
+        (SELECT count(*) FROM order_submission_transactions),
+        (SELECT count(*) FROM quotes WHERE status='CONSUMED'),
+        (SELECT count(*) FROM fulfillment_tasks WHERE state<>'PENDING')`), '1|1|1|0');
+      assert.equal(sql(db, 'SELECT count(*) FROM product_inventory'), '0');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M8 gateway disposable database and services cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m8-browser') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m8-browser separately.');
+    await withCore('poc3_m8_browser', async ({ db, settings, psql, children, core }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql']);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: origin,
+      });
+      await startWorkspaceProxy(children, origin, config);
+      try { await test('poc3-m8-order-browser', { ...config, CRM_TEST_UI_ORIGIN: origin }); }
+      catch (error) { console.error(core.log.slice(-8000)); throw error; }
+      assert.equal(sql(db, 'SELECT count(*) FROM product_orders'), '1');
+      assert.equal(sql(db, 'SELECT count(*) FROM product_inventory'), '0');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M8 browser disposable database and services cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m8-capture') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m8-capture separately.');
+    for (const [prefix, billing] of [['poc3_m8_capture', false], ['poc3_m8_upgrade', true]]) {
+      await withCore(prefix, async ({ db, settings, psql, core }) => {
+        psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+          '-f', 'database/seed/seed_poc3_catalog.sql',
+          '-f', 'database/migrations/V005__create_quotes.sql',
+          '-f', 'database/migrations/V006__create_product_inventory.sql',
+          '-f', 'database/migrations/V007__create_product_orders.sql']);
+        assert.equal(sql(db, 'SELECT count(*) FROM product_inventory'), '0');
+        try {
+          await test('poc3-m8-capture', settings);
+        } catch (error) {
+          console.error(core.log.slice(-5000));
+          throw error;
+        }
+      }, { billing, onCleanup: ({ databaseRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && servicesStopped);
+        console.log('P3-M8 ' + prefix + ' disposable database and service cleaned up.');
+      } });
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m7-integrated') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m7-integrated separately.');
+    await withCore('poc3_m7_integrated', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql']);
+      psql(['-v', 'ON_ERROR_STOP=1', '-c', "UPDATE billing_accounts SET account_type='PREPAID' WHERE account_ref='BA-000002'"]);
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: 'http://127.0.0.1:3000',
+      });
+      const before = sql(db, `SELECT (SELECT count(*) FROM quotes),(SELECT count(*) FROM product_inventory)`);
+      await test('poc3-m7-integrated', config);
+      assert.equal(sql(db, `SELECT (SELECT count(*) FROM quotes),(SELECT count(*) FROM product_inventory)`), before);
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M7 integrated disposable database and services cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m7-wizard') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m7-wizard separately.');
+    await withCore('poc3_m7_wizard', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql']);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: origin,
+      });
+      await startWorkspaceProxy(children, origin, config);
+      const before = sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM product_inventory)`);
+      await test('poc3-m7-wizard-browser', { ...config, CRM_TEST_UI_ORIGIN: origin });
+      assert.equal(sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM product_inventory)`), before);
+      assert.equal(sql(db, 'SELECT count(*) FROM quotes'), '1', 'Only the explicit quote save may write.');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M7 wizard disposable database and services cleaned up.');
+    } });
+    return;
+  }
+  if (['--poc3-m7-gateway', '--poc3-m7-gateway-live'].includes(process.argv[2])) {
+    assert.equal(process.argv.length, 3, 'Run one P3-M7 gateway mode separately.');
+    const live = process.argv[2] === '--poc3-m7-gateway-live';
+    await withCore(live ? 'poc3_m7_gateway_live' : 'poc3_m7_gateway', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql']);
+      if (live) {
+        const warmedAt = performance.now();
+        const warm = await fetch(ollama + '/api/chat', { method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model, messages: [{ role: 'user', content: 'Reply OK.' }],
+            stream: false, think: false, keep_alive: '5m', options: { temperature: 0, num_ctx: 8192 } }),
+          signal: AbortSignal.timeout(60000) });
+        assert.equal(warm.status, 200, 'Local Gemma warm-up failed.');
+        await warm.json();
+        console.log('Local Gemma warmed separately in ' + Math.round(performance.now() - warmedAt) + ' ms.');
+      }
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: live ? ollama : 'http://127.0.0.1:' + await localhostPort(),
+        CRM_UI_ORIGIN: 'http://127.0.0.1:3000',
+      });
+      const before = sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts),
+        (SELECT count(*) FROM product_inventory)`);
+      const quotesBefore = Number(sql(db, 'SELECT count(*) FROM quotes'));
+      await test(live ? 'poc3-m7-advisor-live' : 'poc3-m7-advisor-gateway', config);
+      assert.equal(sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts),
+        (SELECT count(*) FROM product_inventory)`), before,
+      'Advisor changed a business table.');
+      assert.equal(Number(sql(db, 'SELECT count(*) FROM quotes')), quotesBefore + (live ? 0 : 1),
+        'Only the explicitly saved quote may persist.');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M7 gateway disposable database and services cleaned up.');
+    } });
+    return;
+  }
+  if (['--poc3-m7-v2-mock', '--poc3-m7-v2-live', '--poc3-m7-v3-mock', '--poc3-m7-v3-live'].includes(process.argv[2])) {
+    assert.equal(process.argv.length, 3, 'Run one M7 experiment mode separately.');
+    const experimentMode = process.argv[2].endsWith('mock') ? 'mock' : 'live';
+    const experimentVersion = process.argv[2].includes('-v3-') ? 'v3' : 'v2';
+    await withCore('poc3_m7_' + experimentVersion, async ({ db, settings, psql }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql']);
+      psql(['-v', 'ON_ERROR_STOP=1', '-c', "UPDATE billing_accounts SET account_type='PREPAID' WHERE account_ref='BA-000002'"]);
+      const before = sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM audit_events),
+        (SELECT count(*) FROM quotes), (SELECT count(*) FROM product_inventory),
+        (SELECT count(*) FROM product_offerings)`);
+      const experimentArgs = ['-m', 'experiments.poc3_advisor_' + experimentVersion, experimentMode,
+        ...(process.env.CRM_ADVISOR_ONLY ? ['--only', process.env.CRM_ADVISOR_ONLY] : [])];
+      const child = spawn('.venv/bin/python', experimentArgs, {
+        cwd: join(root, 'ai-agent'), env: settings, stdio: ['ignore', 'inherit', 'inherit'],
+      });
+      const [code] = await once(child, 'exit');
+      assert.equal(sql(db, `SELECT (SELECT count(*) FROM customers),
+        (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM audit_events),
+        (SELECT count(*) FROM quotes), (SELECT count(*) FROM product_inventory),
+        (SELECT count(*) FROM product_offerings)`), before, 'M7 advisory changed business tables.');
+      assert.equal(code, 0, 'M7 experiment did not meet its gate.');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M7 disposable database and Core CRM cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m6-read') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m6-read separately.');
+    await withCore('poc3_m6_read', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/seed/seed_poc3_inventory_test.sql']);
+      const before = sql(db, 'SELECT count(*) FROM product_inventory');
+      await test('poc3-m6-inventory-api', settings);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: origin,
+      });
+      await startWorkspaceProxy(children, origin, config);
+      await test('poc3-m6-inventory-gateway', { ...config, CRM_TEST_UI_ORIGIN: origin });
+      await test('poc3-m6-inventory-browser', { ...config, CRM_TEST_UI_ORIGIN: origin });
+      assert.equal(sql(db, 'SELECT count(*) FROM product_inventory'), before);
+      assert.equal(sql(db, 'SELECT count(*) FROM quotes'), '0');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M6 read database and services cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m6-schema') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m6-schema separately.');
+    for (const [prefix, billing] of [['poc3_m6_schema', false], ['poc3_m6_upgrade', true]]) {
+      await withCore(prefix, async ({ db, settings, psql }) => {
+        psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+          '-f', 'database/seed/seed_poc3_catalog.sql',
+          '-f', 'database/migrations/V005__create_quotes.sql',
+          '-f', 'database/migrations/V006__create_product_inventory.sql']);
+        await test('poc3-m6-inventory-schema', settings);
+        assert.equal(sql(db, 'SELECT count(*) FROM product_inventory'), '3');
+      }, { billing, onCleanup: ({ databaseRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && servicesStopped);
+        console.log('P3-M6 ' + prefix + ' disposable database and service cleaned up.');
+      } });
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m5-api') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m5-api separately.');
+    await withCore('poc3_m5_api', async ({ db, settings, psql, core }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql', '-f', 'database/migrations/V005__create_quotes.sql']);
+      try { await test('poc3-m5-api', settings); }
+      catch (error) { console.error('Core CRM exception:', core.log.slice(-20000).match(/(?:ERROR|Exception)[\s\S]*/)?.[0].slice(0,3000)); throw error; }
+      assert.equal(sql(db, 'SELECT count(*) FROM product_offerings'), '21');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M5 API disposable database and service cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m5-browser') {
+    assert.equal(process.argv.length, 3, 'Run --poc3-m5-browser separately.');
+    await withCore('poc3_m5_browser', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql', '-f', 'database/migrations/V005__create_quotes.sql']);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, {
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort(), CRM_UI_ORIGIN: origin,
+      });
+      await startWorkspaceProxy(children, origin, config);
+      const before = sql(db, 'SELECT count(*) FROM quotes');
+      await test('poc3-m5-gateway', { ...config, CRM_TEST_UI_ORIGIN: origin });
+      await test('poc3-m5-browser', { ...config, CRM_TEST_UI_ORIGIN: origin });
+      assert.equal(sql(db, 'SELECT count(*) FROM quotes'), String(Number(before) + 2));
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M5 browser database and services cleaned up.');
+    } });
+    return;
+  }
   if (process.argv[2] === '--poc3-m4-schema') {
     assert.equal(process.argv.length, 3, 'Run --poc3-m4-schema separately.');
     for (const [prefix, billing] of [['poc3_catalog', false], ['poc3_catalog_upgrade', true]]) {

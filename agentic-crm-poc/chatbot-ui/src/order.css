@@ -1,0 +1,9 @@
+.p3-order { display: grid; gap: 1rem; margin-top: 1rem; }
+.p3-order .p3-card { min-width: 0; }
+.p3-order-review ul, .p3-order-detail ul, .p3-order-detail ol { overflow-wrap: anywhere; padding-left: 1.4rem; }
+.p3-order-review li, .p3-order-detail li { margin: .55rem 0; }
+.p3-order-recovery { border: 2px solid #b96c15; }
+.p3-order-recovery button + button { margin-left: .6rem; }
+.p3-order-list { list-style: none; padding: 0; }
+.p3-order-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid #d8e2e6; }
+@media (max-width: 480px) { .p3-order-recovery button + button { margin: .6rem 0 0; } .p3-order-recovery button { width: 100%; } }

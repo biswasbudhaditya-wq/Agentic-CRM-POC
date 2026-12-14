@@ -88,7 +88,7 @@ class ChatService:
                 return 404, {"code": "CUSTOMER_NOT_FOUND", "message": "Select a customer from this session's results.",
                              "correlationId": trace}
             status, data = self._crm.get_customer(customer_id, session.reference, trace)
-            if status == 200:
+            if status == 200 and session.selected_customer_id != customer_id:
                 session.set_customer_selection(customer_id, data)
             return status, data
 

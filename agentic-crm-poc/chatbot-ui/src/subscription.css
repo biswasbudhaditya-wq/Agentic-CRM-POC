@@ -1,0 +1,10 @@
+.p3-subscriptions, .p3-subscription-overview { display: grid; gap: 1rem; min-width: 0; max-width: 90rem; }
+.p3-subscription-card { display: flex; align-items: start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+.p3-subscription-card h3, .p3-subscription-detail h2, .p3-subscription-overview h2 { margin: .2rem 0; color: var(--ink-wash-deep-blue); }
+.p3-subscription-card p, .p3-subscription-detail p { margin: .4rem 0; }
+.p3-subscription-detail, .p3-subscription-product, .p3-subscription-account { display: grid; gap: .5rem; }
+.p3-subscription-product, .p3-subscription-account { padding: .9rem 0; border-top: 1px solid var(--ink-wash-gray); }
+.p3-subscription-product strong, .p3-subscription-account h3 { color: var(--ink-wash-deep-blue); }
+.p3-subscription-product small { color: var(--ink-wash-slate); }
+.p3-subscription-account p { margin: .1rem 0; }
+.p3-subscription-account button { justify-self: start; }

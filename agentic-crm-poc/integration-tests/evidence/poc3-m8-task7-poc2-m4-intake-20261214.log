@@ -1,0 +1,3 @@
+poc2_intake PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+31 agent HTTP intake and follow-up checks passed with live Core CRM, PostgreSQL, and scripted model replies.
+P2-M4 scripted investigation and billing read-only checks passed.

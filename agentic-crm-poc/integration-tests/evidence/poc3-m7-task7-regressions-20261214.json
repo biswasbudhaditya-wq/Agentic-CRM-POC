@@ -1,0 +1,62 @@
+[
+  {
+    "mode": "--poc3-m1",
+    "exitCode": 0,
+    "durationSeconds": 2.93,
+    "output": "phase5 PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nLookup audit recorded only the authorized operations, outcomes, actor, and trace.\nCustomer read smoke test passed against PostgreSQL fixtures.\ncustomer-read-smoke elapsed 106 ms\nConfirmation smoke test passed: recovery, authorization, draft validation, concurrent retries and conflicts, and atomic rollback.\ncustomer-confirmation-smoke elapsed 581 ms\nP3-M1 account list/create, exact, concurrent and lost-response replay, scope, billing discovery and audit checks passed.\npoc3-m1-accounts elapsed 626 ms\nP3-M1 account and legacy Core CRM verification passed.\n\n"
+  },
+  {
+    "mode": "--poc3-m2-browser",
+    "exitCode": null,
+    "durationSeconds": 180.02,
+    "output": "TIMED_OUT"
+  },
+  {
+    "mode": "--poc3-m3-workspace",
+    "exitCode": 0,
+    "durationSeconds": 2.39,
+    "output": "poc3_workspace PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M3 workspace read/selection, stale version, offered scope, session isolation and switch reset passed.\npoc3-m3-workspace elapsed 123 ms\n\n"
+  },
+  {
+    "mode": "--poc3-m4-api",
+    "exitCode": 0,
+    "durationSeconds": 1.63,
+    "output": "poc3_catalog_api PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M4 standalone catalog reads, scoped qualification, errors and no-write assertions passed.\npoc3-m4-catalog-api elapsed 314 ms\nP3-M4 API disposable database and Core CRM service cleaned up.\n\n"
+  },
+  {
+    "mode": "--poc3-m5-api",
+    "exitCode": 0,
+    "durationSeconds": 2.37,
+    "output": "poc3_m5_api PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M5 deterministic matching, exact tax/fee pricing, family, trusted quote and immutable snapshot passed.\npoc3-m5-api elapsed 825 ms\nP3-M5 API disposable database and service cleaned up.\n\n"
+  },
+  {
+    "mode": "--poc3-m5-browser",
+    "exitCode": 1,
+    "durationSeconds": 1.93,
+    "output": "poc3_m5_browser PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M5 browser database and services cleaned up.\n\n/Users/budhadityabiswas/.nvm/versions/node/v24.16.0/bin/node exited during startup: error when starting preview server:\nError: Found another Vite preview process for this project at http://127.0.0.1:53525/ (PID 72011).\nPass --bypass-lock to bypass this check.\n    at scanCommandLocks (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:741:9)\n    at async Object.publish (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:808:4)\n    at async BasicMinimalPluginContext.configureServer (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:852:3)\n    at async preview (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/chunks/node.js:36407:91)\n    at async CAC.<anonymous> (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:1063:18) {\n  plugin: 'vite:command-lock',\n  hook: 'configurePreviewServer'\n}\n\n"
+  },
+  {
+    "mode": "--poc3-m6-schema",
+    "exitCode": 0,
+    "durationSeconds": 4.01,
+    "output": "poc3_m6_schema PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M6 inventory schema and hierarchy invariants passed on verified disposable database.\npoc3-m6-inventory-schema elapsed 671 ms\nP3-M6 poc3_m6_schema disposable database and service cleaned up.\npoc3_m6_upgrade PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M6 inventory schema and hierarchy invariants passed on verified disposable database.\npoc3-m6-inventory-schema elapsed 697 ms\nP3-M6 poc3_m6_upgrade disposable database and service cleaned up.\n\n"
+  },
+  {
+    "mode": "--poc3-m6-read",
+    "exitCode": 1,
+    "durationSeconds": 2.39,
+    "output": "poc3_m6_read PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\nP3-M6 scoped reads, pagination, historical assignments and catalog-change price snapshot passed.\npoc3-m6-inventory-api elapsed 219 ms\nP3-M6 read database and services cleaned up.\n\n/Users/budhadityabiswas/.nvm/versions/node/v24.16.0/bin/node exited during startup: error when starting preview server:\nError: Found another Vite preview process for this project at http://127.0.0.1:53525/ (PID 72011).\nPass --bypass-lock to bypass this check.\n    at scanCommandLocks (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:741:9)\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async Object.publish (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:808:4)\n    at async BasicMinimalPluginContext.configureServer (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:852:3)\n    at async preview (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/chunks/node.js:36407:91)\n    at async CAC.<anonymous> (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/chatbot-ui/node_modules/vite/dist/node/cli.js:1063:18) {\n  plugin: 'vite:command-lock',\n  hook: 'configurePreviewServer'\n}\n\n"
+  },
+  {
+    "mode": "--poc2-m3",
+    "exitCode": 0,
+    "durationSeconds": 5.97,
+    "output": "phase5 PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\n117 standalone billing HTTP checks, 15 fixture cases, read-only repeatable-read transaction, and unchanged PoC 1 and billing snapshots verified.\nLookup audit recorded only the authorized operations, outcomes, actor, and trace.\nCustomer read smoke test passed against PostgreSQL fixtures.\ncustomer-read-smoke elapsed 106 ms\nConfirmation smoke test passed: recovery, authorization, draft validation, concurrent retries and conflicts, and atomic rollback.\ncustomer-confirmation-smoke elapsed 523 ms\nP2-M3 standalone billing API, billing outage and PoC 1 compatibility passed.\n\n"
+  },
+  {
+    "mode": "--poc2-m4-intake",
+    "exitCode": 0,
+    "durationSeconds": 2.01,
+    "output": "poc2_intake PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0\n31 agent HTTP intake and follow-up checks passed with live Core CRM, PostgreSQL, and scripted model replies.\nP2-M4 scripted investigation and billing read-only checks passed.\n\n"
+  }
+]

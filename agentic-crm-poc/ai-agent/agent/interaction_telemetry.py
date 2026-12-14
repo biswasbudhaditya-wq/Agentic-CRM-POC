@@ -18,6 +18,12 @@ def classify(path: str) -> tuple[str, str] | None:
         return "workspace_select", "MANUAL"
     if path == "/api/catalog/offerings" or path.startswith("/api/catalog/offerings/"):
         return "catalog_read", "MANUAL"
+    if path == "/api/product-matches":
+        return "product_match", "DETERMINISTIC"
+    if path == "/api/quote-preview":
+        return "quote_preview", "DETERMINISTIC"
+    if path == "/api/quotes" or path.startswith("/api/quotes/"):
+        return "quote_action", "MANUAL"
     if path == "/api/manual/customers":
         return "customer_search", "MANUAL"
     if path.startswith("/api/manual/customers/"):

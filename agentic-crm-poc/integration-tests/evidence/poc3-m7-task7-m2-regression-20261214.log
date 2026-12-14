@@ -1,0 +1,6 @@
+poc3_manual PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M2 manual gateway: model-offline search, selected account read/create, scoped replay, draft versions, duplicates, trusted confirmation and database effects passed.
+poc3-m2-manual elapsed 296 ms
+12:26:51 AM [vite] (client) Re-optimizing dependencies because vite config has changed
+P3-M2 frontend account request/storage: lost response retained original identifiers; explicit replay returned one account.
+poc3-m2-ui-recovery elapsed 456 ms

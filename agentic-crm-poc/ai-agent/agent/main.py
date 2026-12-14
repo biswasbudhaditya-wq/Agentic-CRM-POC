@@ -13,6 +13,7 @@ from .config import Settings
 from .interaction_telemetry import record as record_interaction
 from .crm_client import AccountOutcomeUnknown, ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
 from .ollama_client import ModelInvalidResponse, ModelUnavailable, OllamaClient
+from .product_advisor import AdvisorError, ProductAdvisor
 from .sessions import SESSION_COOKIE, SessionStore
 from .tools import InvalidToolCall, canonical_uuid
 from time import monotonic
@@ -102,6 +103,54 @@ class ManualAccountRequest(BaseModel):
     transaction_id: str = Field(alias="transactionId")
 
 
+class ProductMatchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    needs: dict
+
+
+class QuotePreviewRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    configuration: dict
+    catalog_revision: str = Field(alias="catalogRevision", min_length=1, max_length=64)
+
+
+class QuoteCreateRequest(QuotePreviewRequest):
+    needs_version: int | None = Field(default=None, alias="needsVersion", ge=1)
+    advisory_run_id: str | None = Field(default=None, alias="advisoryRunId")
+    advisory_version: int | None = Field(default=None, alias="advisoryVersion", ge=1)
+
+
+class AdvisoryStartRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    message: str | None = Field(default=None, min_length=1, max_length=4000)
+    needs: dict | None = None
+
+
+class AdvisoryAnswerRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: int = Field(ge=1)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    message: str | None = Field(default=None, min_length=1, max_length=4000)
+    needs_patch: dict | None = Field(default=None, alias="needsPatch")
+
+
+class AdvisoryRecommendRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    version: int = Field(ge=1)
+    context_version: int = Field(alias="contextVersion", ge=0)
+
+
+class OrderConfirmRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    quote_id: str = Field(alias="quoteId")
+    quote_version: int = Field(alias="quoteVersion", ge=1)
+    transaction_id: str = Field(alias="transactionId")
+
+
 class AgentError(Exception):
     def __init__(self, status: int, code: str, message: str):
         self.status = status
@@ -132,6 +181,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     chat = ChatService(crm, model)
     billing = BillingInvestigations(BillingCrmClient(settings.core_crm_base_url, settings.billing_read_token), model,
                                     choose_follow_up=choose_billing_follow_up)
+    advisor = ProductAdvisor(crm, model)
 
     @app.middleware("http")
     async def set_correlation_id(request: Request, call_next):
@@ -144,14 +194,18 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             record_interaction(request.url.path, request.method, request.state.correlation_id, started, 500)
             raise
         response.headers[CORRELATION_HEADER] = request.state.correlation_id
-        if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace", "/api/catalog/")):
+        if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace",
+                                        "/api/catalog/", "/api/product-matches", "/api/product-advisories",
+                                        "/api/quote-preview", "/api/quotes", "/api/product-orders",
+                                        "/api/order-transactions", "/api/manual/customers")):
             response.headers["Cache-Control"] = "no-store"
         record_interaction(request.url.path, request.method, request.state.correlation_id, started, response.status_code)
         return response
 
     @app.exception_handler(AgentError)
     @app.exception_handler(InvestigationError)
-    async def handle_agent_error(request: Request, error: AgentError | InvestigationError):
+    @app.exception_handler(AdvisorError)
+    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError):
         return JSONResponse(status_code=error.status, content={
             "code": error.code,
             "message": error.message,
@@ -274,12 +328,16 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     def chat_turn(body: ChatRequest, request: Request) -> JSONResponse:
         require_ui_origin(request)
         session = require_session(request)
+        with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
         status, payload = chat.turn(session, body.message, request.state.correlation_id)
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/customers/{id}", summary="Select a customer from the current search")
     def select_customer(id: str, request: Request) -> JSONResponse:
         session = require_session(request)
+        with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
         status, payload = chat.select_customer(session, resource_uuid(id), request.state.correlation_id)
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
 
@@ -293,6 +351,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             raise AgentError(400, "INVALID_REQUEST", "Supply one nonblank name, mobile or customerRef criterion per field.")
         criteria = dict(fields)
         with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
             status, payload = crm.search(criteria, session.reference, request.state.correlation_id)
             if status == 200:
                 try:
@@ -347,9 +406,266 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             raise AgentError(400, "INVALID_REQUEST", "Supply one valid catalog revision.")
         return fields[0][1] if fields else None
 
+    def commercial_scope(session, context_version):
+        if context_version != session.selection_epoch:
+            raise AgentError(409, "STALE_CONTEXT", "Reload the workspace before matching or quoting.")
+        if session.selected_customer_id is None or session.selected_account_id is None:
+            raise AgentError(409, "CONTEXT_REQUIRED", "Select a customer and billing account first.")
+        return session.selected_customer_id, session.selected_account_id
+
+    @app.post("/api/product-matches", summary="Match selected account needs without model inference")
+    def product_matches(body: ProductMatchRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        with session.lock:
+            customer, account = commercial_scope(session, body.context_version)
+            revision_status, revision_page = crm.catalog_offerings({"limit": "1"}, session.reference,
+                                                                   request.state.correlation_id)
+            if revision_status != 200:
+                return JSONResponse(status_code=revision_status, content=revision_page)
+            revision = revision_page.get("catalogRevision")
+            if not isinstance(revision, str) or not revision:
+                raise CrmInvalidResponse
+            status, payload = crm.match_products(customer, account, revision, body.needs,
+                                                 session.reference, request.state.correlation_id)
+            if status == 200 and (payload.get("catalogRevision") != revision
+                                  or payload.get("status") not in {"MATCHED", "NO_MATCH", "NEEDS_CLARIFICATION", "LIMIT_REACHED"}
+                                  or not isinstance(payload.get("candidates"), list)):
+                raise CrmInvalidResponse
+            return JSONResponse(status_code=status, content=payload)
+
+    @app.post("/api/product-advisories", summary="Start a scoped Product Advisor run")
+    def start_advisory(body: AdvisoryStartRequest, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        if (body.message is None) == (body.needs is None) or body.message is not None and not body.message.strip():
+            raise AgentError(400, "INVALID_REQUEST", "Supply exactly one nonblank message or structured needs.")
+        with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
+        return advisor.start(session, body.context_version, body.message, body.needs, request.state.correlation_id)
+
+    @app.get("/api/product-advisories/{run_id}", summary="Read this session's Product Advisor run")
+    def get_advisory(run_id: str, request: Request) -> dict:
+        session = require_session(request)
+        return advisor.get(session, str(resource_uuid(run_id)), request.state.correlation_id)
+
+    @app.post("/api/product-advisories/{run_id}/answers", summary="Correct or confirm advisory needs")
+    def answer_advisory(run_id: str, body: AdvisoryAnswerRequest, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        if (body.message is None) == (body.needs_patch is None) or body.message is not None and not body.message.strip():
+            raise AgentError(400, "INVALID_REQUEST", "Supply exactly one nonblank message or structured needs patch.")
+        with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
+        return advisor.answer(session, str(resource_uuid(run_id)), body.version, body.context_version,
+                              body.message, body.needs_patch, request.state.correlation_id)
+
+    @app.post("/api/product-advisories/{run_id}/recommend", summary="Match confirmed needs in Core CRM")
+    def recommend_advisory(run_id: str, body: AdvisoryRecommendRequest, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        return advisor.recommend(session, str(resource_uuid(run_id)), body.version, body.context_version,
+                                 request.state.correlation_id)
+
+    @app.post("/api/quote-preview", summary="Calculate selected configuration without saving a quote")
+    def quote_preview(body: QuotePreviewRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        with session.lock:
+            customer, account = commercial_scope(session, body.context_version)
+            status, payload = crm.preview_quote(customer, account, body.catalog_revision, body.configuration,
+                                                session.reference, request.state.correlation_id)
+            return JSONResponse(status_code=status, content=payload)
+
+    @app.post("/api/quotes", status_code=201, summary="Explicitly save a reviewed draft quote")
+    def create_quote(body: QuoteCreateRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        with session.lock:
+            customer, account = commercial_scope(session, body.context_version)
+            advisory_run = None
+            if (body.advisory_run_id is None) != (body.advisory_version is None):
+                raise AgentError(400, "INVALID_REQUEST", "Supply both advisory run ID and version.")
+            if body.advisory_run_id is not None:
+                advisory_run = advisor._current(session, str(resource_uuid(body.advisory_run_id)),
+                                                body.advisory_version, body.context_version)
+                if (advisory_run.status != "RECOMMENDED" or advisory_run.catalog_revision != body.catalog_revision
+                        or body.needs_version != advisory_run.version or not any(
+                            candidate["configuration"] == body.configuration for candidate in advisory_run.candidates)):
+                    raise AgentError(422, "INVALID_SELECTION", "Select a current advised configuration.")
+            try:
+                status, payload = trusted_crm.create_quote(customer, account, body.catalog_revision,
+                    body.configuration, body.needs_version, session.reference, request.state.correlation_id)
+            except CrmUnavailable as error:
+                if error.may_have_received_request:
+                    raise AgentError(504, "QUOTE_OUTCOME_UNKNOWN",
+                        "The quote result is unverified. Do not submit the same request again automatically.") from error
+                raise
+            except CrmInvalidResponse as error:
+                raise AgentError(504, "QUOTE_OUTCOME_UNKNOWN",
+                    "The quote result is unverified. Do not submit the same request again automatically.") from error
+            if status >= 500:
+                raise AgentError(504, "QUOTE_OUTCOME_UNKNOWN",
+                    "The quote result is unverified. Do not submit the same request again automatically.")
+            if status == 201:
+                try:
+                    valid_id = str(UUID(payload["id"])) == payload["id"]
+                except (KeyError, TypeError, ValueError):
+                    valid_id = False
+                if (not valid_id or payload.get("customerId") != str(customer)
+                        or payload.get("accountId") != str(account)
+                        or payload.get("catalogRevision") != body.catalog_revision
+                        or not isinstance(payload.get("price"), dict)):
+                    raise AgentError(504, "QUOTE_OUTCOME_UNKNOWN",
+                        "The quote result is unverified. Do not submit the same request again automatically.")
+                session.active_quote = {"id": payload["id"], "quoteRef": payload.get("quoteRef"),
+                                        "version": payload.get("version"), "status": payload.get("status")}
+                session.selection_epoch += 1
+                if advisory_run is not None:
+                    session.advisory_quote_bindings[payload["id"]] = (advisory_run.id, advisory_run.version)
+                    advisory_run.context_version = session.selection_epoch
+            return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/quotes/{quote_id}", summary="Read a quote owned by this session and selected scope")
+    def get_quote(quote_id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        quote_uuid = resource_uuid(quote_id)
+        with session.lock:
+            if session.selected_customer_id is None or session.selected_account_id is None:
+                raise AgentError(404, "RESOURCE_NOT_FOUND", "Quote not found in this workspace.")
+            binding = session.advisory_quote_bindings.get(str(quote_uuid))
+            if binding is not None and (session.advisory is None or
+                    (session.advisory.id, session.advisory.version) != binding or
+                    session.active_quote is None or session.active_quote.get("id") != str(quote_uuid)):
+                raise AgentError(409, "STALE_QUOTE", "This advisory quote is no longer current.")
+            status, payload = crm.get_quote(quote_uuid, session.reference, request.state.correlation_id)
+            if status == 200 and (payload.get("id") != str(quote_uuid)
+                                  or payload.get("customerId") != str(session.selected_customer_id)
+                                  or payload.get("accountId") != str(session.selected_account_id)):
+                raise AgentError(404, "RESOURCE_NOT_FOUND", "Quote not found in this workspace.")
+            return JSONResponse(status_code=status, content=payload)
+
+    def revoke_pending_order_review(session, trace):
+        quote_id = session.order_review_authorized_quote_id
+        if quote_id is None:
+            return
+        status, payload = trusted_crm.revoke_order_review(quote_id, session.reference, trace)
+        if status not in {200, 404}:
+            raise AgentError(503, "ORDER_REVIEW_UNAVAILABLE", "The quote review could not be invalidated.")
+        session.order_review_authorized_quote_id = None
+
+    @app.post("/api/product-orders/confirm", summary="Explicitly submit one current reviewed quote")
+    def confirm_product_order(body: OrderConfirmRequest, request: Request,
+                              idempotency_key: Annotated[str, Header(alias="Idempotency-Key")]) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        quote_id = resource_uuid(body.quote_id)
+        transaction_id = resource_uuid(body.transaction_id)
+        key = resource_uuid(idempotency_key)
+        trace = request.state.correlation_id
+        with session.lock:
+            recorded = session.order_submission_requests.get(str(transaction_id))
+            fingerprint = (str(quote_id), body.quote_version, str(key),
+                           str(session.selected_customer_id), str(session.selected_account_id))
+            if recorded is not None and recorded != fingerprint:
+                raise AgentError(409, "TRANSACTION_ID_CONFLICT", "Use the original order submission details.")
+            if recorded is None:
+                customer, account = commercial_scope(session, body.context_version)
+                if session.active_quote is None or session.active_quote.get("id") != str(quote_id):
+                    raise AgentError(409, "STALE_QUOTE", "Select the current reviewed quote first.")
+                status, quote = crm.get_quote(quote_id, session.reference, trace)
+                if status != 200:
+                    return JSONResponse(status_code=status, content=quote)
+                if (quote.get("id") != str(quote_id) or quote.get("customerId") != str(customer)
+                        or quote.get("accountId") != str(account) or quote.get("version") != body.quote_version
+                        or quote.get("status") != "OPEN"):
+                    raise AgentError(409, "STALE_QUOTE", "Review a current open quote before submitting.")
+                needs_version = quote.get("needsVersion")
+                if needs_version is not None:
+                    binding = session.advisory_quote_bindings.get(str(quote_id))
+                    if binding is not None and (session.advisory is None or
+                            (session.advisory.id, session.advisory.version) != binding or
+                            session.advisory.status != "RECOMMENDED"):
+                        raise AgentError(409, "STALE_QUOTE", "The advised needs changed. Create a new quote.")
+                    status, review = trusted_crm.authorize_order_review(
+                        quote_id, needs_version, binding, session.reference, trace)
+                    if status != 200:
+                        return JSONResponse(status_code=status, content=review)
+                    session.order_review_authorized_quote_id = str(quote_id)
+                session.order_submission_requests[str(transaction_id)] = fingerprint
+            elif session.selected_customer_id is None or session.selected_account_id is None:
+                raise AgentError(409, "CONTEXT_REQUIRED", "Restore the selected customer and account first.")
+            try:
+                status, result = trusted_crm.confirm_order(quote_id, body.quote_version, transaction_id,
+                                                           key, session.reference, trace)
+            except (CrmUnavailable, CrmInvalidResponse) as error:
+                raise AgentError(504, "ORDER_SUBMISSION_OUTCOME_UNKNOWN",
+                                 "The order result is unverified. Check the original transaction before retrying.") from error
+            if status >= 500:
+                raise AgentError(504, "ORDER_SUBMISSION_OUTCOME_UNKNOWN",
+                                 "The order result is unverified. Check the original transaction before retrying.")
+            if status == 201:
+                if (result.get("transactionId") != str(transaction_id) or result.get("quoteId") != str(quote_id)
+                        or result.get("status") != "ACKNOWLEDGED" or not isinstance(result.get("orderRef"), str)):
+                    raise AgentError(504, "ORDER_SUBMISSION_OUTCOME_UNKNOWN",
+                                     "The order result is unverified. Check the original transaction.")
+                order_id = resource_uuid(result.get("orderId"))
+                session.active_order = {"id": str(order_id), "orderRef": result["orderRef"],
+                                        "status": result["status"], "version": result["version"],
+                                        "accountId": str(session.selected_account_id)}
+                session.active_quote = None
+                session.order_review_authorized_quote_id = None
+                session.selection_epoch += 1
+            return JSONResponse(status_code=status, content=result)
+
+    @app.get("/api/order-transactions/{transaction_id}", summary="Recover an original owned order submission")
+    def get_order_transaction(transaction_id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        transaction = resource_uuid(transaction_id)
+        with session.lock:
+            if str(transaction) not in session.order_submission_requests:
+                raise AgentError(404, "ORDER_TRANSACTION_NOT_FOUND", "Transaction not found in this session.")
+            status, payload = crm.get_order_transaction(transaction, session.reference, request.state.correlation_id)
+            if status == 200 and payload.get("transactionId") != str(transaction):
+                raise CrmInvalidResponse
+            return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/orders", summary="List orders in the selected customer account")
+    def list_orders(request: Request, limit: int = 20, cursor: str | None = None) -> JSONResponse:
+        session = require_session(request)
+        if limit < 1 or limit > 50 or cursor is not None and (len(cursor) > 64 or not cursor.startswith("ORD-")):
+            raise AgentError(400, "INVALID_REQUEST", "Supply a valid order page size and cursor.")
+        with session.lock:
+            if session.selected_customer_id is None or session.selected_account_id is None:
+                raise AgentError(409, "CONTEXT_REQUIRED", "Select a customer and account first.")
+            status, payload = crm.list_orders(session.selected_customer_id, session.selected_account_id,
+                                              session.reference, request.state.correlation_id,
+                                              limit=limit, cursor=cursor)
+            if status == 200 and (not isinstance(payload.get("items"), list)
+                                  or not all(item.get("id") and item.get("orderRef") for item in payload["items"])):
+                raise CrmInvalidResponse
+            return JSONResponse(status_code=status, content=payload)
+
+    @app.get("/api/orders/{order_id}", summary="Read one order in the selected customer account")
+    def get_order(order_id: str, request: Request) -> JSONResponse:
+        session = require_session(request)
+        order = resource_uuid(order_id)
+        with session.lock:
+            if session.selected_customer_id is None or session.selected_account_id is None:
+                raise AgentError(404, "RESOURCE_NOT_FOUND", "Order not found in this workspace.")
+            status, payload = crm.get_order(session.selected_customer_id, order, session.reference,
+                                            request.state.correlation_id)
+            if status == 200 and (payload.get("id") != str(order) or
+                                  payload.get("customerId") != str(session.selected_customer_id) or
+                                  payload.get("accountId") != str(session.selected_account_id)):
+                raise AgentError(404, "RESOURCE_NOT_FOUND", "Order not found in this workspace.")
+            return JSONResponse(status_code=status, content=payload)
+
     @app.get("/api/manual/customers/{id}", summary="Read a customer selected from this session's results")
     def manual_customer(id: str, request: Request) -> JSONResponse:
         session = require_session(request)
+        with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
         status, payload = chat.select_customer(session, resource_uuid(id), request.state.correlation_id)
         return JSONResponse(status_code=status, content=payload)
 
@@ -377,6 +693,52 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                     raise CrmInvalidResponse from error
         return JSONResponse(status_code=status, content=payload)
 
+    @app.get("/api/manual/customers/{customer_id}/accounts/{account_id}/subscriptions",
+             summary="Read operational subscriptions for a listed customer account")
+    def manual_subscriptions(customer_id: str, account_id: str, request: Request,
+                             limit: int = 20, cursor: str | None = None) -> JSONResponse:
+        session = require_session(request)
+        customer = resource_uuid(customer_id)
+        account = resource_uuid(account_id)
+        if limit < 1 or limit > 50 or cursor is not None and len(cursor) > 2048:
+            raise AgentError(400, "INVALID_REQUEST", "Supply a valid subscription page size and cursor.")
+        if set(request.query_params) - {"limit", "cursor"} or any(
+                len(request.query_params.getlist(name)) != 1 for name in request.query_params):
+            raise AgentError(400, "INVALID_REQUEST", "Remove unsupported or repeated subscription filters.")
+        with session.lock:
+            if session.selected_customer_id != customer or account not in session.account_candidates:
+                raise AgentError(404, "RESOURCE_NOT_FOUND", "Subscriptions not found in this workspace.")
+            status, payload = crm.list_subscriptions(customer, account, session.reference,
+                                                      request.state.correlation_id, limit=limit, cursor=cursor)
+            if status == 200 and (not isinstance(payload.get("items"), list)
+                                  or payload.get("nextCursor") is not None
+                                  and not isinstance(payload["nextCursor"], str)
+                                  or any(not isinstance(item, dict)
+                                      or item.get("customerId") != str(customer)
+                                      or item.get("accountId") != str(account)
+                                      for item in payload["items"])):
+                raise CrmInvalidResponse
+            return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    @app.get("/api/manual/customers/{customer_id}/accounts/{account_id}/subscriptions/{subscription_id}",
+             summary="Read one operational subscription in the listed account")
+    def manual_subscription(customer_id: str, account_id: str, subscription_id: str,
+                            request: Request) -> JSONResponse:
+        session = require_session(request)
+        customer = resource_uuid(customer_id)
+        account = resource_uuid(account_id)
+        product = resource_uuid(subscription_id)
+        with session.lock:
+            if session.selected_customer_id != customer or account not in session.account_candidates:
+                raise AgentError(404, "RESOURCE_NOT_FOUND", "Subscription not found in this workspace.")
+            status, payload = crm.get_subscription(customer, account, product, session.reference,
+                                                    request.state.correlation_id)
+            if status == 200 and (payload.get("id") != str(product)
+                                  or payload.get("customerId") != str(customer)
+                                  or payload.get("accountId") != str(account)):
+                raise CrmInvalidResponse
+            return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
     @app.get("/api/workspace", summary="Read this session's authoritative workspace context")
     def get_workspace(request: Request) -> dict:
         session = require_session(request)
@@ -392,6 +754,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             raise AgentError(409, "DOMAIN_UNAVAILABLE", "This workspace domain is not available yet.")
         if body.kind == "CUSTOMER":
             with session.lock:
+                revoke_pending_order_review(session, request.state.correlation_id)
                 if body.context_version != session.selection_epoch:
                     raise AgentError(409, "STALE_CONTEXT", "Reload the workspace before selecting a resource.")
                 if selected_id not in session.customer_candidates:
@@ -404,6 +767,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                 session.set_customer_selection(selected_id, payload)
                 return session.workspace()
         with session.lock:
+            revoke_pending_order_review(session, request.state.correlation_id)
             if body.context_version != session.selection_epoch:
                 raise AgentError(409, "STALE_CONTEXT", "Reload the workspace before selecting a resource.")
             if session.selected_customer_id is None or selected_id not in session.account_candidates:
@@ -411,6 +775,9 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             account = session.account_candidates[selected_id]
             session.selected_account_id = selected_id
             session.selected_account_summary = account.copy()
+            session.active_quote = None
+            session.advisory = None
+            session.active_order = None
             session.selection_epoch += 1
             return session.workspace()
 

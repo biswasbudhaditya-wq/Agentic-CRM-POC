@@ -8,8 +8,13 @@ import { createManualAccount, createManualDraft, editManualDraft, listCustomerAc
 import { Glyph } from './TraditionalCrmPreview';
 import { getWorkspace, selectWorkspace, type WorkspaceContext } from './workspaceApi';
 import { CatalogBrowser } from './CatalogBrowser';
+import { CommercialWorkspace } from './CommercialWorkspace';
+import { AdvisorWizard } from './AdvisorWizard';
+import { CustomerSubscriptionOverview, SubscriptionBrowser } from './SubscriptionBrowser';
+import type { Quote } from './commercialApi';
+import { OrderWorkspace } from './OrderWorkspace';
 
-type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog';
+type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog' | 'matching' | 'advisor' | 'quote' | 'subscriptions' | 'orders';
 type Session = 'opening' | 'active' | 'unavailable' | 'expired';
 type SearchField = 'name' | 'mobile' | 'customerRef';
 type FormValues = {
@@ -27,6 +32,11 @@ const rejectionCodes = new Set([
 
 function initialScreen(): Screen {
   const path = window.location.pathname;
+  if (path.startsWith('/poc3/quotes/')) return 'quote';
+  if (path.startsWith('/poc3/orders')) return 'orders';
+  if (path === '/poc3/subscriptions') return 'subscriptions';
+  if (path === '/poc3/match') return 'matching';
+  if (path === '/poc3/advisor') return 'advisor';
   if (path.startsWith('/poc3/catalog')) return 'catalog';
   if (path.endsWith('/accounts')) return 'accounts';
   if (path.endsWith('/customers/new')) return 'new-customer';
@@ -65,6 +75,11 @@ export function TraditionalCrmLive() {
     const match = window.location.pathname.match(/^\/poc3\/catalog\/([^/]+)$/);
     try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
   });
+  const [quoteId, setQuoteId] = useState<string | null>(() => {
+    const match = window.location.pathname.match(/^\/poc3\/quotes\/([^/]+)$/);
+    try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
+  });
+  const [orderId, setOrderId] = useState<string | null>(() => window.location.pathname.match(/^\/poc3\/orders\/([^/]+)$/)?.[1] ?? null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [session, setSession] = useState<Session>('opening');
   const [sessionAttempt, setSessionAttempt] = useState(0);
@@ -147,6 +162,10 @@ export function TraditionalCrmLive() {
     const onPopState = () => { beginScopeRead(); setScreen(initialScreen());
       const match = window.location.pathname.match(/^\/poc3\/catalog\/([^/]+)$/);
       try { setCatalogRef(match ? decodeURIComponent(match[1]) : null); } catch { setCatalogRef(null); }
+      const quoteMatch = window.location.pathname.match(/^\/poc3\/quotes\/([^/]+)$/);
+      try { setQuoteId(quoteMatch ? decodeURIComponent(quoteMatch[1]) : null); } catch { setQuoteId(null); }
+      const orderMatch = window.location.pathname.match(/^\/poc3\/orders\/([^/]+)$/);
+      try { setOrderId(orderMatch ? decodeURIComponent(orderMatch[1]) : null); } catch { setOrderId(null); }
       setError(null); };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -156,11 +175,18 @@ export function TraditionalCrmLive() {
     beginScopeRead();
     const path = next === 'home' ? '/poc3' : next === 'new-customer' ? '/poc3/customers/new'
       : next === 'accounts' ? '/poc3/accounts'
+      : next === 'subscriptions' ? '/poc3/subscriptions'
+      : next === 'orders' ? '/poc3/orders' + (ref ? '/' + encodeURIComponent(ref) : '')
       : next === 'catalog' ? '/poc3/catalog' + (ref ? '/' + encodeURIComponent(ref) : '')
+      : next === 'matching' ? '/poc3/match'
+      : next === 'advisor' ? '/poc3/advisor'
+      : next === 'quote' && ref ? '/poc3/quotes/' + encodeURIComponent(ref)
       : next === 'customer' && ref ? '/poc3/customers/' + encodeURIComponent(ref) : '/poc3/customers';
     window.history.pushState(null, '', path);
     setScreen(next);
     setCatalogRef(next === 'catalog' ? ref ?? null : null);
+    setQuoteId(next === 'quote' ? ref ?? null : null);
+    setOrderId(next === 'orders' ? ref ?? null : null);
     setError(null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -262,6 +288,15 @@ export function TraditionalCrmLive() {
       const current = workspaceRef.current ?? await getWorkspace();
       const next = await selectWorkspace('ACCOUNT', id, current.contextVersion);
       if (stillCurrent()) syncWorkspace(next);
+    });
+  }
+
+  function openAccountSubscriptions(id: string) {
+    beginScopeRead();
+    void perform('Selecting subscription account', async (stillCurrent) => {
+      const current = workspaceRef.current ?? await getWorkspace();
+      const next = await selectWorkspace('ACCOUNT', id, current.contextVersion);
+      if (stillCurrent()) { syncWorkspace(next); go('subscriptions'); }
     });
   }
 
@@ -444,12 +479,15 @@ export function TraditionalCrmLive() {
     home: 'Customer workspace', customers: 'Find a customer', 'new-customer': 'Register a customer',
     customer: 'Customer 360', accounts: 'Billing accounts',
     catalog: 'Product catalog',
+    matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders',
   };
   const crumb: Record<Screen, string> = {
     home: 'Overview', customers: 'Customers', 'new-customer': 'Customers / New',
     customer: 'Customers / ' + (customer?.customerRef ?? 'Select a customer'),
     accounts: 'Customers / ' + (customer?.customerRef ?? 'Select a customer') + ' / Accounts',
     catalog: 'Catalog' + (catalogRef ? ' / ' + catalogRef : ''),
+    matching: 'Catalog / Match plans', advisor: 'Catalog / Product Advisor', quote: 'Catalog / Draft quote',
+    subscriptions: 'Customers / Subscriptions', orders: 'Customers / Product orders',
   };
 
   return <div className="p3-preview p3-live">
@@ -464,12 +502,16 @@ export function TraditionalCrmLive() {
       <button type="button" className={screen === 'customers' || screen === 'customer' || screen === 'new-customer' ? 'is-active' : ''} aria-current={screen === 'customers' || screen === 'customer' || screen === 'new-customer' ? 'page' : undefined} onClick={() => go('customers')}><Glyph name="person" /> Customers</button>
       <button type="button" className={screen === 'accounts' ? 'is-active' : ''} aria-current={screen === 'accounts' ? 'page' : undefined} onClick={() => go('accounts')}><Glyph name="wallet" /> Accounts</button>
       <button type="button" className={screen === 'catalog' ? 'is-active' : ''} aria-current={screen === 'catalog' ? 'page' : undefined} onClick={() => go('catalog')}><Glyph name="grid" /> Catalog</button>
+      <button type="button" className={screen === 'matching' || screen === 'quote' ? 'is-active' : ''} aria-current={screen === 'matching' || screen === 'quote' ? 'page' : undefined} onClick={() => go('matching')}><Glyph name="spark" /> Match plans</button>
+      <button type="button" className={screen === 'advisor' ? 'is-active' : ''} aria-current={screen === 'advisor' ? 'page' : undefined} onClick={() => go('advisor')}><Glyph name="spark" /> Product Advisor</button>
+      <button type="button" className={screen === 'subscriptions' ? 'is-active' : ''} aria-current={screen === 'subscriptions' ? 'page' : undefined} onClick={() => go('subscriptions')}><Glyph name="grid" /> Subscriptions</button>
+      <button type="button" className={screen === 'orders' ? 'is-active' : ''} aria-current={screen === 'orders' ? 'page' : undefined} onClick={() => go('orders')}><Glyph name="grid" /> Orders</button>
       <p className="p3-nav-caption p3-nav-caption-later">LATER MILESTONES</p>
-      <span className="p3-nav-future">Subscriptions</span><span className="p3-nav-future">Orders</span><span className="p3-nav-future">Analytics</span>
+      <span className="p3-nav-future">Analytics</span>
       <div className="p3-nav-bottom"><a href="/">Open existing CRM agent <Glyph name="arrow" /></a><span>PoC 3 · CRM workspace</span></div>
     </nav><main id="p3-main" className="p3-main">
       <div className="p3-breadcrumb">{crumb[screen]}</div>
-      <div className="p3-page-heading"><div><p className="p3-eyebrow">TRADITIONAL CRM</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
+      <div className="p3-page-heading"><div><p className="p3-eyebrow">{screen === 'advisor' ? 'AI ASSISTED CRM' : 'TRADITIONAL CRM'}</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'advisor' ? 'AI helps capture needs; Core CRM verifies every recommendation and price.' : screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : screen === 'matching' || screen === 'quote' ? 'Deterministic plan matching and reviewed draft quotes, without model inference.' : screen === 'subscriptions' ? 'Read operational subscriptions and agreed prices without model inference.' : screen === 'orders' ? 'Review acknowledged orders and pending fulfilment tasks.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
       <div className="p3-preview-note" role="status"><span className="p3-note-dot" /> Synthetic PoC · {session === 'active' ? 'Demo CSR session active' : session === 'opening' ? 'Opening demo session' : session === 'expired' ? 'Demo session expired' : 'Demo session unavailable'}{busy ? ` · ${busy}…` : ''}. This is not a signed-in user identity.</div>
       <section className="p3-context-bar" aria-label="Current workspace context"><strong>Current context</strong>
         <span>Customer: {workspace?.customer?.customerRef ?? 'None selected'}</span>
@@ -486,7 +528,9 @@ export function TraditionalCrmLive() {
       {screen === 'home' && <LiveHome go={go} />}
       {screen === 'customers' && <LiveSearch searchField={searchField} setSearchField={setSearchField} searchText={searchText} setSearchText={setSearchText} results={search} onSearch={findCustomer} onSelect={chooseCustomer} go={go} disabled={!available || !!pending} />}
       {screen === 'new-customer' && <LiveRegistration form={form} setForm={setForm} draft={draft} creation={creation} pending={pending} canRetry={canRetry} recoveryNotice={recoveryNotice} reviewedCandidates={reviewedCandidates} disabled={!available} onSave={saveDraft} onReload={reloadDraft} onInspect={inspectCandidate} onRecordDistinct={recordDistinct} onConfirm={startConfirmation} onCheckStatus={checkStatus} onRetry={() => pending && void perform('Retrying confirmation', (stillCurrent) => submitConfirmation(pending, stillCurrent))} onFindCreated={() => { if (!creation) return; setSearchField('customerRef'); setSearchText(creation.customerRef); setSearch(null); go('customers'); }} />}
-      {screen === 'customer' && <LiveCustomer360 customer={customer} accounts={accounts} nextCursor={accountCursor} onMore={loadMoreAccounts} go={go} disabled={!available} />}
+      {screen === 'customer' && <><LiveCustomer360 customer={customer} accounts={accounts} nextCursor={accountCursor} onMore={loadMoreAccounts} go={go} disabled={!available} />
+        {customer && <CustomerSubscriptionOverview customer={customer} accounts={accounts} active={session === 'active'} onAccount={openAccountSubscriptions} />}</>}
+      {screen === 'subscriptions' && <SubscriptionBrowser workspace={workspace} active={session === 'active'} onAccounts={() => go('accounts')} />}
       {screen === 'accounts' && <LiveAccounts customer={customer} accounts={accounts} nextCursor={accountCursor}
         onMore={loadMoreAccounts} onSelect={chooseAccount} selectedAccountId={workspace?.account?.id ?? null}
         go={go} disabled={!available || !!pending} type={accountType}
@@ -495,6 +539,17 @@ export function TraditionalCrmLive() {
         onRetry={retryAccount} creation={accountCreation} recoveryNotice={accountRecoveryNotice} />}
       {screen === 'catalog' && <CatalogBrowser selectedRef={catalogRef} onOpen={(ref) => go('catalog', ref)}
         onBack={() => go('catalog')} active={session === 'active'} onExpired={expireSession} />}
+      {screen === 'matching' && <CommercialWorkspace workspace={workspace} active={session === 'active'}
+        quoteId={null} onQuote={(saved: Quote) => {
+          void getWorkspace().then(syncWorkspace).catch(() => {}); go('quote', saved.id);
+        }} onSelectCustomer={() => go('customers')} onExpired={expireSession} />}
+      {(screen === 'quote' || screen === 'orders') && <OrderWorkspace workspace={workspace} active={session === 'active'}
+        quoteId={screen === 'quote' ? quoteId : null} orderId={screen === 'orders' ? orderId : null}
+        onOrder={(id) => { void getWorkspace().then(syncWorkspace).catch(() => {}); go('orders', id); }}
+        onAccounts={() => go('accounts')} onExpired={expireSession} />}
+      {screen === 'advisor' && <AdvisorWizard workspace={workspace} active={session === 'active'}
+        onQuote={(saved: Quote) => { void getWorkspace().then(syncWorkspace).catch(() => {}); go('quote', saved.id); }}
+        onSelectCustomer={() => go('customers')} onManual={() => go('matching')} onExpired={expireSession} />}
       <section className="p3-card p3-context-assistant" aria-labelledby="p3-assistant-heading"><div className="p3-card-head"><div>
         <p className="p3-eyebrow">OPTIONAL AI ASSISTANCE</p><h2 id="p3-assistant-heading">Contextual assistant</h2>
         <p>Uses this demo session's selected customer. Manual CRM actions remain available without the model.</p></div></div>
@@ -534,7 +589,7 @@ function LiveCustomer360({ customer, accounts, nextCursor, onMore, go, disabled 
 }) {
   if (!customer) return <section className="p3-card p3-live-alert"><h2>Select a customer first</h2><p>Search again to load a permitted customer record. A direct link cannot bypass the current demo session's selection.</p><button type="button" className="p3-secondary" onClick={() => go('customers')}>Find customer</button></section>;
   const defaultAccount = accounts.find((item) => item.isDefault);
-  return <div className="p3-content-grid"><div className="p3-content-primary"><section className="p3-card p3-customer-overview"><div className="p3-customer-title"><span className="p3-customer-initials large">{initials(customer.fullName)}</span><div><p className="p3-eyebrow">{customer.customerRef}</p><h2>{customer.fullName}</h2><span className="p3-status">{customer.status}</span></div></div><div className="p3-detail-grid"><div><small>Mobile</small><strong>{customer.mobileMasked}</strong></div><div><small>Email</small><strong>{customer.email || '—'}</strong></div><div><small>Primary address</small><strong>{customer.address ? [customer.address.line1, customer.address.city, customer.address.region, customer.address.countryCode].filter(Boolean).join(', ') : '—'}</strong></div></div></section><div className="p3-section-heading"><h2>Billing accounts</h2><button type="button" className="p3-text-action" onClick={() => go('accounts')}>Manage accounts <Glyph name="arrow" /></button></div><section className="p3-card p3-account-list" aria-label="Customer billing accounts">{accounts.length ? accounts.map((account) => <div className="p3-account-row" key={account.id}><span className="p3-account-icon"><Glyph name="wallet" /></span><div><strong>{account.accountRef}</strong><small>{account.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · {account.status.toLowerCase()}</small></div>{account.isDefault && <span className="p3-default-badge">Default</span>}</div>) : <p className="p3-live-empty">No billing accounts are recorded for this customer.</p>}{nextCursor && <button type="button" className="p3-secondary p3-more" disabled={disabled} onClick={onMore}>Load more accounts</button>}</section><div className="p3-summary-grid"><div><small>Subscriptions</small><strong>—</strong><span>Not available yet</span></div><div><small>Orders</small><strong>—</strong><span>Not available yet</span></div><div><small>Bill summary</small><strong>—</strong><span>Not loaded here</span></div></div><section className="p3-card p3-empty-section"><div><h2>Subscriptions and orders</h2><p>These domains are not yet available in Customer 360. No records are inferred from billing data.</p></div><span>Later milestones</span></section></div><aside className="p3-aside"><div className="p3-side-card p3-side-quiet"><p className="p3-eyebrow">DEFAULT ACCOUNT</p><h2>{defaultAccount?.accountRef ?? customer.defaultBillingAccount?.accountRef ?? 'None'}</h2><p>{defaultAccount ? `${defaultAccount.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · ${defaultAccount.status}` : 'Account details unavailable'}</p></div></aside></div>;
+  return <div className="p3-content-grid"><div className="p3-content-primary"><section className="p3-card p3-customer-overview"><div className="p3-customer-title"><span className="p3-customer-initials large">{initials(customer.fullName)}</span><div><p className="p3-eyebrow">{customer.customerRef}</p><h2>{customer.fullName}</h2><span className="p3-status">{customer.status}</span></div></div><div className="p3-detail-grid"><div><small>Mobile</small><strong>{customer.mobileMasked}</strong></div><div><small>Email</small><strong>{customer.email || '—'}</strong></div><div><small>Primary address</small><strong>{customer.address ? [customer.address.line1, customer.address.city, customer.address.region, customer.address.countryCode].filter(Boolean).join(', ') : '—'}</strong></div></div></section><div className="p3-section-heading"><h2>Billing accounts</h2><button type="button" className="p3-text-action" onClick={() => go('accounts')}>Manage accounts <Glyph name="arrow" /></button></div><section className="p3-card p3-account-list" aria-label="Customer billing accounts">{accounts.length ? accounts.map((account) => <div className="p3-account-row" key={account.id}><span className="p3-account-icon"><Glyph name="wallet" /></span><div><strong>{account.accountRef}</strong><small>{account.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · {account.status.toLowerCase()}</small></div>{account.isDefault && <span className="p3-default-badge">Default</span>}</div>) : <p className="p3-live-empty">No billing accounts are recorded for this customer.</p>}{nextCursor && <button type="button" className="p3-secondary p3-more" disabled={disabled} onClick={onMore}>Load more accounts</button>}</section><div className="p3-summary-grid"><div><small>Subscriptions</small><strong>↘</strong><span>See account records below</span></div><div><small>Orders</small><strong>—</strong><span>Not available yet</span></div><div><small>Bill summary</small><strong>—</strong><span>Not loaded here</span></div></div><section className="p3-card p3-empty-section"><div><h2>Orders</h2><p>Order records will appear in a later milestone. Subscription records below come only from operational product inventory.</p></div><span>Later milestone</span></section></div><aside className="p3-aside"><div className="p3-side-card p3-side-quiet"><p className="p3-eyebrow">DEFAULT ACCOUNT</p><h2>{defaultAccount?.accountRef ?? customer.defaultBillingAccount?.accountRef ?? 'None'}</h2><p>{defaultAccount ? `${defaultAccount.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · ${defaultAccount.status}` : 'Account details unavailable'}</p></div></aside></div>;
 }
 
 function LiveAccounts({ customer, accounts, nextCursor, onMore, onSelect, selectedAccountId, go, disabled, type, onType, reviewed,

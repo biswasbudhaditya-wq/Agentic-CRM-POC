@@ -14,7 +14,13 @@ final class CatalogInput {
     private CatalogInput() {}
 
     static Request parse(JsonNode body) {
-        DraftInput.object(body, Set.of("customerId", "accountId", "catalogRevision", "configuration"), "body");
+        return parse(body, Set.of());
+    }
+
+    static Request parse(JsonNode body, Set<String> additionalFields) {
+        Set<String> fields = new HashSet<>(Set.of("customerId", "accountId", "catalogRevision", "configuration"));
+        fields.addAll(additionalFields);
+        DraftInput.object(body, fields, "body");
         UUID customer = uuid(body, "customerId");
         UUID account = uuid(body, "accountId");
         String revision = string(body, "catalogRevision", 64);

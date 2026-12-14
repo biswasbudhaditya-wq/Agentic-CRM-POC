@@ -1,0 +1,8 @@
+poc3_m8_capture PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M8 V007, trusted atomic capture, concurrent replay, scope, DAG, fail-closed needs quote and rollback passed.
+poc3-m8-capture elapsed 885 ms
+P3-M8 poc3_m8_capture disposable database and service cleaned up.
+poc3_m8_upgrade PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M8 V007, trusted atomic capture, concurrent replay, scope, DAG, fail-closed needs quote and rollback passed.
+poc3-m8-capture elapsed 874 ms
+P3-M8 poc3_m8_upgrade disposable database and service cleaned up.

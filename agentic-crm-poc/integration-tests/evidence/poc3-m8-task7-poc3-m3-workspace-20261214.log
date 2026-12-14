@@ -1,0 +1,3 @@
+poc3_workspace PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M3 workspace read/selection, stale version, offered scope, session isolation and switch reset passed.
+poc3-m3-workspace elapsed 102 ms

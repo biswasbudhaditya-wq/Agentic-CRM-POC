@@ -1,0 +1,26 @@
+poc3_m7_gateway_live PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"runId":"4d3544c0-e105-4117-af79-5986f42fe6dc","version":1,"contextVersion":3,"status":"INCONCLUSIVE","reason":"MODEL_UNAVAILABLE","needs":{},"question":"Start a new structured advisory to continue without AI.","candidates":[],"recommendedCandidateRef":null,"reasonCodes":["MODEL_UNAVAILABLE"],"evidence":{"catalogRevision":null,"needsVersion":1,"candidates":{}},"executionMode":"MANUAL_FALLBACK","correlationId":"44f40317-8a56-4242-a9ec-3a80a4f75396"}
++ actual - expected
+
++ 'INCONCLUSIVE'
+- 'NEEDS_CLARIFICATION'
+
+    at file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/poc3-m7-advisor-live.mjs:30:8
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5) {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 'INCONCLUSIVE',
+  expected: 'NEEDS_CLARIFICATION',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.16.0
+P3-M7 gateway disposable database and services cleaned up.
+poc3-m7-advisor-live failed
+
+1 !== 0
