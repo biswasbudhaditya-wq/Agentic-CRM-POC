@@ -201,6 +201,37 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv[2] === '--poc3-m11-diagnostic') {
+    assert.equal(process.argv.length, 3);
+    env.CRM_FULFILLMENT_ENABLED = 'true';
+    await withCore('poc3_m11_diagnostic', async ({ db, settings, psql, children, core }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql',
+        '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+        '-f', 'database/seed/seed_poc3_resources.sql',
+        '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+        '-f', 'database/migrations/V009__create_fulfillment_execution.sql',
+        '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql']);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const agent = await startAgent(children, settings, { CRM_UI_ORIGIN: origin,
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() });
+      try { await test('poc3-m11-diagnostic', agent.config); }
+      catch (error) { console.error(core.log.slice(-8000)); console.error(agent.agent.log.slice(-8000)); throw error; }
+      await startWorkspaceProxy(children, origin, agent.config);
+      try { await test('poc3-m11-browser', { ...agent.config, CRM_TEST_UI_ORIGIN: origin,
+        CRM_TEST_HELD_ORDER_ID: sql(db, "SELECT id FROM product_orders WHERE status='HELD'"),
+        CRM_TEST_COMPLETED_ORDER_ID: sql(db, "SELECT id FROM product_orders WHERE status='COMPLETED'") }); }
+      catch (error) { console.error(core.log.slice(-8000)); console.error(agent.agent.log.slice(-8000)); throw error; }
+      assert.equal(sql(db, 'SELECT count(*) FROM product_orders'), '2');
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M11 diagnostic disposable database and services cleaned up.');
+    } });
+    return;
+  }
   if (process.argv[2] === '--poc3-m10-restart-race') {
     assert.equal(process.argv.length, 3);
     env.CRM_FULFILLMENT_ENABLED = 'true';

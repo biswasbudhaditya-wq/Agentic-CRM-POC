@@ -4,6 +4,7 @@ import { answerAdvisor, readAdvisor, recommendAdvisor, startAdvisor, type Adviso
 import { createQuote, previewQuote, type Candidate, type Needs, type Price, type Quote } from './commercialApi';
 import { PriceView } from './CommercialWorkspace';
 import type { WorkspaceContext } from './workspaceApi';
+import { wholeGb } from './wholeGb';
 
 type Props = { workspace: WorkspaceContext | null; active: boolean; onQuote: (quote: Quote) => void;
   onSelectCustomer: () => void; onExpired: (error: AgentRequestError) => void;
@@ -93,12 +94,12 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
   }
 
   function confirmedNeeds(): Omit<Needs, 'version'> | null {
-    if (!workspace?.account || !money.test(budget) || !basis || lines.some((line) => !/^\d{1,4}$/.test(line.data) || Number(line.data) > 1000) ||
+    if (!workspace?.account || !money.test(budget) || !basis || lines.some((line) => wholeGb(line.data) === null) ||
         shared && quota || roaming && (!/^\d{1,3}$/.test(days) || !/^\d{1,4}$/.test(tripData) || Number(days) > 365 || Number(tripData) > 1000)) return null;
     return { connectionType: workspace.account.type, budget: { amount: budget, basis, hard: true },
       allowSharedData: lines.length >= 3 && shared, guaranteedLineQuotaRequired: lines.length >= 3 && quota,
       lines: lines.map((line, index) => ({ lineKey: `L${index + 1}`,
-        dataGb: { value: Number(line.data), hard: true },
+        dataGb: { value: wholeGb(line.data)!, hard: true },
         ...(line.ott === 'ANY' ? {} : { ott: { value: line.ott, hard: true } }),
         ...(roaming ? { roaming: { required: true, zone: 'DEMO_A' as const,
           days: Number(days), dataGb: Number(tripData), hard: true } } : {}),
@@ -109,7 +110,7 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
     event.preventDefault();
     if (!active || !workspace?.account || busy) return;
     const needs = confirmedNeeds();
-    if (!needs) { setError(new AgentRequestError('Complete a valid gross budget, period and data GB for every line. Shared and guaranteed quotas cannot both be selected.', 400)); return; }
+    if (!needs) { setError(new AgentRequestError('Enter a gross budget with two decimal places, choose its period, and enter whole GB for each line (for example, 30 or 30.00). Shared and guaranteed quotas cannot both be selected.', 400)); return; }
     const current = ++sequence.current; setBusy('Confirming needs'); setError(null); setSelected(null); setPrice(null);
     try {
       const value = run ? await answerAdvisor(run.runId, run.version, workspace.contextVersion, { needsPatch: needs })
@@ -180,7 +181,7 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
             { length: Number(event.target.value) }, (_, index) => lines[index] ?? blank())))}>
             {[1, 2, 3, 4].map((count) => <option value={count} key={count}>{count}</option>)}</select></label></div>
         <div className="p3-commercial-lines">{lines.map((line, index) => <fieldset key={index}><legend>Line {index + 1}</legend>
-          <label>Required data GB<input inputMode="numeric" value={line.data} required placeholder="60"
+          <label>Required data GB (whole GB)<input inputMode="decimal" value={line.data} required placeholder="60"
             onChange={(event) => edit(() => setLines((current) => current.map((item, at) => at === index ? { ...item, data: event.target.value } : item)))} /></label>
           <label>OTT need<select value={line.ott} onChange={(event) => edit(() => setLines((current) => current.map((item, at) =>
             at === index ? { ...item, ott: event.target.value as Line['ott'] } : item)))}>

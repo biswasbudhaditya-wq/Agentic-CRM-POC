@@ -23,10 +23,12 @@ import tools.jackson.databind.JsonNode;
 class ProductOrderController {
     private final CrmRequests requests;
     private final ProductOrderService orders;
+    private final OrderDiagnosticService diagnostics;
 
-    ProductOrderController(CrmRequests requests, ProductOrderService orders) {
+    ProductOrderController(CrmRequests requests, ProductOrderService orders, OrderDiagnosticService diagnostics) {
         this.requests = requests;
         this.orders = orders;
+        this.diagnostics = diagnostics;
     }
 
     @PostMapping("/api/quotes/{quoteId}/order-review")
@@ -79,6 +81,20 @@ class ProductOrderController {
             @RequestHeader(name = CorrelationIds.HEADER, required = false) String correlationId) {
         return requests.handle(authorization, session, correlationId, false,
                 context -> orders.detailOwned(CrmRequests.uuid(orderId, "orderId"), context.session()));
+    }
+
+    @GetMapping("/api/customers/{customerId}/accounts/{accountId}/orders/{orderId}/diagnostic-snapshot")
+    ResponseEntity<?> diagnosticSnapshot(@PathVariable String customerId, @PathVariable String accountId,
+            @PathVariable String orderId,
+            @RequestParam(name = "revision") long revision,
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestHeader(name = CrmRequests.SESSION_HEADER, required = false) String session,
+            @RequestHeader(name = CorrelationIds.HEADER, required = false) String correlationId) {
+        return requests.handle(authorization, session, correlationId, false, context -> {
+            if (revision < 1) throw invalidRequest("revision", "Supply a positive order revision.");
+            return diagnostics.snapshot(CrmRequests.uuid(customerId, "customerId"),
+                    CrmRequests.uuid(accountId, "accountId"), CrmRequests.uuid(orderId, "orderId"), revision);
+        });
     }
 
     @GetMapping("/api/customers/{customerId}/accounts/{accountId}/orders")

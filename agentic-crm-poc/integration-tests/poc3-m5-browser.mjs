@@ -93,7 +93,7 @@ try {
     await fill('.p3-commercial-fields input[placeholder="600.00"]', '600.00');
     await evaluate(`{const el=document.querySelector('.p3-commercial-fields select'); el.value='RECURRING';
       el.dispatchEvent(new Event('change',{bubbles:true}));}`);
-    await fill('.p3-commercial-lines input[placeholder="60"]', '60');
+    await fill('.p3-commercial-lines input[placeholder="60"]', '60.00');
     await evaluate(`{const el=document.querySelector('.p3-commercial-lines select'); el.value='BASIC';
       el.dispatchEvent(new Event('change',{bubbles:true}));}`);
     await evaluate(`document.querySelector('.p3-commercial-form button[type=submit]').click()`);

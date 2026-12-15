@@ -6,4 +6,17 @@
 .p3-order-recovery button + button { margin-left: .6rem; }
 .p3-order-list { list-style: none; padding: 0; }
 .p3-order-list li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem; padding: .65rem 0; border-bottom: 1px solid #d8e2e6; }
-@media (max-width: 480px) { .p3-order-recovery button + button { margin: .6rem 0 0; } .p3-order-recovery button { width: 100%; } }
+.p3-order-diagnosis { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--ink-wash-slate); }
+.p3-order-diagnosis-heading { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: .75rem; }
+.p3-order-diagnosis-heading h3 { margin: .1rem 0; }
+.p3-order-diagnosis-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.p3-order-diagnosis-result { margin-top: 1rem; padding: 1rem; border: 1px solid var(--ink-wash-slate); border-radius: .65rem; background: color-mix(in srgb, var(--ink-wash-sky) 14%, var(--ink-wash-white)); }
+.p3-order-diagnosis-result h4 { margin-bottom: .4rem; }
+.p3-order-diagnosis-result li { padding-bottom: .55rem; }
+.p3-order-diagnosis-result li p { margin: .3rem 0; }
+.p3-order-diagnosis-result small { overflow-wrap: anywhere; }
+.p3-order-diagnosis .p3-catalog-alert button { display: block; margin-top: .6rem; }
+@media (max-width: 480px) {
+  .p3-order-recovery button + button { margin: .6rem 0 0; }
+  .p3-order-recovery button, .p3-order-diagnosis-actions, .p3-order-diagnosis-actions button { width: 100%; }
+}

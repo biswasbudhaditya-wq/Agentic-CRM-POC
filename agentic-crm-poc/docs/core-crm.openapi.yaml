@@ -691,6 +691,45 @@ paths:
       responses:
         '200': { description: Current order detail }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/customers/{customerId}/accounts/{accountId}/orders/{orderId}/diagnostic-snapshot:
+    get:
+      tags: [Product orders]
+      x-implementation-status: implemented-m11-tasks-1-6
+      operationId: getOrderDiagnosticSnapshot
+      summary: Read a revision-bound, customer/account-scoped order evidence snapshot
+      description: Read-only task, attempt, fallout, historical reservation and staged profile evidence. Current resource availability is not historical proof. Requires the ordinary service credential and CSR session.
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: customerId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: accountId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+        - name: revision
+          in: query
+          required: true
+          schema: { type: integer, format: int64, minimum: 1 }
+      responses:
+        '200':
+          description: Evidence from the requested current order revision.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/OrderDiagnosticSnapshot' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
   /api/customers/validate:
     post:
       tags: [Registration drafts]
@@ -1261,6 +1300,89 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    OrderDiagnosticSnapshot:
+      type: object
+      required: [id, customerId, accountId, orderRef, version, status, tasks, attempts, fallout, reservations, billingProfiles, serviceProfiles]
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        orderRef: { type: string, pattern: '^ORD-[0-9]{6,}$' }
+        version: { type: integer, format: int64, minimum: 1 }
+        status: { type: string, enum: [ACKNOWLEDGED, IN_PROGRESS, HELD, FAILED, COMPLETED] }
+        tasks:
+          type: array
+          maxItems: 32
+          items: { $ref: '#/components/schemas/OrderDiagnosticTask' }
+        attempts:
+          type: array
+          maxItems: 96
+          items: { $ref: '#/components/schemas/OrderDiagnosticAttempt' }
+        fallout:
+          type: array
+          maxItems: 32
+          items: { $ref: '#/components/schemas/OrderDiagnosticFallout' }
+        reservations:
+          type: array
+          maxItems: 16
+          items: { $ref: '#/components/schemas/OrderDiagnosticReservation' }
+        billingProfiles:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/OrderDiagnosticStage' }
+        serviceProfiles:
+          type: array
+          maxItems: 4
+          items: { $ref: '#/components/schemas/OrderDiagnosticStage' }
+    OrderDiagnosticTask:
+      type: object
+      required: [id, taskKey, taskType, lineKey, state, version, prerequisites]
+      properties:
+        id: { type: string, format: uuid }
+        taskKey: { type: string }
+        taskType: { type: string }
+        lineKey: { type: [string, 'null'] }
+        state: { type: string, enum: [PENDING, RUNNING, SUCCEEDED, BLOCKED, FAILED, SKIPPED] }
+        version: { type: integer, format: int64 }
+        prerequisites: { type: array, items: { type: string, format: uuid } }
+    OrderDiagnosticAttempt:
+      type: object
+      required: [taskId, attemptNo, outcome, reasonCode, startedAt, endedAt]
+      properties:
+        taskId: { type: string, format: uuid }
+        attemptNo: { type: integer, minimum: 1, maximum: 3 }
+        outcome: { type: string, enum: [RUNNING, SUCCEEDED, BUSINESS_BLOCKED, BUSINESS_FAILED, ABANDONED] }
+        reasonCode: { type: [string, 'null'] }
+        startedAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+    OrderDiagnosticFallout:
+      type: object
+      required: [taskId, reasonCode, evidenceRef, occurredAt]
+      properties:
+        taskId: { type: string, format: uuid }
+        reasonCode: { type: string }
+        evidenceRef: { type: string, pattern: '^EVD-[0-9a-f-]{36}$' }
+        occurredAt: { type: string, format: date-time }
+    OrderDiagnosticReservation:
+      type: object
+      required: [id, lineKey, resourceType, state, resourceRef, createdAt, expiresAt, endedAt]
+      properties:
+        id: { type: string, format: uuid }
+        lineKey: { type: string }
+        resourceType: { type: string, enum: [SIM, MSISDN] }
+        state: { type: string, enum: [HELD, ASSIGNED, RELEASED, EXPIRED] }
+        resourceRef: { type: string }
+        createdAt: { type: string, format: date-time }
+        expiresAt: { type: string, format: date-time }
+        endedAt: { type: [string, 'null'], format: date-time }
+    OrderDiagnosticStage:
+      type: object
+      required: [lineKey, state, createdAt, activatedAt]
+      properties:
+        lineKey: { type: string }
+        state: { type: string, enum: [STAGED, ACTIVE, FAILED] }
+        createdAt: { type: [string, 'null'], format: date-time }
+        activatedAt: { type: [string, 'null'], format: date-time }
     FulfillmentClaim:
       type: object
       required: [state, orderId, taskId, attemptId, claimToken, taskKey, taskType, lineKey, taskVersion, attemptNo, leaseUntil]

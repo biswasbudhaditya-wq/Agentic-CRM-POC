@@ -34,12 +34,15 @@ def classify(path: str) -> tuple[str, str] | None:
         return "draft_action", "MANUAL"
     if path.startswith("/api/billing-investigations"):
         return "billing_investigation", "AI"
+    if path.startswith("/api/order-investigations"):
+        return "order_investigation", "UNSPECIFIED"
     if path.startswith("/api/drafts/") and path.endswith(("/confirm", "/duplicate-review")):
         return "trusted_registration", "MANUAL"
     return None
 
 
-def record(path: str, method: str, trace: str, started: float, status: int | None) -> None:
+def record(path: str, method: str, trace: str, started: float, status: int | None,
+           assigned_mode: str | None = None, actual_mode: str | None = None) -> None:
     classification = classify(path)
     if classification is None:
         return
@@ -48,8 +51,8 @@ def record(path: str, method: str, trace: str, started: float, status: int | Non
         "operation": operation,
         "method": method,
         "eventType": "STARTED" if status is None else "COMPLETED",
-        "assignedMode": mode,
-        "actualMode": mode,
+        "assignedMode": assigned_mode or mode,
+        "actualMode": actual_mode or mode,
         "outcome": "STARTED" if status is None else ("SUCCEEDED" if status < 400 else "FAILED"),
         "statusCode": status,
         "durationMs": None if status is None else round((monotonic() - started) * 1000, 2),

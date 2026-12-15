@@ -14,6 +14,7 @@ from .config import Settings
 from .interaction_telemetry import record as record_interaction
 from .crm_client import AccountOutcomeUnknown, ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
 from .ollama_client import ModelInvalidResponse, ModelUnavailable, OllamaClient
+from .order_investigation import OrderInvestigationError, OrderInvestigations
 from .product_advisor import AdvisorError, ProductAdvisor
 from .sessions import SESSION_COOKIE, SessionStore
 from .tools import InvalidToolCall, canonical_uuid
@@ -152,6 +153,19 @@ class OrderConfirmRequest(BaseModel):
     transaction_id: str = Field(alias="transactionId")
 
 
+class OrderInvestigationStart(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    order_id: str = Field(alias="orderId")
+    mode: Literal["AGENTIC", "DETERMINISTIC"]
+
+
+class OrderInvestigationRestart(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    version: int = Field(ge=1)
+
+
 class AgentError(Exception):
     def __init__(self, status: int, code: str, message: str):
         self.status = status
@@ -183,6 +197,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     billing = BillingInvestigations(BillingCrmClient(settings.core_crm_base_url, settings.billing_read_token), model,
                                     choose_follow_up=choose_billing_follow_up)
     advisor = ProductAdvisor(crm, model)
+    order_investigations = OrderInvestigations(crm, model)
 
     @app.middleware("http")
     async def set_correlation_id(request: Request, call_next):
@@ -198,15 +213,19 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
         if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace",
                                         "/api/catalog/", "/api/product-matches", "/api/product-advisories",
                                         "/api/quote-preview", "/api/quotes", "/api/product-orders",
-                                        "/api/order-transactions", "/api/manual/customers", "/api/resources")):
+                                        "/api/order-transactions", "/api/order-investigations",
+                                        "/api/manual/customers", "/api/resources")):
             response.headers["Cache-Control"] = "no-store"
-        record_interaction(request.url.path, request.method, request.state.correlation_id, started, response.status_code)
+        record_interaction(request.url.path, request.method, request.state.correlation_id, started,
+                           response.status_code, getattr(request.state, "assigned_mode", None),
+                           getattr(request.state, "actual_mode", None))
         return response
 
     @app.exception_handler(AgentError)
     @app.exception_handler(InvestigationError)
     @app.exception_handler(AdvisorError)
-    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError):
+    @app.exception_handler(OrderInvestigationError)
+    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError | OrderInvestigationError):
         return JSONResponse(status_code=error.status, content={
             "code": error.code,
             "message": error.message,
@@ -690,6 +709,39 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                 raise AgentError(404, "RESOURCE_NOT_FOUND", "Order not found in this workspace.")
             return JSONResponse(status_code=status, content=payload)
 
+    @app.post("/api/order-investigations", summary="Diagnose a scoped order without business writes")
+    def start_order_investigation(body: OrderInvestigationStart, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        order_id = str(resource_uuid(body.order_id))
+        with session.lock:
+            result = order_investigations.start(session, order_id, body.mode, body.context_version,
+                                                request.state.correlation_id)
+            request.state.assigned_mode = body.mode
+            request.state.actual_mode = result["executionMode"]
+            return result
+
+    @app.get("/api/order-investigations/{run_id}", summary="Read a current order diagnosis")
+    def get_order_investigation(run_id: str, request: Request) -> dict:
+        session = require_session(request)
+        with session.lock:
+            result = order_investigations.get(session, str(resource_uuid(run_id)),
+                                              request.state.correlation_id)
+            request.state.assigned_mode = result["mode"]
+            request.state.actual_mode = result["executionMode"]
+            return result
+
+    @app.post("/api/order-investigations/{run_id}/restart", summary="Restart after a changed order revision")
+    def restart_order_investigation(run_id: str, body: OrderInvestigationRestart, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        with session.lock:
+            result = order_investigations.restart(session, str(resource_uuid(run_id)), body.version,
+                                                  body.context_version, request.state.correlation_id)
+            request.state.assigned_mode = result["mode"]
+            request.state.actual_mode = result["executionMode"]
+            return result
+
     @app.get("/api/manual/customers/{id}", summary="Read a customer selected from this session's results")
     def manual_customer(id: str, request: Request) -> JSONResponse:
         session = require_session(request)
@@ -807,6 +859,7 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             session.active_quote = None
             session.advisory = None
             session.active_order = None
+            session.order_investigation = None
             session.selection_epoch += 1
             return session.workspace()
 

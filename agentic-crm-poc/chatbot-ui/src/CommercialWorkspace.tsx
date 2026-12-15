@@ -3,6 +3,7 @@ import { AgentRequestError } from './agentApi';
 import { createQuote, getQuote, matchProducts, previewQuote, type Candidate, type MatchResult,
   type Needs, type Price, type Quote } from './commercialApi';
 import type { WorkspaceContext } from './workspaceApi';
+import { wholeGb } from './wholeGb';
 
 type Props = { workspace: WorkspaceContext | null; active: boolean; quoteId: string | null;
   onQuote: (quote: Quote) => void; onSelectCustomer: () => void; onExpired: (error: AgentRequestError) => void;
@@ -83,14 +84,14 @@ export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSel
   async function runMatch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (staticMode || !workspace?.customer || !workspace.account || !active || busy) return;
-    if (!amount.test(budget) || !basis || lines.some((line) => !/^\d{1,4}$/.test(line.data)) ||
+    if (!amount.test(budget) || !basis || lines.some((line) => wholeGb(line.data) === null) ||
         roaming && (!/^\d{1,3}$/.test(roamingDays) || !/^\d{1,3}$/.test(roamingData))) {
-      setError(new AgentRequestError('Confirm the gross budget, basis and data GB for every line.', 400)); return;
+      setError(new AgentRequestError('Enter a gross budget with two decimal places, choose its period, and enter whole GB for each line (for example, 30 or 30.00).', 400)); return;
     }
     const needs: Needs = { version, connectionType: workspace.account.type,
       budget: { amount: budget, basis, hard: true }, allowSharedData: shared,
       guaranteedLineQuotaRequired: quota, lines: lines.map((line, index) => ({
-        lineKey: `L${index + 1}`, dataGb: { value: Number(line.data), hard: true },
+        lineKey: `L${index + 1}`, dataGb: { value: wholeGb(line.data)!, hard: true },
         ...(line.ott !== 'ANY' ? { ott: { value: line.ott, hard: true } } : {}),
         ...(roaming ? { roaming: { required: true, zone: 'DEMO_A' as const,
           days: Number(roamingDays), dataGb: Number(roamingData), hard: true } } : {}),
@@ -159,7 +160,7 @@ export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSel
             { length: Number(event.target.value) }, (_, index) => lines[index] ?? blankLine())))}>
             {[1, 2, 3, 4].map((count) => <option key={count} value={count}>{count}</option>)}</select></label></div>
         <div className="p3-commercial-lines">{lines.map((line, index) => <fieldset key={index}><legend>Line {index + 1}</legend>
-          <label>Required data GB<input value={line.data} inputMode="numeric" placeholder="60"
+          <label>Required data GB (whole GB)<input value={line.data} inputMode="decimal" placeholder="60"
             onChange={(event) => setLine(index, 'data', event.target.value)} required /></label>
           <label>OTT requirement<select value={line.ott} onChange={(event) => setLine(index, 'ott', event.target.value)}>
             <option value="ANY">No preference</option><option value="NONE">No OTT</option>

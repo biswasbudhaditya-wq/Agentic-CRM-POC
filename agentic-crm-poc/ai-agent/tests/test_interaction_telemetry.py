@@ -26,3 +26,14 @@ class InteractionTelemetryTests(TestCase):
         event = json.loads(captured.records[0].getMessage())
         self.assertEqual((event["eventType"], event["outcome"], event["statusCode"], event["durationMs"]),
                          ("STARTED", "STARTED", None, None))
+
+    def test_order_diagnosis_records_fallback_without_order_reference(self):
+        self.assertEqual(classify("/api/order-investigations/opaque-run"),
+                         ("order_investigation", "UNSPECIFIED"))
+        with self.assertLogs("uvicorn.error.crm_interactions", level="INFO") as captured:
+            record("/api/order-investigations/opaque-run", "POST", "trace", monotonic(), 200,
+                   "AGENTIC", "DETERMINISTIC_FALLBACK")
+        event = json.loads(captured.records[0].getMessage())
+        self.assertEqual((event["assignedMode"], event["actualMode"]),
+                         ("AGENTIC", "DETERMINISTIC_FALLBACK"))
+        self.assertNotIn("opaque-run", captured.output[0])

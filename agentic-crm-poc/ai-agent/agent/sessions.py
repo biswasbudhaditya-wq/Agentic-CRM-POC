@@ -9,6 +9,7 @@ from uuid import UUID
 if TYPE_CHECKING:
     from .billing_investigation import Investigation
     from .product_advisor import AdvisoryRun
+    from .order_investigation import Run as OrderInvestigationRun
 
 SESSION_COOKIE = "crm_session"
 
@@ -35,6 +36,7 @@ class CsrSession:
     active_order: dict | None = field(default=None, repr=False)
     order_submission_requests: dict[str, tuple[str, int, str, str, str]] = field(default_factory=dict, repr=False)
     order_review_authorized_quote_id: str | None = field(default=None, repr=False)
+    order_investigation: "OrderInvestigationRun | None" = field(default=None, repr=False)
 
     def set_customer_selection(self, customer_id: UUID | None, detail: dict | None = None):
         """Update the workspace selection while the caller holds the session lock."""
@@ -45,6 +47,7 @@ class CsrSession:
         self.active_quote = None
         self.advisory = None
         self.active_order = None
+        self.order_investigation = None
         self.selected_customer_summary = (
             {key: detail[key] for key in ("id", "customerRef", "fullName", "mobileMasked") if key in detail}
             if detail is not None else None

@@ -116,6 +116,10 @@ class CrmClient(_CrmTransport):
     def get_order(self, customer_id, order_id, session, trace):
         return self._request("GET", f"/customers/{customer_id}/orders/{order_id}", session, trace)
 
+    def get_order_diagnostic(self, customer_id, account_id, order_id, revision, session, trace):
+        return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}/orders/{order_id}"
+                             f"/diagnostic-snapshot?" + urlencode({"revision": revision}), session, trace)
+
     def get_order_transaction(self, transaction_id, session, trace):
         return self._request("GET", f"/order-transactions/{transaction_id}", session, trace)
 

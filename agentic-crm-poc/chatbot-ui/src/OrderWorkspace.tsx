@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AgentRequestError } from './agentApi';
 import { getQuote, type Quote } from './commercialApi';
 import { PriceView } from './CommercialWorkspace';
+import { OrderDiagnosisPanel } from './OrderDiagnosisPanel';
 import { clearPendingOrder, confirmOrder, getOrder, getOrderTransaction, listOrders,
   readPendingOrder, savePendingOrder, type OrderDetail, type OrderResult,
   type OrderSummary, type PendingOrder } from './orderApi';
@@ -169,7 +170,11 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
         <h3>Status history</h3><ol>{detail.history.map((event) => <li key={event.sequence}>
           {event.newStatus} · {event.reasonCode} · {new Date(event.occurredAt).toLocaleString()}
         </li>)}</ol>
-        {detail.status !== 'COMPLETED' && <p>No product or service is active from this order.</p>}</>}
+        {detail.status !== 'COMPLETED' && <p>No product or service is active from this order.</p>}
+        <OrderDiagnosisPanel detail={detail} workspace={workspace} active={active}
+          onExpired={onExpired} onOrderRefresh={(latest) => {
+            if (currentScope.current === scope && orderId === latest.id) setDetail(latest);
+          }} /></>}
     </div>}
   </section>;
 }
