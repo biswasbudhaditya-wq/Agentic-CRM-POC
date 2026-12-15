@@ -13,7 +13,10 @@ export type OrderDetail = OrderSummary & { quoteRef: string; customerId: string;
   items: { lineKey: string; componentKey: string; role: string; offeringId: string;
     quantity: number; status: string }[]; tasks: OrderTask[];
   history: { sequence: number; oldStatus: string | null; newStatus: string;
-    reasonCode: string; occurredAt: string }[] };
+    reasonCode: string; occurredAt: string }[];
+  attempts: { taskId: string; attemptNo: number; outcome: string; reasonCode: string | null;
+    startedAt: string; endedAt: string | null }[];
+  fallout: { taskId: string; reasonCode: string; evidenceRef: string; occurredAt: string }[] };
 export type PendingOrder = { contextVersion: number; quoteId: string; quoteVersion: number;
   transactionId: string; key: string; customerId: string; accountId: string };
 const storageKey = 'crm.pending-order';
@@ -76,6 +79,7 @@ export async function getOrder(id: string): Promise<OrderDetail> {
   if (isRecord(value) && value.id === id && isUuid(value.customerId) && isUuid(value.accountId) &&
       typeof value.orderRef === 'string' && typeof value.status === 'string' &&
       isRecord(value.configuration) && isRecord(value.price) && Array.isArray(value.items) &&
-      Array.isArray(value.tasks) && Array.isArray(value.history)) return value as OrderDetail;
+      Array.isArray(value.tasks) && Array.isArray(value.history) && Array.isArray(value.attempts) &&
+      Array.isArray(value.fallout)) return value as OrderDetail;
   throw new AgentRequestError('The order details returned invalid data.', 502);
 }

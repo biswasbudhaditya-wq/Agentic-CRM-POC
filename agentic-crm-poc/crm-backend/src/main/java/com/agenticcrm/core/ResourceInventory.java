@@ -39,8 +39,7 @@ class ResourceInventory {
     @Transactional
     public ReservationResult reserve(UUID orderId, String lineKey, String owner) {
         Scope order = order(orderId, owner);
-        if (!"ACKNOWLEDGED".equals(order.status()) && !"IN_PROGRESS".equals(order.status())
-                && !"HELD".equals(order.status())) {
+        if (!"ACKNOWLEDGED".equals(order.status()) && !"IN_PROGRESS".equals(order.status())) {
             throw failure(HttpStatus.CONFLICT, "ORDER_NOT_RESERVABLE", "This order cannot reserve resources.");
         }
         if (!Boolean.TRUE.equals(jdbc.queryForObject("""

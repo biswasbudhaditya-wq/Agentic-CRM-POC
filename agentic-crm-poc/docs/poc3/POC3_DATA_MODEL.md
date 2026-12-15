@@ -119,7 +119,8 @@ Proposed isolated schema `poc3_eval`: evaluation_runs(run_id, scenario_id, mode,
 | V005 | Quote/items/price snapshots | Scope, immutable reviewed price and expiry |
 | V006 | Inventory relationships/groups | No orphan/cycle, same scope, active base uniqueness |
 | V007 | Order/items/transaction and initial tasks/dependencies | Atomic acceptance, DAG and idempotent replay |
-| V008 | Resources/service profiles | Concurrent reserve/assign, no double allocation |
-| V009 | Executor attempts/fallout | Restart and atomic effects/completion |
+| V008 | Resources; V008_1 numeric fictional identifiers | Concurrent reserve/assign, no double allocation |
+| V009 | Executor attempts/fallout and staged service/billing profile tables | Restart and atomic effects/completion; stage writes gated until M10 tasks 4–6 |
+| V009_1 | Fulfilment effect/activation grants and claimed-task guards | Disposable effect, failure, lease and family activation checks; owner-authorized live application after backup on 15 December 2026 |
 | V010 | Evaluation | Separate role, sanitized fields and reproducibility |
 Verify numbering and actual DDL first. No destructive edits of old migrations or seeded invoices. Run fresh install and upgrade from disposable copy, independently verify active JDBC bindings before writes, preflight backups, transactional migrations where supported, and documented restore rehearsal. Keep P2 invoice snapshots independent of current operational inventory; no fabricated links. Index scoped account/customer, parent/child, order status/task lease, resource lookup and quote expiry. Inspect query plans on synthetic data. Regression: legacy default projections; multi-account selection; wrong-owner IDs; orphan and duplicate base rejection; same-key concurrent order; stale quote; resource conflict; held order no active product; exact invoice reconciliation. Review comparison fingerprint defect before formal billing evaluation. Physical DDL and trigger mechanics require repository inspection/approval.

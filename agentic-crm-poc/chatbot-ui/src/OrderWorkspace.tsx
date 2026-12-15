@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AgentRequestError } from './agentApi';
 import { getQuote, type Quote } from './commercialApi';
 import { PriceView } from './CommercialWorkspace';
@@ -23,6 +23,8 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
   const [notice, setNotice] = useState('');
   const [clock, setClock] = useState(Date.now);
   const scope = `${workspace?.customer?.id ?? ''}:${workspace?.account?.id ?? ''}`;
+  const currentScope = useRef(scope);
+  currentScope.current = scope;
 
   function fail(cause: unknown) {
     const problem = cause instanceof AgentRequestError ? cause : new AgentRequestError('Order request failed.', 0);
@@ -89,16 +91,30 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
       } else fail(cause);
     } finally { setBusy(''); }
   }
+  async function refresh() {
+    if (!active || !orderId || busy) return;
+    setBusy('Refreshing order'); setError(null);
+    try {
+      const latest = await getOrder(orderId);
+      if (currentScope.current === scope && latest.customerId === workspace?.customer?.id &&
+          latest.accountId === workspace?.account?.id)
+        setDetail(latest);
+    } catch (cause) { fail(cause); }
+    finally { setBusy(''); }
+  }
   const owned = !!quote && !!workspace?.customer && !!workspace.account &&
     quote.customerId === workspace.customer.id && quote.accountId === workspace.account.id;
   const expired = !!quote && (quote.status === 'EXPIRED' ||
     Number.isFinite(Date.parse(quote.expiresAt)) && Date.parse(quote.expiresAt) <= clock);
   const pendingInScope = pending?.customerId === workspace?.customer?.id &&
     pending?.accountId === workspace?.account?.id;
+  const showNotice = notice && !(orderId && detail &&
+    ['COMPLETED', 'HELD', 'FAILED'].includes(detail.status) &&
+    notice.startsWith(`Order ${detail.orderRef} acknowledged.`));
   return <section className="p3-order" aria-label="Product orders">
     {error && <div className="p3-catalog-alert" role="alert">{error.message}
       {error.correlationId && <small>Reference: {error.correlationId}</small>}</div>}
-    {notice && <p className="p3-catalog-alert" role="status">{notice}</p>}
+    {showNotice && <p className="p3-catalog-alert" role="status">{notice}</p>}
     {pending && <div className="p3-card p3-order-recovery"><h2>Order confirmation to verify</h2>
       <p>Transaction {pending.transactionId}. Keep this browser session and the saved request.</p>
       {!pendingInScope && <p>Select the original customer and account before recovery.</p>}
@@ -131,6 +147,8 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
           }}>Load more</button>}</> : <p>No product orders are recorded for this account.</p>}</div>}
     {orderId && <div className="p3-card p3-order-detail"><p className="p3-eyebrow">ORDER STATUS</p>
       <h2>{detail?.orderRef ?? 'Loading order…'}</h2>
+      <button type="button" className="p3-secondary" disabled={!active || !!busy}
+        onClick={() => void refresh()}>Refresh status</button>
       {detail && <><p><strong>{detail.status}</strong> · submitted {new Date(detail.submittedAt).toLocaleString()}</p>
         <p>From quote {detail.quoteRef} · catalog {detail.catalogRevision}</p>
         <PriceView price={detail.price} />
@@ -141,8 +159,17 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
           ['VALIDATE', 'RESERVE_MSISDN', 'RESERVE_SIM', 'BILLING_SETUP', 'SERVICE_SETUP', 'ACTIVATE'].indexOf(b.taskType) ||
           (a.lineKey ?? '').localeCompare(b.lineKey ?? '')).map((task) => <li key={task.id}>
           <strong>{task.taskType.replaceAll('_', ' ')}</strong>{task.lineKey ? ` · ${task.lineKey}` : ''} — {task.state}
-          {task.prerequisites.length > 0 && <small> · waiting for {task.prerequisites.length} task(s)</small>}</li>)}</ol>
-        <p>These tasks are pending. No product or service is active from this order yet.</p></>}
+          {task.state === 'PENDING' && task.prerequisites.length > 0 &&
+            <small> · depends on {task.prerequisites.length} task(s)</small>}
+          {detail.attempts.filter((attempt) => attempt.taskId === task.id).map((attempt) =>
+            <small key={attempt.attemptNo}> · attempt {attempt.attemptNo}: {attempt.outcome}
+              {attempt.reasonCode ? ` (${attempt.reasonCode})` : ''}</small>)}</li>)}</ol>
+        {detail.fallout.length > 0 && <><h3>Recorded fallout</h3><ul>{detail.fallout.map((event) =>
+          <li key={event.evidenceRef}>{event.reasonCode} · {event.evidenceRef}</li>)}</ul></>}
+        <h3>Status history</h3><ol>{detail.history.map((event) => <li key={event.sequence}>
+          {event.newStatus} · {event.reasonCode} · {new Date(event.occurredAt).toLocaleString()}
+        </li>)}</ol>
+        {detail.status !== 'COMPLETED' && <p>No product or service is active from this order.</p>}</>}
     </div>}
   </section>;
 }

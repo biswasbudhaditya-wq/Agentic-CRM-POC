@@ -201,6 +201,88 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (process.argv[2] === '--poc3-m10-restart-race') {
+    assert.equal(process.argv.length, 3);
+    env.CRM_FULFILLMENT_ENABLED = 'true';
+    await withCore('poc3_m10_restart_race', async ({ db, settings, psql, children, core }) => {
+      psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+        '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql',
+        '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql',
+        '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+        '-f', 'database/seed/seed_poc3_resources.sql',
+        '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+        '-f', 'database/migrations/V009__create_fulfillment_execution.sql',
+        '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql']);
+      const { verifyRestartAndRace } = await import('./poc3-m10-restart-race.mjs');
+      try { await verifyRestartAndRace({ db, settings, core, children, stop, start, java, sql }); }
+      catch (error) { console.error(core.log.slice(-12000)); throw error; }
+    }, { onCleanup: ({ databaseRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && servicesStopped);
+      console.log('P3-M10 restart/race disposable database and Core cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m10-fulfillment') {
+    assert.equal(process.argv.length, 3);
+    env.CRM_FULFILLMENT_ENABLED = 'true';
+    for (const [prefix, billing] of [['poc3_m10_flow_family', false],
+      ['poc3_m10_flow_partial', false], ['poc3_m10_flow_fault', false],
+      ['poc3_m10_flow_limit', false], ['poc3_m10_flow_expiry', false],
+      ['poc3_m10_flow', false], ['poc3_m10_flow_upgrade', true]]
+      .filter(([prefix]) => !process.env.CRM_M10_ONLY ||
+        prefix.endsWith('_' + process.env.CRM_M10_ONLY))) {
+      await withCore(prefix, async ({ settings, psql, core }) => {
+        psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+          '-f', 'database/seed/seed_poc3_catalog.sql',
+          '-f', 'database/migrations/V005__create_quotes.sql',
+          '-f', 'database/migrations/V006__create_product_inventory.sql',
+          '-f', 'database/migrations/V007__create_product_orders.sql',
+          '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+          '-f', 'database/seed/seed_poc3_resources.sql',
+          '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+          '-f', 'database/migrations/V009__create_fulfillment_execution.sql',
+          '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql']);
+        try { await test('poc3-m10-fulfillment', {
+          ...settings, CRM_M10_SCENARIO: prefix.endsWith('_family') ? 'family'
+            : prefix.endsWith('_partial') ? 'partial' : prefix.endsWith('_fault') ? 'fault'
+              : prefix.endsWith('_limit') ? 'limit' : prefix.endsWith('_expiry') ? 'expiry' : 'pool',
+        }); }
+        catch (error) { console.error(core.log.slice(-12000)); throw error; }
+      }, { billing, onCleanup: ({ databaseRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && servicesStopped);
+        console.log('P3-M10 ' + prefix + ' disposable database and Core cleaned up.');
+      } });
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m10-claim') {
+    assert.equal(process.argv.length, 3);
+    for (const [prefix, billing] of [['poc3_m10_claim', false], ['poc3_m10_upgrade', true]]) {
+      await withCore(prefix, async ({ db, settings, psql, core }) => {
+        psql(['-1', '-f', 'database/migrations/V004__create_product_catalog.sql',
+          '-f', 'database/seed/seed_poc3_catalog.sql',
+          '-f', 'database/migrations/V005__create_quotes.sql',
+          '-f', 'database/migrations/V006__create_product_inventory.sql',
+          '-f', 'database/migrations/V007__create_product_orders.sql',
+          '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+          '-f', 'database/seed/seed_poc3_resources.sql',
+          '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+          '-f', 'database/migrations/V009__create_fulfillment_execution.sql']);
+        try { await test('poc3-m10-claim', settings); }
+        catch (error) { console.error(core.log.slice(-8000)); throw error; }
+        assert.equal(sql(db, `SELECT (SELECT count(*) FROM product_inventory),
+          (SELECT count(*) FROM resource_reservations),(SELECT count(*) FROM resource_assignments),
+          (SELECT count(*) FROM service_inventory),(SELECT count(*) FROM synthetic_billing_profiles)`),
+          '0|0|0|0|0');
+      }, { billing, onCleanup: ({ databaseRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && servicesStopped);
+        console.log('P3-M10 ' + prefix + ' disposable database and Core cleaned up.');
+      } });
+    }
+    return;
+  }
   if (process.argv[2] === '--poc3-m9-resources') {
     assert.equal(process.argv.length, 3);
     await withCore('poc3_m9_resources', async ({ db, settings, psql, children, core }) => {

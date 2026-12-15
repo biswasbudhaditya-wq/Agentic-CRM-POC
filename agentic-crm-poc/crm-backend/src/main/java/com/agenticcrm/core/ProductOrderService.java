@@ -176,10 +176,29 @@ class ProductOrderService {
                 """, Map.of("order", order), (row, index) -> new OrderHistory(row.getInt("sequence"),
                     row.getString("old_status"), row.getString("new_status"),
                     row.getString("reason_code"), row.getTimestamp("occurred_at").toInstant()));
+        boolean executionSchema = Boolean.TRUE.equals(jdbc.queryForObject(
+                "SELECT to_regclass('public.fulfillment_attempts') IS NOT NULL",
+                Map.of(), Boolean.class));
+        List<OrderAttempt> attempts = executionSchema ? jdbc.query("""
+                SELECT task_id,attempt_no,outcome,reason_code,started_at,ended_at
+                FROM fulfillment_attempts WHERE order_id=:order ORDER BY started_at,id
+                """, Map.of("order", order), (row, index) -> new OrderAttempt(
+                    row.getObject("task_id", UUID.class), row.getInt("attempt_no"),
+                    row.getString("outcome"), row.getString("reason_code"),
+                    row.getTimestamp("started_at").toInstant(),
+                    row.getTimestamp("ended_at") == null ? null : row.getTimestamp("ended_at").toInstant()))
+                : List.of();
+        List<OrderFallout> fallout = executionSchema ? jdbc.query("""
+                SELECT task_id,reason_code,evidence_ref,occurred_at
+                FROM order_fallout_events WHERE order_id=:order ORDER BY occurred_at,id
+                """, Map.of("order", order), (row, index) -> new OrderFallout(
+                    row.getObject("task_id", UUID.class), row.getString("reason_code"),
+                    row.getString("evidence_ref"), row.getTimestamp("occurred_at").toInstant()))
+                : List.of();
         return new OrderDetail(head.id(), head.orderRef(), head.quoteId(), head.quoteRef(),
                 head.customerId(), head.accountId(), head.status(), head.version(), head.submittedAt(),
                 head.catalogRevision(), head.configurationDigest(), head.configuration(), head.price(),
-                items, tasks, history);
+                items, tasks, history, attempts, fallout);
     }
 
     @Transactional(readOnly = true)
@@ -393,10 +412,13 @@ class ProductOrderService {
     record OrderTask(UUID id, String taskKey, String taskType, String lineKey, String state, long version,
             List<UUID> prerequisites) {}
     record OrderHistory(int sequence, String oldStatus, String newStatus, String reasonCode, Instant occurredAt) {}
+    record OrderAttempt(UUID taskId, int attemptNo, String outcome, String reasonCode,
+            Instant startedAt, Instant endedAt) {}
+    record OrderFallout(UUID taskId, String reasonCode, String evidenceRef, Instant occurredAt) {}
     record OrderDetail(UUID id, String orderRef, UUID quoteId, String quoteRef, UUID customerId, UUID accountId,
             String status, long version, Instant submittedAt, String catalogRevision, String configurationDigest,
             JsonNode configuration, JsonNode price, List<OrderItem> items, List<OrderTask> tasks,
-            List<OrderHistory> history) {}
+            List<OrderHistory> history, List<OrderAttempt> attempts, List<OrderFallout> fallout) {}
     private record OrderHead(UUID id, String orderRef, UUID quoteId, String status, long version,
             Instant submittedAt, UUID customerId, UUID accountId, String quoteRef, String catalogRevision,
             String configurationDigest, JsonNode configuration, JsonNode price) {}

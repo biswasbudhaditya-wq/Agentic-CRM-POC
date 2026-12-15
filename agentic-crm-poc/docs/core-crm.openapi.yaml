@@ -23,6 +23,8 @@ tags:
     description: Account-scoped reads from the common operational product inventory.
   - name: Resources
     description: Fictional SIM and MSISDN inventory; allocation remains internal.
+  - name: Fulfilment
+    description: Trusted Core-only deterministic task execution; no gateway/model route.
   - name: Registration drafts
     description: Draft validation, editing, and duplicate review.
   - name: Transactions
@@ -379,6 +381,31 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/internal/orders/{orderId}/claim-task:
+    post:
+      tags: [Fulfilment]
+      x-implementation-status: implemented-m10-task-3
+      operationId: claimEligibleFulfillmentTask
+      summary: Claim one eligible persisted task for an owned order
+      description: Internal trusted action only. No scheduler or business effect is active in M10 tasks 1–3; do not invoke on live orders yet.
+      security:
+        - TrustedActionBearer: []
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - name: orderId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Claim or no eligible task, content: { application/json: { schema: { $ref: '#/components/schemas/FulfillmentClaim' } } } }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
   /api/customers/{customerId}/accounts/{accountId}/subscriptions:
     get:
       tags: [Subscriptions]
@@ -608,9 +635,9 @@ paths:
   /api/product-orders/{orderId}:
     get:
       tags: [Product orders]
-      x-implementation-status: implemented-m8
+      x-implementation-status: implemented-m10
       operationId: getOwnedProductOrder
-      summary: Read current order, items, pending tasks and history for owning session
+      summary: Read current order, items, tasks, attempts, fallout and history for owning session
       parameters:
         - $ref: '#/components/parameters/CsrSession'
         - name: orderId
@@ -618,7 +645,7 @@ paths:
           required: true
           schema: { type: string, format: uuid }
       responses:
-        '200': { description: Current order detail }
+        '200': { description: Current order detail with attempt and fallout arrays }
         '404': { $ref: '#/components/responses/NotFound' }
   /api/customers/{customerId}/accounts/{accountId}/orders:
     get:
@@ -1234,6 +1261,21 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    FulfillmentClaim:
+      type: object
+      required: [state, orderId, taskId, attemptId, claimToken, taskKey, taskType, lineKey, taskVersion, attemptNo, leaseUntil]
+      properties:
+        state: { type: string, enum: [CLAIMED, NO_ELIGIBLE_TASK] }
+        orderId: { type: [string, 'null'], format: uuid }
+        taskId: { type: [string, 'null'], format: uuid }
+        attemptId: { type: [string, 'null'], format: uuid }
+        claimToken: { type: [string, 'null'], format: uuid }
+        taskKey: { type: [string, 'null'] }
+        taskType: { type: [string, 'null'], enum: [VALIDATE, RESERVE_MSISDN, RESERVE_SIM, BILLING_SETUP, SERVICE_SETUP, ACTIVATE, null] }
+        lineKey: { type: [string, 'null'] }
+        taskVersion: { type: integer, format: int64 }
+        attemptNo: { type: integer }
+        leaseUntil: { type: [string, 'null'], format: date-time }
     SyntheticResourcePage:
       type: object
       required: [items, nextCursor]

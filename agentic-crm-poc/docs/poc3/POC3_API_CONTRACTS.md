@@ -36,6 +36,8 @@ Paths below include `/api`. UUID IDs; customer and billing account public refere
 | GET /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{invoiceId} | scoped finalized invoice and signed line items | billing read / 678 |
 Reservation and activation are internal domain service methods, not public mutation APIs. Resource read list not exposed to unrestricted AI. Existing P2 routes and response fields preserved; new comparison-revision protection proposed as additive contract, old clients retain behavior until approved migration. For new P3 investigations require revision on every follow-up; server computes fingerprint including invoice pair/line amounts and evidence version or snapshot, not only invoice ID. If mismatch, discard ledger and restart. No real invoice creation.
 
+P3-M10 tasks 1–3 add a Core-only trusted `POST /api/internal/orders/{orderId}/claim-task` operation. It requires the separate trusted action token and the order's originating CSR session, returns either `CLAIMED` with task/attempt IDs, random claim token, attempt number, task version and lease expiry or `NO_ELIGIBLE_TASK`, and is not proxied by FastAPI or available to model tools. V009 was separately authorized on the demo. Tasks 4–8 add a configuration-gated local worker after V009_1; the order detail adds `attempts[]` and `fallout[]` without changing existing fields. There is no generic public task-completion action.
+
 ## 4. DTO definitions
 | DTO | Fields / rules |
 |---|---|
@@ -52,7 +54,7 @@ Reservation and activation are internal domain service methods, not public mutat
 | SubmissionResult | transactionId, orderId, orderRef, quoteId, quoteVersion, status ACKNOWLEDGED, submittedAt |
 | Subscription | id, productRef, customerId, accountId, accountRef, status, version, offeringRef, catalogRevision, familyGroupRef nullable, familyMemberRole nullable, basePlan nullable, products[], activeFrom/activeTo nullable, agreedPrices. Each child includes id, productRef, role, offeringRef, catalogRevision, status, activeFrom/activeTo and agreedPrices. Resource links are deferred. |
 | OrderSummary | id, orderRef, customerId, accountId, status, version, submittedAt |
-| OrderDetail | OrderSummary fields plus quoteRef, immutable reviewed configuration/price, items[], completedAt nullable, status history |
+| OrderDetail | OrderSummary fields plus quoteRef, immutable reviewed configuration/price, items[], tasks[], attempts[], fallout[], status history |
 | Task | taskRef, lineKey nullable, type, state, prerequisites[], resultCode nullable, evidenceRefs[], updatedAt |
 | Fallout | falloutRef, taskRef, reasonCode, evidenceRefs[], occurredAt |
 | Evidence | ref, type, taskRef, orderRevision, reasonCode, typed safe facts, observedAt; no raw downstream payload |

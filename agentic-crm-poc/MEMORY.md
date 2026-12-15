@@ -1,9 +1,9 @@
 # Project Memory — PoC 3 handoff
 
-**Handoff date:** 14 December 2026
+**Handoff date:** 15 December 2026
 
-**Current milestone:** P3-M9 tasks 1–8 are implemented and author-verified. The owner separately authorized live V008, then requested full unmasked fictional resource identifiers. Additive V008_1 converted the live pool to 10-digit MSISDN / 15-digit SIM values after a second verified backup; fresh and upgrade disposable tests passed. The owner manually checked the corrected Resources screen, then explicitly authorized this M9 commit and push. Independent human review remains deferred. M10 owns expiry scheduling, assignment and activation and is not yet authorized.
-**Authority:** Current explicit owner decisions, approved contracts and AGENTS.md govern. The owner authorized M9 work, live V008, the numeric identifier change, and now one M9 commit/push. This does not authorize M10.
+**Current milestone:** P3-M9 was pushed at `f962ecd09e04105b56d9d2b91cb6e656834fc841`. The owner authorized P3-M10 tasks 1–8 and separately requested live V009 and V009_1. Tasks 4–8 implement a disabled-by-default local worker, deterministic effects, atomic single/family activation, failure cleanup and order attempt/fallout visibility. Disposable M10 scenarios, M8/M10 claim regressions, UI build and browser checks passed. Live V009/V009_1 applied after verified backups. With the worker enabled, one synthetic live order reached COMPLETED with six successful tasks, two active products, two assignments and zero fallout. A real JVM restart recovered a durable claim; a timed expiry race settled HELD with no partial activation on disposable data. The assistant-started Core server was later stopped at the owner's request. Independent human review remains deferred.
+**Authority:** Current explicit owner decisions, approved contracts and AGENTS.md govern. The owner authorized this M10 source commit and push on `poc3-development` after the live and disposable verification.
 
 The owner approved the six P3-M0 directions and deferred all seven PoC 2 findings to end-phase review. See [P3-M0 decision register](docs/poc3/P3_M0_DECISION_REGISTER.md). Branch `poc3-development` is at `78700072b416ae6c34f7cb4d7aab1f4a44f6b6b8` before M1 edits; four pre-existing untracked files must be preserved. The integrated runner is the only approved write-test entry point until an independently verified alternative exists.
 
