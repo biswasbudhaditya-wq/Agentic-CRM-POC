@@ -4,7 +4,7 @@ from uuid import UUID
 from time import sleep
 
 from agent.product_advisor import (ACTIVE_SECONDS, ADVISOR_TOOLS, AdvisorError, ProductAdvisor,
-                                   parse_proposal, question_for_needs, validate_needs)
+                                   guard_budget_basis, parse_proposal, question_for_needs, validate_needs)
 from agent.sessions import CsrSession
 
 
@@ -172,6 +172,45 @@ class ProductAdvisorTests(unittest.TestCase):
         self.assertEqual(result["status"], "INCONCLUSIVE")
         self.assertEqual(result["reason"], "ACTIVE_LIMIT_REACHED")
         self.assertEqual(result["needs"], {})
+
+    def test_extracted_budget_basis_remains_unconfirmed_and_unknown_requires_clarification(self):
+        for basis in ("RECURRING", "FIRST_PERIOD", "UNKNOWN"):
+            with self.subTest(basis=basis):
+                proposal = {"connectionType": "POSTPAID", "lineCount": 1, "dataGbByLine": [20],
+                            "ottTier": "UNKNOWN", "budgetBasis": basis, "budgetAmount": "500.00",
+                            "sharedDataAccepted": "UNKNOWN", "guaranteedLineQuota": "UNKNOWN",
+                            "spareDataPreferred": "UNKNOWN", "roamingRequired": "UNKNOWN",
+                            "roamingZone": "UNKNOWN", "needsChanged": False}
+                self.model.chat.return_value = {"role": "assistant", "tool_calls": [{"function": {
+                    "name": "submit_needs", "arguments": proposal}}]}
+                period = {"RECURRING": "per month", "FIRST_PERIOD": "first bill", "UNKNOWN": ""}[basis]
+                result = self.advisor.start(self.session, 3, "One line needs 20 GB, INR 500.00 " + period, None, "trace")
+                self.assertEqual(result["status"], "NEEDS_CLARIFICATION")
+                budget = result["needs"]["budget"]
+                self.assertEqual(budget["basis"] if budget else None, None if basis == "UNKNOWN" else basis)
+                if basis == "UNKNOWN":
+                    self.assertIn("gross budget", result["question"])
+                result = self.advisor.recommend(self.session, result["runId"], result["version"], 3, "trace")
+                self.assertEqual(result["status"], "NEEDS_CLARIFICATION")
+                self.crm.match_products.assert_not_called()
+
+    def test_budget_period_guard_rejects_missing_conflicting_and_wrong_model_basis(self):
+        for text, proposed, accepted in (
+                ("gross monthly cap 650", "RECURRING", "RECURRING"),
+                ("650 every 30 days", "RECURRING", "RECURRING"),
+                ("gross 30-day budget 650", "RECURRING", "RECURRING"),
+                ("first bill limit 650", "FIRST_PERIOD", "FIRST_PERIOD"),
+                ("upfront total 650", "FIRST_PERIOD", "FIRST_PERIOD"),
+                ("650 gross", "RECURRING", "UNKNOWN"),
+                ("monthly or first-period; undecided", "FIRST_PERIOD", "UNKNOWN"),
+                ("each month", "FIRST_PERIOD", "UNKNOWN"),
+                ("monthly", "UNKNOWN", "UNKNOWN")):
+            with self.subTest(text=text, proposed=proposed):
+                original = {"budgetBasis": proposed, "budgetAmount": "650.00"}
+                result = guard_budget_basis(original, text)
+                self.assertEqual(result["budgetBasis"], accepted)
+                self.assertEqual(result["budgetAmount"], "650.00")
+                self.assertEqual(original["budgetBasis"], proposed)
 
 
 if __name__ == "__main__":

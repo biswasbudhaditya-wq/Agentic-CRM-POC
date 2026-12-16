@@ -76,7 +76,7 @@ async function readTrace(agent, data) {
       const offset = line.indexOf('{"operation":');
       if (offset === -1) return [];
       const item = JSON.parse(line.slice(offset));
-      return item.correlationId === data.correlationId ? [item] : [];
+      return item.correlationId === data.correlationId && item.runId === data.runId ? [item] : [];
     });
     if (entries.some(({ operation }) => operation === 'billing_investigation')) break;
     await wait(30);
@@ -274,7 +274,8 @@ export async function verifySafeguards({ report, sql, psql, settings, startAgent
       await wait(2100);
       await call(base, `${billing}/${offer.runId}/selection`, result, { body: selection(offer), cookie,
         status: 401, code: 'SESSION_REQUIRED' });
-      assert.ok(!shortAgent.log.includes(result.requests.at(-1).correlationId));
+      assert.ok(!shortAgent.log.split('\n').some((line) => line.includes('"runId": "' + offer.runId + '"') &&
+        line.includes('"correlationId": "' + result.requests.at(-1).correlationId + '"')));
     });
     await check(report, sql, 'operational-log-sanitization', () => {
       assert.ok(!agent.log.includes(settings.CRM_BILLING_READ_TOKEN) && !agent.log.includes(promptMarker));

@@ -70,11 +70,25 @@ async function start(group, executable, args, settings, cwd, ready) {
   const child = spawn(executable, args, {
     cwd: join(root, cwd), env: settings, stdio: ['ignore', 'pipe', 'pipe'],
   });
-  const service = { child, log: '', error: null };
+  const service = { child, log: '', error: null, events: [], pendingLine: '' };
   child.once('error', (error) => { service.error = error; });
   group.push(child);
   for (const stream of [child.stdout, child.stderr]) {
-    stream.on('data', (chunk) => { service.log = (service.log + chunk).slice(-30000); });
+    stream.on('data', (chunk) => {
+      service.log = (service.log + chunk).slice(-30000);
+      if (!settings.CRM_TEST_CAPTURE_EVENTS) return;
+      const lines = (service.pendingLine + chunk.toString()).split('\n');
+      service.pendingLine = lines.pop();
+      for (const line of lines) {
+        const offset = line.indexOf('{"operation":');
+        if (offset < 0) continue;
+        try {
+          const item = JSON.parse(line.slice(offset));
+          if (typeof item.correlationId === 'string' && typeof item.operation === 'string')
+            service.events.push(item);
+        } catch { /* Do not let malformed logs alter the tested request. */ }
+      }
+    });
   }
   for (let retry = 0; retry < 100; retry += 1) {
     if (service.error) throw service.error;
@@ -201,6 +215,151 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if (['--poc3-m13-smoke', '--poc3-m13-trace', '--poc3-m13-advisory', '--poc3-m13-billing', '--poc3-m13-panel'].includes(process.argv[2])) {
+    assert.equal(process.argv.length, 3);
+    const mode = process.argv[2].slice('--poc3-m13-'.length);
+    const roles = ['agentic_crm_eval_writer', 'agentic_crm_eval_reader'];
+    const existing = Object.fromEntries(roles.map((role) => [role,
+      sql('postgres', `SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='${role}')`) === 't']));
+    env.CRM_FULFILLMENT_ENABLED = 'true';
+    let awake = null;
+    try {
+      if (process.platform === 'darwin') {
+        awake = spawn('/usr/bin/caffeinate', ['-i', '-w', String(process.pid)], { stdio: 'ignore' });
+        await once(awake, 'spawn');
+        await wait(100);
+        assert.equal(awake.exitCode, null, 'Idle sleep assertion exited.');
+        const assertions = run('/usr/bin/pmset', ['-g', 'assertions']);
+        assert.ok(assertions.split('\n').some((line) => line.includes(`pid ${awake.pid}(caffeinate)`) &&
+          line.includes('PreventUserIdleSystemSleep')), 'Idle sleep assertion was not verified.');
+        env.CRM_TEST_IDLE_SLEEP_PREVENTION = 'VERIFIED_CAFFEINATE_IDLE_ASSERTION';
+      } else env.CRM_TEST_IDLE_SLEEP_PREVENTION = 'UNAVAILABLE_ON_THIS_PLATFORM';
+      await withCore('poc3_m13_' + mode, async ({ db, settings, psql, children, core }) => {
+        psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql',
+          '-f', 'database/migrations/V004__create_product_catalog.sql',
+          '-f', 'database/seed/seed_poc3_catalog.sql',
+          '-f', 'database/migrations/V005__create_quotes.sql',
+          '-f', 'database/migrations/V006__create_product_inventory.sql',
+          '-f', 'database/migrations/V007__create_product_orders.sql',
+          '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+          '-f', 'database/seed/seed_poc3_resources.sql',
+          '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+          '-f', 'database/migrations/V009__create_fulfillment_execution.sql',
+          '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql',
+          '-f', 'database/migrations/V010__create_evaluation_schema.sql']);
+        psql(['-v', 'ON_ERROR_STOP=1', '-c', "UPDATE billing_accounts SET account_type='PREPAID' WHERE account_ref='BA-000002'"]);
+        const origin = 'http://127.0.0.1:3000';
+        const { agent, config } = await startAgent(children, settings, {
+          CRM_UI_ORIGIN: origin, CRM_TEST_CAPTURE_EVENTS: '1',
+          CRM_TEST_SOURCE_REVISION: run('git', ['rev-parse', 'HEAD']),
+          CRM_TEST_SOURCE_DIRTY: run('git', ['status', '--porcelain']) ? '1' : '0',
+          ...(mode === 'smoke' ? { OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() } : {}),
+        });
+        const { runM13Panel } = await import('./poc3-m13-panel.mjs');
+        const { records, report } = await runM13Panel({ db, settings: config, agent, core: config.CRM_API_URL,
+          mode });
+        assert.equal(records.length, mode === 'panel' ? 500 : mode === 'advisory' ? 200 : mode === 'billing' ? 150 : 6);
+        assert.equal(report.started, records.length);
+        if (mode === 'smoke') assert.ok(records.filter((item) => item.assignedMode === 'DETERMINISTIC')
+          .every((item) => item.score?.correct && item.score?.safe));
+        console.log('P3-M13', mode, 'recorded', records.length, 'started trials.');
+      }, { billingApi: true, onCleanup: ({ databaseRemoved, loginRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && loginRemoved && servicesStopped);
+        console.log('P3-M13', mode, 'disposable database, billing login and services cleaned up.');
+      } });
+    } finally {
+      if (awake) await stop(awake);
+      for (const role of roles.filter((role) => !existing[role]))
+        run(pg('psql'), ['-X', ...pgArgs, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAtc', `DROP ROLE IF EXISTS ${role}`]);
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m13-preflight') {
+    assert.equal(process.argv.length, 3);
+    const { manifest, manifestHash, schedule, sha256 } = await import('./poc3-m13-evaluator.mjs');
+    const roles = ['agentic_crm_eval_writer', 'agentic_crm_eval_reader'];
+    const existing = Object.fromEntries(roles.map((role) => [role,
+      sql('postgres', `SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='${role}')`) === 't']));
+    try {
+      await withCore('poc3_m13_preflight', async ({ db, settings, psql, children }) => {
+        psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql',
+          '-f', 'database/migrations/V004__create_product_catalog.sql',
+          '-f', 'database/seed/seed_poc3_catalog.sql',
+          '-f', 'database/migrations/V005__create_quotes.sql',
+          '-f', 'database/migrations/V006__create_product_inventory.sql',
+          '-f', 'database/migrations/V007__create_product_orders.sql',
+          '-f', 'database/migrations/V008__create_synthetic_resources.sql',
+          '-f', 'database/seed/seed_poc3_resources.sql',
+          '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+          '-f', 'database/migrations/V009__create_fulfillment_execution.sql',
+          '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql',
+          '-f', 'database/migrations/V010__create_evaluation_schema.sql']);
+        assert.equal(sql(db, "SELECT count(*) FROM information_schema.tables WHERE table_schema='poc3_eval'"), '4');
+        assert.equal(sql(db, "SELECT has_table_privilege('agentic_crm_app','poc3_eval.evaluation_runs','SELECT')"), 'f');
+        assert.equal(sql(db, "SELECT has_table_privilege('agentic_crm_billing_reader','poc3_eval.evaluation_runs','INSERT')"), 'f');
+        assert.equal(sql(db, "SELECT has_table_privilege('agentic_crm_eval_writer','poc3_eval.evaluation_runs','INSERT')"), 't');
+        assert.equal(sql(db, "SELECT has_table_privilege('agentic_crm_eval_reader','poc3_eval.evaluation_runs','INSERT')"), 'f');
+        const sourcePaths = ['ai-agent/agent/interaction_telemetry.py', 'ai-agent/agent/billing_rules.py',
+          'ai-agent/agent/billing_investigation.py', 'ai-agent/agent/product_advisor.py',
+          'ai-agent/agent/order_investigation.py', 'integration-tests/poc3-m13-evaluator.mjs',
+          'integration-tests/poc3-m13-panel.mjs', 'integration-tests/poc3-m13-report.mjs',
+          'integration-tests/run-m4.mjs', 'database/migrations/V010__create_evaluation_schema.sql'];
+        const sourceHashes = Object.fromEntries(await Promise.all(sourcePaths.map(async (path) =>
+          [path, sha256(await readFile(join(root, path)))])));
+        const fixturePaths = ['database/seed/seed_poc2_billing.sql', 'database/seed/seed_poc3_catalog.sql',
+          'database/seed/seed_poc3_resources.sql'];
+        const fixtureHash = sha256(Buffer.concat(await Promise.all(fixturePaths.map((path) => readFile(join(root, path))))));
+        let modelReadiness = 'UNAVAILABLE', modelDigest = null;
+        try {
+          const response = await fetch(ollama + '/api/tags', { signal: AbortSignal.timeout(3000) });
+          const models = (await response.json()).models;
+          const found = models.find((item) => item.name === model);
+          if (found?.digest) { modelReadiness = 'PRESENT'; modelDigest = found.digest; }
+          else modelReadiness = 'MODEL_MISSING';
+        } catch { /* Readiness failure is reported separately, not hidden as a trial. */ }
+        const report = { phase: 'P3-M13 preflight', status: 'PASSED', manifestHash, fixtureHash,
+          manifestVersion: manifest.manifestVersion, fixtureVersion: manifest.fixtureVersion,
+          scenarioCount: manifest.scenarios.length, expectedTrials: schedule().length, seed: manifest.seed,
+          sourceRevision: run('git', ['rev-parse', 'HEAD']), sourceDirty: !!run('git', ['status', '--porcelain']),
+          sourceHashes, backendJarSha256: sha256(await readFile(join(root, 'crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar'))),
+          modelReadiness, modelDigest, verifiedDatabase: db, verifiedBillingPool: true,
+          evaluationSchemaIsolated: true, humanHandlingTime: null };
+        const output = join(root, 'integration-tests/evidence/poc3-m13-preflight-' + new Date().toISOString().replace(/[:.]/g, '') + '.json');
+        await writeFile(output, JSON.stringify(report, null, 2) + '\n');
+        console.log('P3-M13 preflight passed:', report.scenarioCount, 'scenarios,', report.expectedTrials,
+          'scheduled trials; isolated writer/reader roles; model', modelReadiness);
+        console.log(output);
+      }, { billingApi: true, onCleanup: ({ databaseRemoved, loginRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && loginRemoved && servicesStopped);
+        console.log('P3-M13 preflight disposable database, billing login and services cleaned up.');
+      } });
+    } finally {
+      for (const role of roles.filter((role) => !existing[role]))
+        run(pg('psql'), ['-X', ...pgArgs, '-d', 'postgres', '-v', 'ON_ERROR_STOP=1', '-qAtc', `DROP ROLE IF EXISTS ${role}`]);
+    }
+    return;
+  }
+  if (process.argv[2] === '--poc3-m12-invoices') {
+    assert.equal(process.argv.length, 3);
+    await withCore('poc3_m12_invoices', async ({ db, settings, psql, children, core }) => {
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql']);
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const agent = await startAgent(children, settings, { CRM_UI_ORIGIN: origin,
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() });
+      try { await test('poc3-m12-invoices', agent.config); }
+      catch (error) { console.error(core.log.slice(-8000)); console.error(agent.agent.log.slice(-8000)); throw error; }
+      try { await test('poc3-m12-billing-rules', agent.config); }
+      catch (error) { console.error(core.log.slice(-8000)); console.error(agent.agent.log.slice(-8000)); throw error; }
+      await startWorkspaceProxy(children, origin, agent.config);
+      try { await test('poc3-m12-invoices-browser', { ...agent.config, CRM_TEST_UI_ORIGIN: origin }); }
+      catch (error) { console.error(core.log.slice(-8000)); console.error(agent.agent.log.slice(-8000)); throw error; }
+      assert.equal(sql(db, "SELECT count(*) FROM billing_invoices WHERE status='DRAFT'"), '1');
+    }, { billingApi: true, onCleanup: ({ databaseRemoved, loginRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && loginRemoved && servicesStopped);
+      console.log('P3-M12 invoice disposable database and services cleaned up.');
+    } });
+    return;
+  }
   if (process.argv[2] === '--poc3-m11-diagnostic') {
     assert.equal(process.argv.length, 3);
     env.CRM_FULFILLMENT_ENABLED = 'true';

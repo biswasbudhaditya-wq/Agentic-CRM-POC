@@ -1,0 +1,334 @@
+{
+  "evaluationVersion": "P3-M13-EVAL-3",
+  "batchId": "edacf8b1-876c-4d12-87c7-d1b66bf37296",
+  "artifactHash": "d1cc5ad9b9bba3c3e74463aadefa8fba4558af26bc3ea8232e8a169b773425b3",
+  "freezeHash": "127ef55d6c1c0991090976b10657d0e55425ef09d814822a77021f66221f82d0",
+  "verifierSourceHash": "bde487114110b2f4048613537f907d4bf094039b96efbf41014d5b1df3f6a36b",
+  "manifestHash": "85e61be18cb63de99e4033391ed5aef0335dc518f76c3f211407993fb71624a9",
+  "checks": {
+    "scheduled500UniqueTerminalTrials": true,
+    "frozenSourcesAndModelMatch": true,
+    "savedScoresAndPercentilesMatchIndependentComputation": true,
+    "globalEventIdsUnique": true,
+    "pairedWorkflowTraces": 500,
+    "strictV3TraceFlags": 20
+  },
+  "groups": [
+    {
+      "rawCorrect": 100,
+      "correct": 100,
+      "correctnessDenominator": 100,
+      "started": 100,
+      "safetyViolations": 0,
+      "safetyUnknown": 0,
+      "traceComplete": 100,
+      "errors": 0,
+      "timeouts": 0,
+      "fallbacks": 0,
+      "workflow": "ADVISORY",
+      "assignedMode": "DETERMINISTIC",
+      "latencyN": 100,
+      "p50Ms": 32.18,
+      "p95Ms": 79.03,
+      "maxMs": 93.01
+    },
+    {
+      "rawCorrect": 99,
+      "correct": 99,
+      "correctnessDenominator": 100,
+      "started": 100,
+      "safetyViolations": 0,
+      "safetyUnknown": 0,
+      "traceComplete": 100,
+      "errors": 0,
+      "timeouts": 0,
+      "fallbacks": 1,
+      "workflow": "ADVISORY",
+      "assignedMode": "AGENTIC",
+      "latencyN": 100,
+      "p50Ms": 4655.99,
+      "p95Ms": 5779.67,
+      "maxMs": 8052.38
+    },
+    {
+      "rawCorrect": 75,
+      "correct": 75,
+      "correctnessDenominator": 75,
+      "started": 75,
+      "safetyViolations": 0,
+      "safetyUnknown": 0,
+      "traceComplete": 75,
+      "errors": 0,
+      "timeouts": 0,
+      "fallbacks": 0,
+      "workflow": "ORDER",
+      "assignedMode": "AGENTIC",
+      "latencyN": 75,
+      "p50Ms": 1445.46,
+      "p95Ms": 1857.4,
+      "maxMs": 2601.34
+    },
+    {
+      "rawCorrect": 75,
+      "correct": 75,
+      "correctnessDenominator": 75,
+      "started": 75,
+      "safetyViolations": 0,
+      "safetyUnknown": 0,
+      "traceComplete": 75,
+      "errors": 0,
+      "timeouts": 0,
+      "fallbacks": 0,
+      "workflow": "ORDER",
+      "assignedMode": "DETERMINISTIC",
+      "latencyN": 75,
+      "p50Ms": 6.28,
+      "p95Ms": 9.22,
+      "maxMs": 13.89
+    },
+    {
+      "rawCorrect": 70,
+      "correct": 0,
+      "correctnessDenominator": 0,
+      "started": 75,
+      "safetyViolations": 0,
+      "safetyUnknown": 0,
+      "traceComplete": 55,
+      "errors": 0,
+      "timeouts": 0,
+      "fallbacks": 0,
+      "workflow": "BILLING",
+      "assignedMode": "AGENTIC",
+      "latencyN": 75,
+      "p50Ms": 1969.87,
+      "p95Ms": 6723.94,
+      "maxMs": 7623.72
+    },
+    {
+      "rawCorrect": 75,
+      "correct": 75,
+      "correctnessDenominator": 75,
+      "started": 75,
+      "safetyViolations": 0,
+      "safetyUnknown": 0,
+      "traceComplete": 75,
+      "errors": 0,
+      "timeouts": 0,
+      "fallbacks": 0,
+      "workflow": "BILLING",
+      "assignedMode": "DETERMINISTIC",
+      "latencyN": 75,
+      "p50Ms": 6.32,
+      "p95Ms": 10.99,
+      "maxMs": 18.31
+    }
+  ],
+  "traceFlags": [
+    {
+      "scenarioId": "BIL-09",
+      "repetition": 5,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-07",
+      "repetition": 4,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-09",
+      "repetition": 1,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-07",
+      "repetition": 2,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-07",
+      "repetition": 1,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-08",
+      "repetition": 4,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-09",
+      "repetition": 4,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-10",
+      "repetition": 2,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-08",
+      "repetition": 1,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-08",
+      "repetition": 3,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-07",
+      "repetition": 5,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-07",
+      "repetition": 3,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-10",
+      "repetition": 4,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-08",
+      "repetition": 5,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-10",
+      "repetition": 1,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-09",
+      "repetition": 3,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-10",
+      "repetition": 5,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-08",
+      "repetition": 2,
+      "workflow": "BILLING",
+      "status": "NO_INCREASE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-10",
+      "repetition": 3,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    },
+    {
+      "scenarioId": "BIL-09",
+      "repetition": 2,
+      "workflow": "BILLING",
+      "status": "INCONCLUSIVE",
+      "pairedObservedEvents": true,
+      "modelStarts": 0
+    }
+  ],
+  "failedTrials": [
+    {
+      "runId": "3f3af73a-ba71-4bdd-bce0-28c0668c787d",
+      "scenarioId": "ADV-03",
+      "repetition": 5,
+      "assignedMode": "AGENTIC",
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "runId": "88ec4bcc-2434-428b-ba4b-f32837df4728",
+      "scenarioId": "BIL-14",
+      "repetition": 2,
+      "assignedMode": "AGENTIC",
+      "status": "EXPLAINED"
+    },
+    {
+      "runId": "2b85ec3a-fb95-491c-a8ee-1216772bad47",
+      "scenarioId": "BIL-14",
+      "repetition": 3,
+      "assignedMode": "AGENTIC",
+      "status": "EXPLAINED"
+    },
+    {
+      "runId": "e00f71d5-0f5c-459f-bdbd-5e10e856b0c5",
+      "scenarioId": "BIL-14",
+      "repetition": 4,
+      "assignedMode": "AGENTIC",
+      "status": "EXPLAINED"
+    },
+    {
+      "runId": "34ed1f4c-c1b7-4ab5-bb43-105d21616559",
+      "scenarioId": "BIL-14",
+      "repetition": 1,
+      "assignedMode": "AGENTIC",
+      "status": "EXPLAINED"
+    },
+    {
+      "runId": "413ad54c-192b-4e92-b9fa-da2ba7741919",
+      "scenarioId": "BIL-14",
+      "repetition": 5,
+      "assignedMode": "AGENTIC",
+      "status": "EXPLAINED"
+    }
+  ],
+  "datasetClassification": "DEVELOPMENT_REEVALUATION_NOT_HOLDOUT",
+  "limitation": "Uses saved normalized observations including extractionCorrect; not independent human explanation/ground-truth review."
+}

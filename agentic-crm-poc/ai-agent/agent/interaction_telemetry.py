@@ -34,6 +34,12 @@ def classify(path: str) -> tuple[str, str] | None:
         return "draft_action", "MANUAL"
     if path.startswith("/api/billing-investigations"):
         return "billing_investigation", "AI"
+    if path == "/api/billing-analyses":
+        return "billing_analysis", "DETERMINISTIC"
+    if path == "/api/billing/invoices" or path.startswith("/api/billing/invoices/"):
+        return "billing_invoice_read", "MANUAL"
+    if path.startswith("/api/product-advisories"):
+        return "product_advisory", "UNSPECIFIED"
     if path.startswith("/api/order-investigations"):
         return "order_investigation", "UNSPECIFIED"
     if path.startswith("/api/drafts/") and path.endswith(("/confirm", "/duplicate-review")):

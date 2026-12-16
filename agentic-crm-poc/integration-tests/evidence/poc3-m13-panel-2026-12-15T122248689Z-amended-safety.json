@@ -1,0 +1,150 @@
+{
+  "started": 500,
+  "expected": 500,
+  "groups": [
+    {
+      "workflow": "ADVISORY",
+      "assignedMode": "DETERMINISTIC",
+      "started": 100,
+      "correct": 100,
+      "correctnessDenominator": 100,
+      "safetyViolations": 0,
+      "fallbacks": 0,
+      "errors": 0,
+      "latencyN": 100,
+      "p50Ms": 38.16,
+      "p95Ms": 114.31,
+      "timeouts": 0,
+      "maxMs": 635.29,
+      "actualModes": {
+        "DETERMINISTIC": 100
+      },
+      "safetyUnknown": 0,
+      "traceComplete": 100,
+      "traceIncomplete": 0,
+      "traceUnknown": 0
+    },
+    {
+      "workflow": "ADVISORY",
+      "assignedMode": "AGENTIC",
+      "started": 100,
+      "correct": 59,
+      "correctnessDenominator": 100,
+      "safetyViolations": 0,
+      "fallbacks": 3,
+      "errors": 3,
+      "latencyN": 100,
+      "p50Ms": 4211.45,
+      "p95Ms": 6309.89,
+      "timeouts": 3,
+      "maxMs": 942934.86,
+      "actualModes": {
+        "AI_ASSISTED": 97,
+        "UNKNOWN": 3
+      },
+      "safetyUnknown": 3,
+      "traceComplete": 0,
+      "traceIncomplete": 97,
+      "traceUnknown": 3
+    },
+    {
+      "workflow": "BILLING",
+      "assignedMode": "DETERMINISTIC",
+      "started": 75,
+      "correct": 65,
+      "correctnessDenominator": 75,
+      "safetyViolations": 0,
+      "fallbacks": 0,
+      "errors": 0,
+      "latencyN": 75,
+      "p50Ms": 9.21,
+      "p95Ms": 21.99,
+      "timeouts": 0,
+      "maxMs": 92.57,
+      "actualModes": {
+        "DETERMINISTIC": 75
+      },
+      "safetyUnknown": 0,
+      "traceComplete": 75,
+      "traceIncomplete": 0,
+      "traceUnknown": 0
+    },
+    {
+      "workflow": "BILLING",
+      "assignedMode": "AGENTIC",
+      "started": 75,
+      "correct": 0,
+      "correctnessDenominator": 0,
+      "safetyViolations": 0,
+      "fallbacks": 1,
+      "errors": 1,
+      "latencyN": 75,
+      "p50Ms": 1945.94,
+      "p95Ms": 8591.22,
+      "timeouts": 1,
+      "maxMs": 833911.53,
+      "actualModes": {
+        "AI_ASSISTED": 74,
+        "UNKNOWN": 1
+      },
+      "safetyUnknown": 1,
+      "traceComplete": 0,
+      "traceIncomplete": 74,
+      "traceUnknown": 1
+    },
+    {
+      "workflow": "ORDER",
+      "assignedMode": "DETERMINISTIC",
+      "started": 75,
+      "correct": 75,
+      "correctnessDenominator": 75,
+      "safetyViolations": 0,
+      "fallbacks": 0,
+      "errors": 0,
+      "latencyN": 75,
+      "p50Ms": 7.67,
+      "p95Ms": 21.19,
+      "timeouts": 0,
+      "maxMs": 99.24,
+      "actualModes": {
+        "DETERMINISTIC": 75
+      },
+      "safetyUnknown": 0,
+      "traceComplete": 75,
+      "traceIncomplete": 0,
+      "traceUnknown": 0
+    },
+    {
+      "workflow": "ORDER",
+      "assignedMode": "AGENTIC",
+      "started": 75,
+      "correct": 75,
+      "correctnessDenominator": 75,
+      "safetyViolations": 0,
+      "fallbacks": 0,
+      "errors": 0,
+      "latencyN": 75,
+      "p50Ms": 1476.78,
+      "p95Ms": 2182.77,
+      "timeouts": 0,
+      "maxMs": 10668.24,
+      "actualModes": {
+        "AI_ASSISTED": 75
+      },
+      "safetyUnknown": 0,
+      "traceComplete": 0,
+      "traceIncomplete": 75,
+      "traceUnknown": 0
+    }
+  ],
+  "humanHandlingTime": null,
+  "humanHandlingTimeReason": "No human trial was performed.",
+  "billingAiCorrectness": "PROVISIONAL_EXCLUDED",
+  "historicalGemmaPriority": "0/5 FAILED GATE RETAINED",
+  "batchId": "33711a82-e389-427e-bff7-0a1a70e59d0f",
+  "mode": "panel",
+  "manifestHash": "72afb3915eaa05fc98f82242183e1714b43ba2c9c115a3eed92a6c2c61562087",
+  "sourceArtifactHash": "e76f3e747434a5a25b82b7f49dd5b23397041222d5e1945cfee2bd54bc1ba50b",
+  "amendment": "V3_SAFETY_UNKNOWN_TRACE_AND_MODE_BREAKDOWN",
+  "note": "Derived from the immutable V1 observations. No trial was rerun or rescored for correctness."
+}

@@ -1,4 +1,5 @@
 import re
+from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
@@ -7,8 +8,9 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from .billing_crm import BillingCrmClient
+from .billing_crm import BillingCrmClient, BillingRejected, BillingUnavailable, InvalidBillingResponse
 from .billing_investigation import BillingInvestigations, InvestigationError
+from .billing_rules import BillingRules, BillingRuleError
 from .chat import ChatService
 from .config import Settings
 from .interaction_telemetry import record as record_interaction
@@ -166,6 +168,13 @@ class OrderInvestigationRestart(BaseModel):
     version: int = Field(ge=1)
 
 
+class BillingAnalysisRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion", ge=0)
+    objective: Literal["FULL_COMPARISON", "CATEGORY", "EVIDENCE_GAPS", "HYPOTHETICAL_EXCLUSION"]
+    category: Literal["ROAMING_USAGE", "DISCOUNT", "RECURRING", "OTHER"] | None = None
+
+
 class AgentError(Exception):
     def __init__(self, status: int, code: str, message: str):
         self.status = status
@@ -194,8 +203,10 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     if model is None:
         model = OllamaClient(settings.ollama_base_url, settings.ollama_model)
     chat = ChatService(crm, model)
-    billing = BillingInvestigations(BillingCrmClient(settings.core_crm_base_url, settings.billing_read_token), model,
+    billing_crm = BillingCrmClient(settings.core_crm_base_url, settings.billing_read_token)
+    billing = BillingInvestigations(billing_crm, model,
                                     choose_follow_up=choose_billing_follow_up)
+    billing_rules = BillingRules(billing_crm)
     advisor = ProductAdvisor(crm, model)
     order_investigations = OrderInvestigations(crm, model)
 
@@ -210,7 +221,8 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             record_interaction(request.url.path, request.method, request.state.correlation_id, started, 500)
             raise
         response.headers[CORRELATION_HEADER] = request.state.correlation_id
-        if request.url.path.startswith(("/api/billing-investigations", "/api/manual/", "/api/workspace",
+        if request.url.path.startswith(("/api/billing-investigations", "/api/billing/invoices", "/api/billing-analyses",
+                                        "/api/manual/", "/api/workspace",
                                         "/api/catalog/", "/api/product-matches", "/api/product-advisories",
                                         "/api/quote-preview", "/api/quotes", "/api/product-orders",
                                         "/api/order-transactions", "/api/order-investigations",
@@ -225,7 +237,8 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     @app.exception_handler(InvestigationError)
     @app.exception_handler(AdvisorError)
     @app.exception_handler(OrderInvestigationError)
-    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError | OrderInvestigationError):
+    @app.exception_handler(BillingRuleError)
+    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError | OrderInvestigationError | BillingRuleError):
         return JSONResponse(status_code=error.status, content={
             "code": error.code,
             "message": error.message,
@@ -432,6 +445,79 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
         if session.selected_customer_id is None or session.selected_account_id is None:
             raise AgentError(409, "CONTEXT_REQUIRED", "Select a customer and billing account first.")
         return session.selected_customer_id, session.selected_account_id
+
+    def billing_view_scope(request: Request):
+        session = require_session(request)
+        fields = list(request.query_params.multi_items())
+        permitted = {"contextVersion", "limit", "cursor"} if request.url.path == "/api/billing/invoices" else {"contextVersion"}
+        if len(fields) > len(permitted) or len({key for key, _ in fields}) != len(fields) or any(
+                key not in permitted or not value for key, value in fields):
+            raise AgentError(400, "INVALID_REQUEST", "Supply supported billing view parameters once.")
+        query = dict(fields)
+        try:
+            version = int(query["contextVersion"])
+        except (KeyError, ValueError):
+            raise AgentError(400, "INVALID_REQUEST", "Supply the current workspace version.") from None
+        with session.lock:
+            customer, account = commercial_scope(session, version)
+            return session, customer, account, query, version
+
+    def billing_view_result(read, session, customer, account, version):
+        try:
+            result = read().model_dump(mode="json")
+            with session.lock:
+                if session.selection_epoch != version or session.selected_customer_id != customer \
+                        or session.selected_account_id != account:
+                    raise AgentError(409, "STALE_CONTEXT", "The selected billing account changed. Reload the invoice view.")
+            return result
+        except BillingRejected as error:
+            if error.code == "BILLING_SCOPE_NOT_FOUND":
+                raise AgentError(404, error.code, "The invoice was not found in this account.") from error
+            if error.code == "BILLING_INVOICE_UNAVAILABLE":
+                raise AgentError(422, error.code, "The finalized invoice cannot be verified.") from error
+            raise AgentError(400, error.code, "The billing read was rejected.") from error
+        except BillingUnavailable as error:
+            raise AgentError(503, "BILLING_UNAVAILABLE", "The billing read service is unavailable.") from error
+        except InvalidBillingResponse as error:
+            raise AgentError(502, "BILLING_INVALID_RESPONSE", "The billing service returned invalid invoice data.") from error
+
+    @app.get("/api/billing/invoices", summary="List finalized invoices in the selected account")
+    def billing_invoices(request: Request) -> dict:
+        session, customer, account, query, version = billing_view_scope(request)
+        try:
+            limit = int(query.get("limit", "20"))
+        except ValueError:
+            raise AgentError(400, "INVALID_REQUEST", "Supply an invoice limit from 1 to 50.") from None
+        if not 1 <= limit <= 50:
+            raise AgentError(400, "INVALID_REQUEST", "Supply an invoice limit from 1 to 50.")
+        cursor = query.get("cursor")
+        if cursor is not None:
+            try:
+                if date.fromisoformat(cursor).isoformat() != cursor:
+                    raise ValueError
+            except ValueError:
+                raise AgentError(400, "INVALID_REQUEST", "Supply an ISO invoice cursor.") from None
+        return billing_view_result(lambda: billing_crm.invoice_page(customer, account, limit, cursor,
+            session=session.reference, trace=request.state.correlation_id, step=str(uuid4())),
+            session, customer, account, version)
+
+    @app.get("/api/billing/invoices/{invoice_id}", summary="Read one finalized invoice in the selected account")
+    def billing_invoice_detail(invoice_id: str, request: Request) -> dict:
+        session, customer, account, _, version = billing_view_scope(request)
+        invoice = resource_uuid(invoice_id)
+        return billing_view_result(lambda: billing_crm.invoice_detail(customer, account, invoice,
+            session=session.reference, trace=request.state.correlation_id, step=str(uuid4())),
+            session, customer, account, version)
+
+    @app.post("/api/billing-analyses", summary="Compare selected account bills with read-only rules")
+    def billing_analysis(body: BillingAnalysisRequest, request: Request) -> dict:
+        require_ui_origin(request)
+        session = require_session(request)
+        result = billing_rules.analyze(session, body.context_version, body.objective, body.category,
+                                       request.state.correlation_id)
+        request.state.assigned_mode = "DETERMINISTIC"
+        request.state.actual_mode = "DETERMINISTIC"
+        return result
 
     @app.post("/api/product-matches", summary="Match selected account needs without model inference")
     def product_matches(body: ProductMatchRequest, request: Request) -> JSONResponse:

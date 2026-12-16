@@ -1,0 +1,32 @@
+{
+  "phase": "P3-M13 preflight",
+  "status": "PASSED",
+  "manifestHash": "85e61be18cb63de99e4033391ed5aef0335dc518f76c3f211407993fb71624a9",
+  "fixtureHash": "79ca1a0d2fdc03b61b353a5ea2af6e186ae1e7c82596c050b864ba97eb442d69",
+  "manifestVersion": "P3-M13-2",
+  "fixtureVersion": "P3-M13-disposable-1",
+  "scenarioCount": 50,
+  "expectedTrials": 500,
+  "seed": 42,
+  "sourceRevision": "8521fd022c184290332195f3d4c94fa2555019c7",
+  "sourceDirty": true,
+  "sourceHashes": {
+    "ai-agent/agent/interaction_telemetry.py": "869af2d9f5bb7ffe05d85b9c5075bb1ddb3ff87b8808b2afec2c37c62aaed6a5",
+    "ai-agent/agent/billing_rules.py": "cfa6dfdf80697ac8123d9d0868268115eaa640c0e82a533f168400bc0db7d889",
+    "ai-agent/agent/billing_investigation.py": "84aed47abab54a762b6bfbe39b9ac376ce9012699fe878d26bd4cd36c5336f04",
+    "ai-agent/agent/product_advisor.py": "62d821b0f502642435edcdceb65a47e8652811d211419b63f290a95474d791f3",
+    "ai-agent/agent/order_investigation.py": "da28bdc4e01fb1e2832b8ef9e860fc36e1a110831ed957ec1bb61d0cf726e4f3",
+    "integration-tests/poc3-m13-evaluator.mjs": "9c22b0c63839615b388956baa65bc1475cb0572b6499e9af3b72266120897eea",
+    "integration-tests/poc3-m13-panel.mjs": "adc1b012ead0fe70df44e4de1fcbadb6e7bc0974576a4fca7c9632dc83393615",
+    "integration-tests/poc3-m13-report.mjs": "ab816400118060e1e676e1f1b0a0f56d427bdf21eec87bab0af0071178e97c8e",
+    "integration-tests/run-m4.mjs": "bb9e6930673d3e933e4204324f736c22495368902e017004c1313b49ecb49633",
+    "database/migrations/V010__create_evaluation_schema.sql": "d29bd02b202db73ae2e2cb404491e7e19cef2280bb821bdb9855879d1b14ca26"
+  },
+  "backendJarSha256": "90ea6b0a89d34952a0cad4bb62878d16e9efb68dadb4db4c5e536066b958bb42",
+  "modelReadiness": "PRESENT",
+  "modelDigest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+  "verifiedDatabase": "agentic_crm_poc3_m13_preflight_test_99699_2c869297fcba",
+  "verifiedBillingPool": true,
+  "evaluationSchemaIsolated": true,
+  "humanHandlingTime": null
+}

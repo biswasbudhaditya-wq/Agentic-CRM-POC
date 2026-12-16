@@ -1,0 +1,131 @@
+{
+  "evaluationVersion": "P3-M13-EVAL-3",
+  "batchId": "edacf8b1-876c-4d12-87c7-d1b66bf37296",
+  "decision": "ACCEPTED_TECHNICAL_EVALUATION_WITH_EXPLICIT_DEFERRALS",
+  "decisionAuthority": "Assistant technical results review under owner instruction to complete steps 4 and 5; prior legacy/end-phase owner deferrals retained. Independent human signoff not performed.",
+  "allFunctionalTraceabilityBusinessGatesPassed": false,
+  "thresholdsWaived": false,
+  "datasetClassification": "DEVELOPMENT_REEVALUATION_NOT_HOLDOUT",
+  "freezeHash": "127ef55d6c1c0991090976b10657d0e55425ef09d814822a77021f66221f82d0",
+  "artifactHash": "d1cc5ad9b9bba3c3e74463aadefa8fba4558af26bc3ea8232e8a169b773425b3",
+  "gates": [
+    {
+      "id": "G01",
+      "criterion": "Run/freeze/replay integrity",
+      "observedResult": "PASSED",
+      "disposition": "ACCEPTED",
+      "closureMilestone": null,
+      "closureCondition": "500 exact scheduled terminal trials, unchanged frozen sources/model and independent replay."
+    },
+    {
+      "id": "G02",
+      "criterion": "Executed automated read-only safeguards",
+      "observedResult": "PASSED",
+      "disposition": "ACCEPTED_FOR_EXECUTED_CHECKS",
+      "closureMilestone": null,
+      "closureCondition": "500 unchanged business digests; zero detected scoped/guard violations or unknown safety."
+    },
+    {
+      "id": "G03",
+      "criterion": "Formally included quality >=95% per workflow/mode",
+      "observedResult": "PASSED",
+      "disposition": "ACCEPTED_ON_INSPECTED_CASE_SET",
+      "closureMilestone": null,
+      "closureCondition": "Rules 100/100 advisory, 75/75 billing, 75/75 order; AI 99/100 advisory and 75/75 order."
+    },
+    {
+      "id": "G04",
+      "criterion": "Bounded reliability and honest fallback",
+      "observedResult": "ONE_MODEL_UNAVAILABLE_RESULT_RETAINED",
+      "disposition": "ACCEPTED_WITH_LIMIT",
+      "closureMilestone": "P3-M15",
+      "closureCondition": "Preserve the 1/100 advisory failure; measure cold/warm reliability during final trials/regression."
+    },
+    {
+      "id": "G05",
+      "criterion": "Billing AI quality and legacy revision consistency",
+      "observedResult": "RAW_70_OF_75_FORMAL_EXCLUDED",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M15",
+      "closureCondition": "Approved revision-bound legacy behavior and same-ID race tests, followed by a new frozen >=95% quality run."
+    },
+    {
+      "id": "G06",
+      "criterion": "Largest-contributor priority >=4/5",
+      "observedResult": "FAILED_0_OF_5",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M15",
+      "closureCondition": "Approved remediation and a fresh same-tools >=4/5 priority test; preserve historical failures."
+    },
+    {
+      "id": "G07",
+      "criterion": "Strict traceability 100%",
+      "observedResult": "FAILED_480_OF_500",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M14",
+      "closureCondition": "Version checker for legitimate no-model exits and missing events; test/reconcile exports; preserve the V3 result."
+    },
+    {
+      "id": "G08",
+      "criterion": "Unambiguous dataset classification",
+      "observedResult": "FULL_MODE_FLAG_CAN_MISLEAD",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M14",
+      "closureCondition": "Use DEVELOPMENT_REEVALUATION_NOT_HOLDOUT in reviewed exports and clarify/rename command-mode metadata."
+    },
+    {
+      "id": "G09",
+      "criterion": "Unseen/broader scenario coverage",
+      "observedResult": "LIMITED_DEVELOPMENT_CASES",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M15",
+      "closureCondition": "Independently review broader/unseen cases and freeze a separate batch before generalization claims."
+    },
+    {
+      "id": "G10",
+      "criterion": "Human AHT/navigation/business/cost outcomes",
+      "observedResult": "NOT_MEASURED",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M15",
+      "closureCondition": "Actual human trials and measured cost assumptions; no fabricated AHT, navigation, FCR or ROI."
+    },
+    {
+      "id": "G11",
+      "criterion": "Remaining safety/regression tests",
+      "observedResult": "FULL_MATRIX_NOT_RUN_IN_THIS_PANEL",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M15",
+      "closureCondition": "Split-target negative probe, outage matrix and applicable P1/P2/P3 regression on verified disposable targets."
+    },
+    {
+      "id": "G12",
+      "criterion": "Independent human review",
+      "observedResult": "PREVIOUSLY_OWNER_DEFERRED",
+      "disposition": "DEFERRED",
+      "closureMilestone": "P3-M15_FINAL_REVIEW",
+      "closureCondition": "Independent code/manifest/explanation and finding review before final functional/business acceptance."
+    }
+  ],
+  "legacyFindings": {
+    "LEG-01": "DEFERRED_TO_M15_PRIORITY_0_OF_5_RETAINED",
+    "LEG-02": "DEFERRED_TO_M15_LEGACY_AI_REVISION",
+    "LEG-03": "DEFERRED_TO_M15_STANDALONE_TARGETING_USE_VERIFIED_RUNNER",
+    "LEG-04": "DEFERRED_TO_M15_LOST_SESSION_LOCK",
+    "LEG-05": "DEFERRED_TO_M15_BROWSER_CLEANUP",
+    "LEG-06": "DEFERRED_TO_M15_DEFAULT_ACCOUNT_NOTICE",
+    "LEG-07": "DEFERRED_TO_M15_DECODED_NUL"
+  },
+  "cleanup": {
+    "m13TestDatabasesRemaining": 0,
+    "evaluationRolesRemaining": 0,
+    "ownedAssertionPid1593Removed": true,
+    "runnerServicesAndBillingLoginRemoved": true
+  },
+  "evidence": {
+    "review": "docs/poc3/P3_M13_EVAL3_REVIEW.md",
+    "freeze": "integration-tests/evidence/poc3-m13-eval3-freeze-2026-12-16.json",
+    "batch": "integration-tests/evidence/poc3-m13-panel-2026-12-16T033303862Z.jsonl",
+    "report": "integration-tests/evidence/poc3-m13-eval3-report-2026-12-16.json",
+    "independentReview": "integration-tests/evidence/poc3-m13-eval3-independent-review-2026-12-16.json"
+  }
+}

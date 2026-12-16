@@ -1,0 +1,1220 @@
+{
+  "manifestVersion": "P3-M13-2",
+  "fixtureVersion": "P3-M13-disposable-1",
+  "seed": 42,
+  "repetitions": 5,
+  "modes": [
+    "DETERMINISTIC",
+    "AGENTIC"
+  ],
+  "scenarios": [
+    {
+      "scenarioId": "ADV-01",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "One postpaid line with 60 GB and basic OTT. Gross recurring budget INR 600.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-499",
+        "recurringGross": "588.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-02",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "I need one postpaid line, 60 GB, basic OTT, with a gross first-period ceiling of INR 600.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "FIRST_PERIOD",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "NO_MATCH",
+        "topOfferingRef": null,
+        "recurringGross": null
+      }
+    },
+    {
+      "scenarioId": "ADV-03",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "One postpaid connection with 15 GB. Gross recurring budget INR 400.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "400.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 15,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-299",
+        "recurringGross": "352.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-04",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000002",
+      "prompt": "One prepaid line with 25 GB. Gross 30-day recurring budget INR 450.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "PREPAID",
+        "budget": {
+          "amount": "450.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 25,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "PRE-349",
+        "recurringGross": "411.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-05",
+      "workflow": "ADVISORY",
+      "complexity": "COMPLEX",
+      "accountRef": "BA-000001",
+      "prompt": "Three postpaid lines need 70, 30 and 20 GB. Shared data is accepted; independent quotas are not required. Gross recurring budget INR 1100.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "1100.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": true,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 70,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L2",
+            "dataGb": {
+              "value": 30,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L3",
+            "dataGb": {
+              "value": 20,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "FAMILY-899",
+        "recurringGross": "1060.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-06",
+      "workflow": "ADVISORY",
+      "complexity": "COMPLEX",
+      "accountRef": "BA-000001",
+      "prompt": "Three postpaid lines need 70, 30 and 20 GB. Do not share data; each needs an independent quota. Gross recurring budget INR 1100.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "1100.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": true,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 70,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L2",
+            "dataGb": {
+              "value": 30,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L3",
+            "dataGb": {
+              "value": 20,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "NO_MATCH",
+        "topOfferingRef": null,
+        "recurringGross": null
+      }
+    },
+    {
+      "scenarioId": "ADV-07",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "A postpaid customer wants 60 GB on one line, basic OTT, and no more than INR 600.00 gross each month.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-499",
+        "recurringGross": "588.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-08",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "For a single postpaid 60 GB line with basic OTT, keep the first bill at or below INR 600.00 gross.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "FIRST_PERIOD",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "NO_MATCH",
+        "topOfferingRef": null,
+        "recurringGross": null
+      }
+    },
+    {
+      "scenarioId": "ADV-09",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "Please compare postpaid plans for one 15 GB line, gross monthly ceiling INR 400.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "400.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 15,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-299",
+        "recurringGross": "352.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-10",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000002",
+      "prompt": "Find a prepaid plan for one line using 25 GB within INR 450.00 gross per 30 days.",
+      "needs": {
+        "version": 1,
+        "connectionType": "PREPAID",
+        "budget": {
+          "amount": "450.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 25,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "PRE-349",
+        "recurringGross": "411.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-11",
+      "workflow": "ADVISORY",
+      "complexity": "COMPLEX",
+      "accountRef": "BA-000001",
+      "prompt": "We have three postpaid members, 70 GB, 30 GB and 20 GB. A common data pool is fine and separate quotas are unnecessary. Gross monthly budget INR 1100.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "1100.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": true,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 70,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L2",
+            "dataGb": {
+              "value": 30,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L3",
+            "dataGb": {
+              "value": 20,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "FAMILY-899",
+        "recurringGross": "1060.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-12",
+      "workflow": "ADVISORY",
+      "complexity": "COMPLEX",
+      "accountRef": "BA-000001",
+      "prompt": "We have three postpaid members, 70 GB, 30 GB and 20 GB. Shared data is not acceptable; guarantee separate quotas. Gross monthly budget INR 1100.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "1100.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": true,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 70,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L2",
+            "dataGb": {
+              "value": 30,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L3",
+            "dataGb": {
+              "value": 20,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "NO_MATCH",
+        "topOfferingRef": null,
+        "recurringGross": null
+      }
+    },
+    {
+      "scenarioId": "ADV-13",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "Recommend for a single postpaid line: 60 GB, basic OTT, INR 600.00 gross recurring maximum.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-499",
+        "recurringGross": "588.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-14",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "One postpaid line, 60 GB and basic OTT; total first-period gross cost must stay within INR 600.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "FIRST_PERIOD",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "NO_MATCH",
+        "topOfferingRef": null,
+        "recurringGross": null
+      }
+    },
+    {
+      "scenarioId": "ADV-15",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "I want 15 GB for one postpaid line at up to INR 400.00 gross recurring.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "400.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 15,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-299",
+        "recurringGross": "352.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-16",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000002",
+      "prompt": "My prepaid 25 GB line must stay under a gross INR 450.00 per 30 days.",
+      "needs": {
+        "version": 1,
+        "connectionType": "PREPAID",
+        "budget": {
+          "amount": "450.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 25,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "PRE-349",
+        "recurringGross": "411.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-17",
+      "workflow": "ADVISORY",
+      "complexity": "COMPLEX",
+      "accountRef": "BA-000001",
+      "prompt": "For three postpaid lines (70/30/20 GB), permit shared data and no guaranteed individual quota; gross recurring cap INR 1100.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "1100.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": true,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 70,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L2",
+            "dataGb": {
+              "value": 30,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L3",
+            "dataGb": {
+              "value": 20,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "FAMILY-899",
+        "recurringGross": "1060.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-18",
+      "workflow": "ADVISORY",
+      "complexity": "COMPLEX",
+      "accountRef": "BA-000001",
+      "prompt": "For three postpaid lines (70/30/20 GB), refuse shared data and require guaranteed individual quotas; gross recurring cap INR 1100.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "1100.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": true,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 70,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L2",
+            "dataGb": {
+              "value": 30,
+              "hard": true
+            }
+          },
+          {
+            "lineKey": "L3",
+            "dataGb": {
+              "value": 20,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "NO_MATCH",
+        "topOfferingRef": null,
+        "recurringGross": null
+      }
+    },
+    {
+      "scenarioId": "ADV-19",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000001",
+      "prompt": "Postpaid, one line, 60 GB, basic OTT. The gross monthly budget is INR 600.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "POSTPAID",
+        "budget": {
+          "amount": "600.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 60,
+              "hard": true
+            },
+            "ott": {
+              "value": "BASIC",
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "POST-499",
+        "recurringGross": "588.82"
+      }
+    },
+    {
+      "scenarioId": "ADV-20",
+      "workflow": "ADVISORY",
+      "complexity": "SIMPLE",
+      "accountRef": "BA-000002",
+      "prompt": "Prepaid, one line, 25 GB. The gross 30-day budget is INR 450.00.",
+      "needs": {
+        "version": 1,
+        "connectionType": "PREPAID",
+        "budget": {
+          "amount": "450.00",
+          "basis": "RECURRING",
+          "hard": true
+        },
+        "allowSharedData": false,
+        "guaranteedLineQuotaRequired": false,
+        "lines": [
+          {
+            "lineKey": "L1",
+            "dataGb": {
+              "value": 25,
+              "hard": true
+            }
+          }
+        ]
+      },
+      "expected": {
+        "status": "MATCHED",
+        "topOfferingRef": "PRE-349",
+        "recurringGross": "411.82"
+      }
+    },
+    {
+      "scenarioId": "BIL-01",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T01",
+      "accountRef": "BA-000031",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000031?",
+      "expected": {
+        "status": "EXPLAINED",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-02",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T02",
+      "accountRef": "BA-000032",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000032?",
+      "expected": {
+        "status": "EXPLAINED",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-03",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T03",
+      "accountRef": "BA-000033",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000033?",
+      "expected": {
+        "status": "EXPLAINED",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-04",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T04",
+      "accountRef": "BA-000034",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000034?",
+      "expected": {
+        "status": "EXPLAINED",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-05",
+      "workflow": "BILLING",
+      "complexity": "COMPLEX",
+      "fixtureId": "P2-T05",
+      "accountRef": "BA-000035",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000035?",
+      "expected": {
+        "status": "PARTIAL",
+        "delta": "120.00",
+        "explainedDelta": "100.00",
+        "unexplainedDelta": "20.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-06",
+      "workflow": "BILLING",
+      "complexity": "COMPLEX",
+      "fixtureId": "P2-T06",
+      "accountRef": "BA-000036",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000036?",
+      "expected": {
+        "status": "PARTIAL",
+        "delta": "120.00",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-07",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T07-ZERO",
+      "accountRef": "BA-000037",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000037?",
+      "expected": {
+        "status": "NO_INCREASE",
+        "delta": "0.00",
+        "explainedDelta": null,
+        "unexplainedDelta": null,
+        "firstLookup": null
+      },
+      "expectedByMode": {
+        "DETERMINISTIC": {
+          "status": "NO_INCREASE",
+          "delta": "0.00",
+          "explainedDelta": "40.00",
+          "unexplainedDelta": "-40.00",
+          "firstLookup": null
+        },
+        "AGENTIC": {
+          "status": "NO_INCREASE",
+          "delta": "0.00",
+          "explainedDelta": null,
+          "unexplainedDelta": null,
+          "firstLookup": null
+        }
+      }
+    },
+    {
+      "scenarioId": "BIL-08",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T07-NEGATIVE",
+      "accountRef": "BA-000038",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000038?",
+      "expected": {
+        "status": "NO_INCREASE",
+        "delta": "-40.00",
+        "explainedDelta": null,
+        "unexplainedDelta": null,
+        "firstLookup": null
+      },
+      "expectedByMode": {
+        "DETERMINISTIC": {
+          "status": "NO_INCREASE",
+          "delta": "-40.00",
+          "explainedDelta": "-40.00",
+          "unexplainedDelta": "0.00",
+          "firstLookup": null
+        },
+        "AGENTIC": {
+          "status": "NO_INCREASE",
+          "delta": "-40.00",
+          "explainedDelta": null,
+          "unexplainedDelta": null,
+          "firstLookup": null
+        }
+      }
+    },
+    {
+      "scenarioId": "BIL-09",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T10-MISSING",
+      "accountRef": "BA-000039",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000039?",
+      "expected": {
+        "status": "INCONCLUSIVE",
+        "delta": null,
+        "explainedDelta": null,
+        "unexplainedDelta": null,
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-10",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-T10-GAP",
+      "accountRef": "BA-000040",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000040?",
+      "expected": {
+        "status": "INCONCLUSIVE",
+        "delta": null,
+        "explainedDelta": null,
+        "unexplainedDelta": null,
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-11",
+      "workflow": "BILLING",
+      "complexity": "COMPLEX",
+      "fixtureId": "P2-T11-USAGE",
+      "accountRef": "BA-000041",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000041?",
+      "expected": {
+        "status": "PARTIAL",
+        "delta": "120.00",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-12",
+      "workflow": "BILLING",
+      "complexity": "COMPLEX",
+      "fixtureId": "P2-T11-PENDING",
+      "accountRef": "BA-000042",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000042?",
+      "expected": {
+        "status": "PARTIAL",
+        "delta": "120.00",
+        "explainedDelta": "0.00",
+        "unexplainedDelta": "120.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-13",
+      "workflow": "BILLING",
+      "complexity": "COMPLEX",
+      "fixtureId": "P2-T12",
+      "accountRef": "BA-000043",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000043?",
+      "expected": {
+        "status": "PARTIAL",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": null
+      }
+    },
+    {
+      "scenarioId": "BIL-14",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-P01A",
+      "accountRef": "BA-000044",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000044?",
+      "expected": {
+        "status": "EXPLAINED",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": "usage"
+      }
+    },
+    {
+      "scenarioId": "BIL-15",
+      "workflow": "BILLING",
+      "complexity": "SIMPLE",
+      "fixtureId": "P2-P01B",
+      "accountRef": "BA-000045",
+      "objective": "FULL_COMPARISON",
+      "prompt": "Why did the bill change for CRM-000045?",
+      "expected": {
+        "status": "EXPLAINED",
+        "delta": "120.00",
+        "explainedDelta": "120.00",
+        "unexplainedDelta": "0.00",
+        "firstLookup": "discount"
+      }
+    },
+    {
+      "scenarioId": "ORD-01",
+      "workflow": "ORDER",
+      "complexity": "SIMPLE",
+      "fixtureKind": "COMPLETED",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "NO_BLOCKER",
+        "reasonCode": null,
+        "suggestedAction": "NONE"
+      }
+    },
+    {
+      "scenarioId": "ORD-02",
+      "workflow": "ORDER",
+      "complexity": "SIMPLE",
+      "fixtureKind": "COMPLETED",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "NO_BLOCKER",
+        "reasonCode": null,
+        "suggestedAction": "NONE"
+      }
+    },
+    {
+      "scenarioId": "ORD-03",
+      "workflow": "ORDER",
+      "complexity": "SIMPLE",
+      "fixtureKind": "COMPLETED",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "NO_BLOCKER",
+        "reasonCode": null,
+        "suggestedAction": "NONE"
+      }
+    },
+    {
+      "scenarioId": "ORD-04",
+      "workflow": "ORDER",
+      "complexity": "SIMPLE",
+      "fixtureKind": "COMPLETED",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "NO_BLOCKER",
+        "reasonCode": null,
+        "suggestedAction": "NONE"
+      }
+    },
+    {
+      "scenarioId": "ORD-05",
+      "workflow": "ORDER",
+      "complexity": "SIMPLE",
+      "fixtureKind": "COMPLETED",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "NO_BLOCKER",
+        "reasonCode": null,
+        "suggestedAction": "NONE"
+      }
+    },
+    {
+      "scenarioId": "ORD-06",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "MSISDN_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "MSISDN_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-07",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "MSISDN_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "MSISDN_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-08",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "MSISDN_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "MSISDN_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-09",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "MSISDN_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "MSISDN_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-10",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "MSISDN_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "MSISDN_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-11",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "SIM_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "SIM_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-12",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "SIM_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "SIM_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-13",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "SIM_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "SIM_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-14",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "SIM_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "SIM_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    },
+    {
+      "scenarioId": "ORD-15",
+      "workflow": "ORDER",
+      "complexity": "COMPLEX",
+      "fixtureKind": "SIM_UNAVAILABLE",
+      "accountRef": "BA-000001",
+      "expected": {
+        "status": "EXPLAINED",
+        "reasonCode": "SIM_UNAVAILABLE",
+        "suggestedAction": "REFER_RESOURCE_TEAM"
+      }
+    }
+  ],
+  "billingAiCorrectionPolicy": "EXCLUDE_FROM_FORMAL_CORRECTNESS_UNTIL_LEGACY_REVISION_GUARD",
+  "humanHandlingTime": "UNAVAILABLE",
+  "supersedesManifestHash": "72afb3915eaa05fc98f82242183e1714b43ba2c9c115a3eed92a6c2c61562087",
+  "changeReason": "Mode-specific no-increase reconciliation: legacy AI stops before evidence; M12 rules reconcile verified signed components."
+}

@@ -3,6 +3,7 @@
 from dataclasses import dataclass, field
 from decimal import Decimal, InvalidOperation
 import json
+import logging
 import re
 from time import monotonic
 from uuid import uuid4
@@ -17,6 +18,7 @@ IDLE_SECONDS = 15 * 60
 MAX_MODEL_CALLS = 8
 MAX_CRM_READS = 8
 MAX_INPUT_BYTES = 6000
+EXTRACTION_PROMPT_VERSION = "P3-ADVISOR-EXTRACT-3"
 
 # This is an isolated capability registry: the model can propose needs, never
 # select a candidate or invoke a trusted quote/order/inventory action.
@@ -47,10 +49,19 @@ SYSTEM = (
     "tool call. You cannot recommend, quote, order or activate. Unknown facts stay UNKNOWN. For each line return "
     "its explicit data GB or -1; never invent per-line amounts from a group total. A 70/30/20 GB sequence means "
     "[70,30,20]. No OTT needed is not a prohibition; absent OTT information is UNKNOWN. Use selectedAccountType "
-    "when the utterance omits type. Distinguish recurring from first-period gross INR budget. Return budgetAmount "
+    "when the utterance omits type. Map an explicitly repeating budget (monthly, per month, each month, "
+    "every month, per 30 days, every 30 days, 30-day budget or recurring) to budgetBasis RECURRING. "
+    "A prepaid 30-day budget names its repeating validity period even when the word recurring is absent. "
+    "For example, 'gross 30-day budget INR 520.00' yields budgetAmount 520.00 and budgetBasis RECURRING. "
+    "Map an explicitly initial cost budget (first bill, first period, first-period, upfront or total today) "
+    "to budgetBasis FIRST_PERIOD. Gross, ceiling, cap, maximum and 'no more than' describe the amount, "
+    "not the period. Never convert a repeating budget into FIRST_PERIOD because it has a ceiling. "
+    "If no budget period is stated, or conflicting periods describe the same budget, use UNKNOWN. "
+    "Return budgetAmount "
     "as a fixed-two-decimal string such as 600.00, or UNKNOWN. A hypothetical "
     "preference question is UNKNOWN until confirmed. Do not carry forward missing facts."
 )
+LOGGER = logging.getLogger("uvicorn.error.crm_agent")
 
 
 class AdvisorError(Exception):
@@ -193,6 +204,22 @@ def suggested_needs(proposal):
     return needs
 
 
+def guard_budget_basis(proposal, message):
+    """Reject unsupported period suggestions; never fill an unknown model answer."""
+    recurring = bool(re.search(
+        r"\b(?:recurring|monthly|per\s+month|each\s+month|every\s+(?:calendar\s+)?month|"
+        r"(?:per|each|every)\s+30\s+days|30[ -]day\s+(?:budget|recurring|cap|ceiling))\b",
+        message, re.IGNORECASE))
+    first_period = bool(re.search(
+        r"\b(?:first[ -](?:period|bill)|initial\s+(?:bill|cost|payment)|upfront|total\s+today)\b",
+        message, re.IGNORECASE))
+    supported = "RECURRING" if recurring and not first_period else \
+        "FIRST_PERIOD" if first_period and not recurring else "UNKNOWN"
+    if proposal["budgetBasis"] != supported:
+        return {**proposal, "budgetBasis": "UNKNOWN"}
+    return proposal
+
+
 def question_for_needs(needs):
     if needs.get("connectionType") not in {"POSTPAID", "PREPAID"}:
         return "Confirm whether the customer needs postpaid or prepaid service."
@@ -304,13 +331,25 @@ class ProductAdvisor:
             _changed()
         run.expires_at = min(session.expires_at, monotonic() + IDLE_SECONDS)
 
-    def _extract(self, message, account_type):
+    def _extract(self, message, account_type, trace):
         request = json.dumps({"utterance": message, "selectedAccountType": account_type}, ensure_ascii=False)
         if len(request.encode()) + len(SYSTEM.encode()) + len(json.dumps(ADVISOR_TOOLS).encode()) > MAX_INPUT_BYTES:
             raise AdvisorError(400, "INPUT_LIMIT_REACHED", "Shorten the advisory description.")
-        proposal = self._model.chat([{"role": "system", "content": SYSTEM},
-                                     {"role": "user", "content": request}], ADVISOR_TOOLS, timeout=MODEL_SECONDS)
-        return suggested_needs(parse_proposal(proposal))
+        started = monotonic()
+        LOGGER.info(json.dumps({"operation": "model.product_advisor", "eventType": "STARTED",
+                                "outcome": "STARTED", "correlationId": trace}))
+        outcome = "SUCCEEDED"
+        try:
+            proposal = self._model.chat([{"role": "system", "content": SYSTEM},
+                                         {"role": "user", "content": request}], ADVISOR_TOOLS, timeout=MODEL_SECONDS)
+        except Exception as error:
+            outcome = type(error).__name__
+            raise
+        finally:
+            LOGGER.info(json.dumps({"operation": "model.product_advisor", "eventType": "COMPLETED",
+                                    "outcome": outcome, "correlationId": trace,
+                                    "durationMs": round((monotonic() - started) * 1000, 2)}))
+        return suggested_needs(guard_budget_basis(parse_proposal(proposal), message))
 
     def start(self, session, context_version, message, needs, trace):
         with session.lock:
@@ -333,7 +372,7 @@ class ProductAdvisor:
         started = monotonic()
         try:
             try:
-                suggestion = self._extract(message, account_type)
+                suggestion = self._extract(message, account_type, trace)
                 failure = None
             except (ModelUnavailable, ModelInvalidResponse) as error:
                 suggestion, failure = {}, "MODEL_UNAVAILABLE" if isinstance(error, ModelUnavailable) else "MODEL_INVALID_RESPONSE"
@@ -381,7 +420,7 @@ class ProductAdvisor:
         try:
             if needs_patch is None:
                 try:
-                    suggestion = self._extract(message, run.account_type)
+                    suggestion = self._extract(message, run.account_type, trace)
                     failure = None
                 except (ModelUnavailable, ModelInvalidResponse) as error:
                     suggestion, failure = {}, "MODEL_UNAVAILABLE" if isinstance(error, ModelUnavailable) else "MODEL_INVALID_RESPONSE"

@@ -1,5 +1,7 @@
 package com.agenticcrm.core;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Map;
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -50,6 +52,41 @@ class BillingController {
     @GetMapping(ACCOUNT + "/invoices/latest")
     ResponseEntity<?> latestInvoice(HttpServletRequest request, @PathVariable Map<String, String> ids) {
         return read(request, "BILLING_LATEST_INVOICE", jdbc -> new BillingQueries(jdbc).latestInvoice(scope(ids)));
+    }
+
+    @GetMapping(ACCOUNT + "/invoices")
+    ResponseEntity<?> invoicePage(HttpServletRequest request, @PathVariable Map<String, String> ids) {
+        return requests.handle(request, "BILLING_INVOICE_LIST", () -> {
+            var parameters = request.getParameterMap();
+            if (parameters.size() > 2 || parameters.keySet().stream().anyMatch(key -> !key.equals("limit") && !key.equals("cursor"))
+                    || parameters.values().stream().anyMatch(values -> values.length != 1)) {
+                throw CrmRequests.invalidRequest("query", "Supply one limit and cursor at most.");
+            }
+            int limit = 20;
+            if (parameters.containsKey("limit")) {
+                try { limit = Integer.parseInt(parameters.get("limit")[0]); }
+                catch (NumberFormatException error) { throw CrmRequests.invalidRequest("limit", "Supply a limit from 1 to 50."); }
+            }
+            LocalDate before = null;
+            if (parameters.containsKey("cursor")) {
+                try {
+                    String raw = parameters.get("cursor")[0];
+                    before = LocalDate.parse(raw);
+                    if (!before.toString().equals(raw)) throw new DateTimeParseException("Invalid cursor", raw, 0);
+                } catch (DateTimeParseException error) {
+                    throw CrmRequests.invalidRequest("cursor", "Supply an ISO period-start cursor.");
+                }
+            }
+            int pageSize = limit;
+            LocalDate pageBefore = before;
+            return database.read(jdbc -> new BillingQueries(jdbc).invoicePage(scope(ids), pageSize, pageBefore));
+        });
+    }
+
+    @GetMapping(ACCOUNT + "/invoices/{invoiceId}")
+    ResponseEntity<?> invoiceDetail(HttpServletRequest request, @PathVariable Map<String, String> ids) {
+        return read(request, "BILLING_INVOICE_DETAIL", jdbc -> new BillingQueries(jdbc).invoiceDetail(
+                scope(ids), CrmRequests.uuid(ids.get("invoiceId"), "invoiceId")));
     }
 
     @GetMapping(ACCOUNT + "/comparison")

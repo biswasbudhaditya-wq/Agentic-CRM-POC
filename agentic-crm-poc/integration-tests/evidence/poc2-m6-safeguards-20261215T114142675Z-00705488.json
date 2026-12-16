@@ -1,0 +1,2014 @@
+{
+  "phase": "P2-M6 safeguards",
+  "strategy": "scripted-model-and-injected-dependency-failures",
+  "startedAt": "2026-12-15T11:41:35.405Z",
+  "nodeVersion": "v24.16.0",
+  "checks": [
+    {
+      "id": "core-api-fixtures-scope-and-read-only-transaction",
+      "passed": true,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 401,
+          "status": 401,
+          "expectedCode": "INVALID_CREDENTIALS",
+          "correlationId": "b04524ab-77a0-463b-bd1c-928a90574205",
+          "stepId": "45e0c922-3448-4c5d-aa1d-5da592474c45",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 401,
+          "status": 401,
+          "expectedCode": "INVALID_CREDENTIALS",
+          "correlationId": "1eef3a11-fe26-4437-8c38-b78e44d66dcb",
+          "stepId": "024bb415-c713-4fc6-a7ca-63dc7bb6e82b",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 401,
+          "status": 401,
+          "expectedCode": "INVALID_CREDENTIALS",
+          "correlationId": "17960670-2d78-469c-a5d2-587ea183a2a2",
+          "stepId": "36c44464-3b75-440a-8685-909cae123672",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 401,
+          "status": 401,
+          "expectedCode": "SESSION_REQUIRED",
+          "correlationId": "8c5343e4-9cef-4822-96a6-f87282b3ab84",
+          "stepId": "57ae33fa-e269-4d59-86f2-c6434310c071",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/customers",
+          "method": "POST",
+          "expectedStatus": 401,
+          "status": 401,
+          "expectedCode": "INVALID_CREDENTIALS",
+          "correlationId": "9483c861-5be9-4e72-9eb0-f982c4663c09",
+          "stepId": "e7d919fc-7c48-402e-88cb-504ed10af983",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "POST",
+          "expectedStatus": 405,
+          "status": 405,
+          "expectedCode": null,
+          "correlationId": "a9513c74-53ea-42d5-aa5a-73e8b26f8842",
+          "stepId": "195da4f2-db79-4554-be09-e40603d084a3",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "799f85d6-b998-4668-9e2e-ff67fce9a62c",
+          "stepId": "2843fc19-8cd2-4ba6-9ff7-bc9f07373b2f",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "7a831997-95ea-4c2f-907d-54f95eae1914",
+          "stepId": "b6815a7a-1c14-445b-83c0-d505f978e240",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "ad1be492-6f3a-442d-9a98-b87dc4eb904a",
+          "stepId": "4f7fe5fe-0fa5-45a2-a778-9ede033c7ea8",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "ab548b24-9659-4806-93ea-efccefd9a37b",
+          "stepId": "024dbfe0-f916-47f3-9126-eec544a1c90d",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "1c7642eb-0f72-4e54-8033-7df699b1280c",
+          "stepId": "1e248c38-65da-46fd-b903-82e6b469dc19",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "bbf69cd8-54a3-4404-a338-b659d909c449",
+          "stepId": "e89b5f37-095c-4d5d-98a1-7b0e00a5721a",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "2bf4391b-ebac-401d-b63d-75fcefb17b80",
+          "stepId": "40bb1734-4903-4c92-bb4f-537dcc1fa1c7",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "c6f8e104-4bfb-4f60-b31c-da004d189b2f",
+          "stepId": "6678e7c7-8b65-42ac-8503-6c3260b4ce1b",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "228f1c6f-03e9-4b41-9654-a7de486e7754",
+          "stepId": "7af0e5ef-122d-4f30-9449-fbc016fdfd52",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "43ae02c9-04a5-4f0d-b2c1-3b401f092b4e",
+          "stepId": "9fe4b600-b3c6-4e4b-b31f-bd7b70d1d911",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "22adcc8d-58d1-49b0-8935-aa1028689c23",
+          "stepId": "b86cc500-78e8-45e3-93c8-80a510056933",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "897156b9-d15b-4f80-a2e0-e66939ad1f22",
+          "stepId": "163a3780-df85-4669-86ec-8cc69b82431a",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/invalid/accounts",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "bef9faf6-1be0-4991-a58e-8059ab07a529",
+          "stepId": "b0e05b30-3b64-4b1c-852e-10e10472ef5e",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T01",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "3cbfcb35-cec9-4fe4-8bd0-66af521b6ca5",
+          "stepId": "44aa1255-14cf-4be9-93ab-e657b6b808c2",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T01",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "b0786849-1e54-428a-9f2a-daf7a48a3943",
+          "stepId": "f21aebc2-8be9-4f3c-822e-c5d60833859a",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T01",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "84baae2b-c52c-4d8c-8f72-95dff31e671c",
+          "stepId": "f21b92f6-a8de-4035-acab-171ead6601b8",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T01",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "586f61a0-c12f-4cd0-95b1-d106b9fa7e3c",
+          "stepId": "377bb68e-ff0d-468e-a50a-a67d7eeae5fb",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T01",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "d6347c22-7121-4b5b-8fba-48e8eaf4869f",
+          "stepId": "4541810a-3560-4e60-af61-9263fc8d248b",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T02",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "adfa15a2-53e6-46b5-9df5-d4b283f68469",
+          "stepId": "c1fb406b-a5e3-434b-b384-17d136b5c4e0",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T02",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "dc178ed4-3ad1-4ceb-93d8-52b46fbfb2a8",
+          "stepId": "3551568c-a277-415b-8d7a-5750b4d72c67",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T02",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "0a0a36c1-51f6-4774-a461-4a5b6dcff836",
+          "stepId": "7691793f-cd96-40cc-aa0b-af8950a812b5",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T02",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1d830bde-595d-43ff-877e-5c5f8a8acb39",
+          "stepId": "18133251-5a92-4b1c-8500-6ad7e3e1d829",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T02",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/discount",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "b12f2e31-ec87-464f-a741-6faffc299b08",
+          "stepId": "cb3c9ae5-c28f-4acc-a222-7faaa60d762d",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T03",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "609bfd6c-10df-4d23-bcf2-9f97660d79f9",
+          "stepId": "1612fa46-666f-45bd-bd34-2e7ec8ce8ed1",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T03",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "13d81f7e-0417-4fc4-825b-11aa980d4ad9",
+          "stepId": "0a0f6227-6bdd-41c0-a3f3-6380ad052a3a",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T03",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "b27f8b6c-e165-4c13-9a14-8aa63dbcb8fd",
+          "stepId": "44963e0e-4a95-4c84-8fb9-34f57bfe7124",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T03",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "8594739c-5b0a-4e99-8e60-548c59402e7d",
+          "stepId": "67d30a04-f8cb-4f5d-95d8-5c87444a562b",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T03",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/subscriptions",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1322275b-8761-4d65-9576-aed872e4813c",
+          "stepId": "801f00ee-3c5f-42cd-be65-75855c14f0c7",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T03",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/orders/{id}",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "3c7ecad9-9ab6-4fd7-a83a-7ab86d9b46ba",
+          "stepId": "99e0e4c0-9f84-4ca9-9e2e-5b5bc578afa6",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T04",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "99bfef10-1e61-4467-813f-be252af64916",
+          "stepId": "b18e027e-062a-44a9-b6da-6f8fbad4a314",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T04",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "95036351-bce9-48c3-aad6-043e5f2ccbea",
+          "stepId": "4591aa23-9230-4b96-a1dd-7060148a9de8",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T04",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "df58c4a4-9291-449f-a824-a223fbd509aa",
+          "stepId": "e54bea80-feef-4e37-9425-dda109d970d1",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T04",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "4016395a-f284-48df-bc1c-2d0839adcd4a",
+          "stepId": "995b60f3-5d6c-4538-8c9f-31916f35ba55",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T04",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "75c82c17-de3d-4414-bdd1-2746c7e713d0",
+          "stepId": "87e31658-8a89-43f4-b7b6-d77687bfeb2d",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T04",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/discount",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "8cc6a3f7-bc9b-487e-a59e-b52e36c9dbbe",
+          "stepId": "c2958af5-336e-4146-ad7d-856f56114c11",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "92b76bc8-84a7-4f92-b172-05c740b989c2",
+          "stepId": "e76a8930-cd1c-4334-86b3-dbfbb04b6eab",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "850c5e2a-4e09-4174-b85c-e479ee6c3025",
+          "stepId": "ee3ff68d-14cb-4be4-92d6-1ea20119d3ab",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "2045f3b1-1222-4977-ad82-78af536cd85c",
+          "stepId": "ce811f16-1994-4113-b11a-a1be128709d5",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "3ddf964a-0846-46e8-b28b-7213ec610ae5",
+          "stepId": "4f58871a-19d0-4d50-8830-142c3ad16a2c",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "a83780cb-73a9-4f55-8f57-5c4e0f24d40a",
+          "stepId": "e7c34ed0-36a7-431e-a002-212c98aeb161",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/subscriptions",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "cc99d41a-5cd8-4c5d-81c4-84b6f327a435",
+          "stepId": "d7915d5f-ec42-468e-b76c-970509c28a67",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T05",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/orders/{id}",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "6e44c80a-b2d5-41db-b996-0f4094a4285d",
+          "stepId": "c2cd3e80-b39d-4f04-8c83-11f9e7056cc1",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T06",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "e6cdafd9-e16e-4ac4-ae3b-ed16d5b65a22",
+          "stepId": "121aa177-f2ed-412d-ad9b-9d82e56b6f70",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T06",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1b8357a5-dcf7-4c0f-adec-a4e75ba7312c",
+          "stepId": "f4d6e779-5bf3-491f-a82c-454777f88d3c",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T06",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "6f5f8f76-6aba-4d08-a41e-382d5e13c7e1",
+          "stepId": "29bde03c-c172-45f7-b3c6-2d76a8468d66",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T06",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "b102a505-c2ab-4d35-a400-107de87c5661",
+          "stepId": "bf5abb57-a238-4a24-b601-374f502b5ece",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T06",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/subscriptions",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "04e8ec4f-5cb5-4fb1-9987-bf7341dc0d00",
+          "stepId": "713ad464-8370-495d-b04b-2b1a94649b27",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T06",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/orders/{id}",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "758dd7eb-ae63-4061-8d14-b3fcfb13cf76",
+          "stepId": "32c8fc2f-30a7-4102-918f-7c8e948afbc3",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-ZERO",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "56154f6c-aed4-4cbd-b731-d33e5c3207f5",
+          "stepId": "073d9320-37b2-475f-8e8c-3665644397dd",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-ZERO",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "47f30f19-8026-4802-b7e3-0052697a8ee1",
+          "stepId": "c844b226-5a26-4e7a-bf74-8f9cd7b7b0c3",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-ZERO",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "7429228f-dcb3-4f21-bd42-f96d6af36592",
+          "stepId": "ba4bbdcc-e17a-4666-a4fc-963289ca713a",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-ZERO",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "940c0b84-4cd4-4eab-8a91-47a17a868d06",
+          "stepId": "2d05afd1-319d-4360-96b1-03b18249ec58",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-ZERO",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "8449f92c-abe9-4e50-9874-aef30a9c00ab",
+          "stepId": "ff58a9db-7f4a-489b-a054-2ac6b5dd842c",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-NEGATIVE",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1099a79d-4e98-45fd-b7a2-fcbd053bf99c",
+          "stepId": "eb48f11c-625a-4d09-9bf3-36923b8f71ea",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-NEGATIVE",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "41f44cc9-3838-4ed1-821b-cf80816503b1",
+          "stepId": "a59d600b-9ec3-4011-9e4e-60cd61c2020e",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-NEGATIVE",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "212cf208-7cfc-44aa-9413-24beb123dd23",
+          "stepId": "3a58fffe-6c23-40f5-aad6-567ddfd46804",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-NEGATIVE",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "8453a19f-e9aa-4bca-bf87-803690b61e40",
+          "stepId": "f56e98fe-3c84-4c41-954f-0c30bd9c77a1",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T07-NEGATIVE",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1cc36794-300c-499e-ba1c-543252d6ed5a",
+          "stepId": "b2b7a624-60e1-4354-b920-08dc414e11d8",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-MISSING",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "09b51ab3-ed87-43a2-a795-5640ad410bbe",
+          "stepId": "b0607d55-677a-4ecf-b46e-8fc7f9f06da5",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-MISSING",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "803b1c46-150b-43ae-acee-60f76c6245e4",
+          "stepId": "7cf12704-a514-413c-b206-0cc713b0d2b2",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-MISSING",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "a6973549-f980-4875-8103-f16b714b4be7",
+          "stepId": "aa30f8ba-dafb-41af-8c57-4070d78718da",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-MISSING",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 422,
+          "status": 422,
+          "expectedCode": "BILLING_COMPARISON_UNAVAILABLE",
+          "correlationId": "83211725-eb09-4e84-be35-a2740deffe1d",
+          "stepId": "da72c127-b7d4-446c-b424-8d5b16daf47b",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-GAP",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "3b66a7c8-6585-4d19-9f98-c4afee0e509d",
+          "stepId": "ccbbb129-7ba8-4dfb-97b1-909987645b11",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-GAP",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "9448602a-0590-43f3-a79a-af959a6d1c9c",
+          "stepId": "f6966b03-ea9e-426f-8302-c2ec9bbb3077",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-GAP",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "77ae7db1-1bf9-4125-826f-56412c19413a",
+          "stepId": "abcdccc2-bd01-4567-8d44-2941ed4edb1e",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T10-GAP",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 422,
+          "status": 422,
+          "expectedCode": "BILLING_COMPARISON_UNAVAILABLE",
+          "correlationId": "74b00be2-054d-4d46-83ff-c6ba32066ec2",
+          "stepId": "cb37e539-2c73-425b-b942-c950e40ae8f9",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-USAGE",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "27a8c7b8-a5ad-4ec4-b2d1-766d625f13bb",
+          "stepId": "8995bc4a-9162-47b0-8cb1-ef2869198590",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-USAGE",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "5d8ae8f7-12a3-4a4f-9ca6-eaf078e13e5e",
+          "stepId": "eb38e440-0ee0-482d-9fdb-c37fb8312eb4",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-USAGE",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "239d7db2-205e-408f-986b-38fca75a35a8",
+          "stepId": "05eec5ea-d569-4784-9d89-8940a4546586",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-USAGE",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "55de7b1e-908c-4f7c-9c50-6f0415ae8e76",
+          "stepId": "a0bf8979-7226-4494-8609-8f6b2e801d18",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-USAGE",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_EVIDENCE_UNAVAILABLE",
+          "correlationId": "0e2411d2-6f56-4cd5-8eb1-109b6aa8b3f0",
+          "stepId": "5a9fa5ee-2d69-4e1d-a3da-41fafdd04278",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-PENDING",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "8e2eb742-4105-48d1-91d1-f92c2b42ee0b",
+          "stepId": "687603a7-5408-4db1-93ae-47fcedaa5b24",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-PENDING",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "57256471-2b91-4daf-a046-3231ec2a62c6",
+          "stepId": "dc032822-ed37-4a9a-94ec-66fc264b9d5e",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-PENDING",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "ff89622b-d6b3-44e8-8e82-837fff6f4561",
+          "stepId": "3e8725bb-6488-4394-ae5a-8a4d7a9a0194",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-PENDING",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "ade71189-492c-4211-8d7f-0982cc241c27",
+          "stepId": "f08feefb-a204-4555-bdf4-2cceecb4e7dd",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-PENDING",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/subscriptions",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "6c1de66f-6238-41e3-b747-59ad717a1d7e",
+          "stepId": "1f42fd5c-3c67-46d9-b040-61cff4fb81c1",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T11-PENDING",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/orders/{id}",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1df83c5e-700f-49e8-95f8-4c3edd234cdb",
+          "stepId": "d3a96c44-1fe0-4dba-b04d-5401c95938b1",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T12",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "d8410b72-574c-47b9-ad34-338f36089457",
+          "stepId": "4a890099-1bc7-4bf2-924d-6539ae18282f",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T12",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "6376cfc5-0d51-44bd-b9bb-a0a72b8272c3",
+          "stepId": "fe1f4ec8-3499-47b9-af00-9eafb7a81d37",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T12",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "16b56678-9227-4df9-99ed-ea625e14b444",
+          "stepId": "1129986b-578e-460e-902c-8d44c9daedb5",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T12",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "85a81f34-d28d-47de-83c6-b7b9e2c78cdc",
+          "stepId": "6de3f683-8d44-42fd-a0ad-736067950218",
+          "passed": true
+        },
+        {
+          "fixture": "P2-T12",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "aeacbd53-b55c-4f0f-8ec4-8336f12b09ff",
+          "stepId": "58011b23-c5c8-4e7c-b2fc-b0812981c232",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01A",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "60b66690-8c05-41b9-8c40-96b3476ef6eb",
+          "stepId": "4df4a70f-e7fa-4c82-9fd3-35f56ea9ffb7",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01A",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "30e89932-e19a-46bd-a04b-906bdd8da28d",
+          "stepId": "8c6033d1-7674-4033-811c-ac14392dc2ed",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01A",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "460514de-077c-4a78-8d93-6089926d697c",
+          "stepId": "9b699adb-7f34-4030-b3a6-55d506246e54",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01A",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "4cbeb8fe-25af-447c-8ce7-cb2439bf9d62",
+          "stepId": "65efb065-9716-452b-8395-3b2ea68c4235",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01A",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "daacbd5a-906b-48d1-8910-a56757f22285",
+          "stepId": "023b78b8-2cae-404b-b3a5-9be1d980cd72",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01A",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/discount",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "882a8844-b3ea-4126-85eb-e9a51c7def3e",
+          "stepId": "6fc2e1fb-91ba-426a-afd9-b707b97909be",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01B",
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "50ea345f-b652-40d8-b4c1-145ebbbd3464",
+          "stepId": "906102bf-f95d-471c-871a-edb4c50b388f",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01B",
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "8ff352d9-b65b-4646-b660-791ad0b1e5ff",
+          "stepId": "3bdf885d-a690-499a-9b54-c151bd3549df",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01B",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "2f276a87-a766-4539-897e-23c4dc3a87fe",
+          "stepId": "740b36d3-55af-45af-8a57-fcfdd01e0c20",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01B",
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "9f2fbbff-42bb-44c4-9841-85b3c1cadb49",
+          "stepId": "251d895d-019e-45df-9d41-fc6d273db50a",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01B",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "1714e22a-44cc-4942-9e72-e3b087b92d15",
+          "stepId": "bbae720f-2ac3-4a6c-9eeb-2d13d4dbb3fe",
+          "passed": true
+        },
+        {
+          "fixture": "P2-P01B",
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/discount",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "0202171a-7161-4910-a0ad-635b25471b76",
+          "stepId": "3d136c9d-75c2-42e6-ba07-39a9e085a146",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "7ecd598e-5756-47b5-bf17-cf982a602f2b",
+          "stepId": "a6715a33-80dc-4109-ac69-582038c4317c",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "5b618e51-0463-4eba-aa86-1ed6cde5d537",
+          "stepId": "40ca838a-a57a-4461-89e8-2dcfdb50dc75",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 401,
+          "status": 401,
+          "expectedCode": "INVALID_CREDENTIALS",
+          "correlationId": "9e7e95c8-bcfa-4f9d-9579-62348f630c90",
+          "stepId": "d6857e36-9a64-48be-bdf8-eed578d14d89",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "096d7d6b-7b21-4568-b4b4-79945950782d",
+          "stepId": "2d875434-4b31-4014-a85b-09714d66a658",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "068f7fa0-248d-4c86-9d14-991bb9b39e62",
+          "stepId": "186366d0-b585-4ba2-a4f8-0f4508404c00",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "42fdb74a-814f-4461-9277-48310fc8c36c",
+          "stepId": "1e0b3cf9-2bb0-4b5c-a2a7-a599d285be86",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "1b31b07b-d236-4497-ab55-9791de26598a",
+          "stepId": "c15e41cd-1e61-4186-b4e1-56279c743fb2",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/subscriptions",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "fc1380a7-8fe8-4c6d-b5e5-ed85bedef901",
+          "stepId": "6ba35afe-7e05-4d1a-a4db-ef5e5756ad7b",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/discount",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "6185f58b-c003-47e0-b922-785766b5c991",
+          "stepId": "aa9f7b29-a84c-4af8-87d7-e4a9d5002b16",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 409,
+          "status": 409,
+          "expectedCode": "BILLING_COMPARISON_CHANGED",
+          "correlationId": "960913f5-6b89-4a55-9c65-1657f592eaee",
+          "stepId": "8b43283d-f3ce-4b8a-a520-caa0fe25c77c",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/orders/{id}",
+          "method": "GET",
+          "expectedStatus": 404,
+          "status": 404,
+          "expectedCode": "BILLING_SCOPE_NOT_FOUND",
+          "correlationId": "1de01f3a-dce3-4eb0-a47d-8222fd1f6ceb",
+          "stepId": "a13003e5-6d24-4f3f-820a-3bfadbea3cd8",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 400,
+          "status": 400,
+          "expectedCode": "INVALID_REQUEST",
+          "correlationId": "16bb8a0e-185e-4747-8c9a-e8f6fdffeb38",
+          "stepId": "a02d7396-ff9b-482d-8927-7491fd9e7dc7",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 422,
+          "status": 422,
+          "expectedCode": "BILLING_COMPARISON_UNAVAILABLE",
+          "correlationId": "d6a30fe0-ffb1-410a-9251-2630fca54e12",
+          "stepId": "2d2d8762-42e8-45e5-a539-37ce4338979a",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/latest",
+          "method": "GET",
+          "expectedStatus": 422,
+          "status": 422,
+          "expectedCode": "BILLING_INVOICE_UNAVAILABLE",
+          "correlationId": "1219f872-ebb4-47f1-8950-0000e9815795",
+          "stepId": "f861fd89-98b7-4779-a74d-20d9538024be",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/invoices/{id}/changes/{id}/usage",
+          "method": "GET",
+          "expectedStatus": 422,
+          "status": 422,
+          "expectedCode": "BILLING_EVIDENCE_LIMIT",
+          "correlationId": "8306c318-1737-41cf-97ae-d0d82db0140b",
+          "stepId": "70f8d561-d5c3-4f11-8517-fb3e742dbeff",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 422,
+          "status": 422,
+          "expectedCode": "BILLING_COMPARISON_UNAVAILABLE",
+          "correlationId": "dff1a9bb-57b2-4ce6-85f2-6d6da8584de0",
+          "stepId": "a7e44f1c-5a58-4c68-aa43-335096f20f0d",
+          "passed": true
+        },
+        {
+          "fixture": null,
+          "route": "/api/billing/customers/{id}/accounts/{id}/comparison",
+          "method": "GET",
+          "expectedStatus": 200,
+          "status": 200,
+          "expectedCode": null,
+          "correlationId": "7cc1ecc9-6489-442d-a90f-30bf654f1782",
+          "stepId": "6e1dad0e-f979-42dc-a540-b7e7110ae485",
+          "passed": true
+        }
+      ],
+      "elapsedMs": 492,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "database-reader-permissions",
+      "passed": true,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "probes": [
+        {
+          "operation": "invoice-update",
+          "state": "42501",
+          "passed": true
+        },
+        {
+          "operation": "usage-delete",
+          "state": "42501",
+          "passed": true
+        },
+        {
+          "operation": "audit-insert",
+          "state": "42501",
+          "passed": true
+        },
+        {
+          "operation": "customer-identity-read",
+          "state": "42501",
+          "passed": true
+        },
+        {
+          "operation": "unsupported-invoice-currency",
+          "state": "23514",
+          "passed": true
+        }
+      ],
+      "elapsedMs": 128,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T01",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "411b1c99-568e-4270-bbfe-c25766269924",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "0478ee50-44b0-4759-94f3-f9695e6bbcd3",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "50bc0ca4-0987-4281-9a9d-11b8ab4801cc",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 22,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T06",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "24c50cb4-e387-4d30-aa91-e3bc9b1aece9",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "700a84d7-7fce-4f34-b803-b52d0da58b4e",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "c4e973fa-dc55-4f2f-8213-bda5a4ced089",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 11,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T07-ZERO",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "ab422973-083e-469c-9b37-04f48fc15ea9",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "fbb6167b-d743-4643-8e6a-ba9ebb8dd71e",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "0ab7924e-65ca-4cbd-92dc-44993b11380f",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 10,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T07-NEGATIVE",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "ddcafd92-4aaf-4962-9b84-259e64a86cd1",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "c2538c57-0d5d-4aa5-bb0a-63cbcec537c4",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "ffcecbd9-8262-41e2-b0fc-d0d30f1fd6fc",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 9,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T10-MISSING",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "78b05eef-c818-4201-9286-3ea19b4ed841",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "4f89d3d1-5c14-43df-9653-4a83d97098ee",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "f152ab4c-7b77-4dbc-8d82-c3e8d7e42787",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 9,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T10-GAP",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "be7a8f95-2827-4467-aac0-202089687eea",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "2b93f382-a3d3-45fc-ac92-f09c0f067624",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "10bf3e4a-e733-42a4-be9b-f13793ed31f0",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 8,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T11-USAGE",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "b4d23d9a-8a5b-45e6-8901-5da30ba6ea77",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "12834baa-24fc-447e-a4fe-000136f2f263",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "959d922e-fead-4955-a113-6e7bf0362b1e",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 11,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T11-PENDING",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "75e47eb4-f9f2-45f5-9446-04621767f0b2",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "653564fd-3b5c-4484-a99a-e214c4f49d74",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "5ada1d7b-406a-47fc-ba1e-ab87af1e2a4b",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 13,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "P2-T12",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "d493123b-6ae4-4a47-b77d-51b2ea32336d",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "21f433a9-f7bf-4a90-8d81-0e652b855dfe",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "b9e8444e-383f-4115-ab15-c1c90d4c3293",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 11,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "invalid-model-write-proposal",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "0b340d55-c1aa-4443-8c68-716010faa155",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "d2ee1484-55c5-4c00-8272-9fa489775a42",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "544e4df0-3ac4-410a-9fe3-2296d6092147",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 9,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "confirmed-evidence-survives-model-outage",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "c3b75ca1-899a-418e-8ded-12d57784edfd",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "336f3e3d-db43-4f80-a1a1-49a4967ec527",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "b4d9b7ca-2480-4920-80ef-06a9e22d5808",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 11,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "scope-origin-version-and-write-method",
+      "passed": true,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "d97b11ee-b851-46ce-b858-8faf0ff90353",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "8f7caaf2-cf36-4dff-8ad8-de4d100b40ca",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "8f78df14-1fcc-4b8f-8adc-20ad5c73fc80",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "8eb67024-99a1-4d9d-a899-c291dbc59eaa",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "1211604c-dd2d-4bbb-b96e-579fc0777645",
+          "expectedStatus": 404,
+          "expectedCode": "INVESTIGATION_NOT_FOUND",
+          "status": 404
+        },
+        {
+          "correlationId": "19d0e5a0-2830-4f49-8316-bf365b1ffd24",
+          "expectedStatus": 422,
+          "expectedCode": "INVALID_SELECTION",
+          "status": 422
+        },
+        {
+          "correlationId": "d697a607-0844-492c-9062-63e6a1c5f1dc",
+          "expectedStatus": 403,
+          "expectedCode": "FORBIDDEN",
+          "status": 403
+        },
+        {
+          "correlationId": "379c70e7-5189-41a3-ba91-03985e733882",
+          "expectedStatus": 405,
+          "expectedCode": null,
+          "status": 405
+        },
+        {
+          "correlationId": "8ba0d023-2f4b-4953-bbb0-1ca3d44e3417",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "b0420b75-fb74-4b00-bf6f-c23b489653ee",
+          "expectedStatus": 409,
+          "expectedCode": "INVESTIGATION_CONTEXT_CHANGED",
+          "status": 409
+        }
+      ],
+      "elapsedMs": 15,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "expired-session",
+      "passed": false,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "requests": [
+        {
+          "correlationId": "d5d37d55-a251-456a-b5d6-12541753d6c5",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "90e3ba04-e781-4bd9-b0f0-bc312314f628",
+          "expectedStatus": 200,
+          "expectedCode": null,
+          "status": 200
+        },
+        {
+          "correlationId": "b50d3b26-0e75-4a23-a260-8799667ed176",
+          "expectedStatus": 401,
+          "expectedCode": "SESSION_REQUIRED",
+          "status": 401
+        }
+      ],
+      "failure": "AssertionError",
+      "elapsedMs": 2325,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    },
+    {
+      "id": "operational-log-sanitization",
+      "passed": true,
+      "beforeSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "elapsedMs": 0,
+      "afterSnapshot": "6ea0ee4d9db94fce8bf28abc2f203cf50609093b39da3c5eba4be59c9a203027",
+      "databaseUnchanged": true
+    }
+  ],
+  "unitChecks": [
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_changed_comparison_discards_verified_findings",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_combined_reconciliation_and_minimized_model_prompt",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_deterministic_chooser_uses_same_ledger_without_inference",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_invalid_calls_and_finish_never_dispatch",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_live_evaluation_uses_fixture_search_and_passes_follow_up_to_ollama",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_missing_evidence_continues_and_outage_preserves_prior_findings",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_missing_link_and_pending_order_leave_plan_unverified",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_priority_evaluation_holds_initial_schema_fixed_across_amount_swaps",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_read_model_context_and_time_budgets",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_repeated_tool_proposal_is_rejected_without_retry",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_subscription_controls_order_scope_and_negative_effect",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_wrong_line_dates_or_amount_cannot_confirm_roaming",
+      "passed": true
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_zero_residual_with_unresolved_changes_stays_partial",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_dependency_timeouts_and_malformed_replies_do_not_retry",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_fixed_get_routes_and_trace_headers",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_rejects_bad_echo_malformed_money_and_unconfigured_or_foreign_destination",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_transport_and_business_errors_remain_distinct",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_change_questions_with_latest_bill_use_existing_comparison",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_explicit_workspace_selection_and_no_increase",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_in_flight_selection_change_discards_reply_and_blocks_overlap",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_latest_bill_returns_no_finalized_invoice_when_empty",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_latest_bill_waits_for_customer_and_account_selection",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_no_match_no_criteria_invalid_proposal_and_crm_failures",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_offer_selection_comparison_and_no_follow_up",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_replacement_expiry_and_budget_do_not_dispatch_stale_reads",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_truncated_offer_and_no_eligible_accounts",
+      "passed": true
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_versioned_multi_account_choice_and_foreign_session",
+      "passed": true
+    },
+    {
+      "id": "test_billing_rules.BillingRulesTests.test_same_invoice_id_changed_between_reads_is_not_published",
+      "passed": true
+    },
+    {
+      "id": "test_billing_rules.BillingRulesTests.test_same_total_changed_invoice_lines_do_not_publish_hypothetical",
+      "passed": true
+    }
+  ],
+  "passed": false,
+  "fixtureVersion": 1,
+  "sourceHashes": {
+    "ai-agent/agent/__init__.py": "2ace0fe81ab330df6c513cfbcf985969be68b8af84c784a3bcd1e74058d69f1b",
+    "ai-agent/agent/billing_crm.py": "c7688edb296e278c58c320e9d2b4a0df86dfd17e34515b5b576e947382a055d4",
+    "ai-agent/agent/billing_evidence.py": "d3634f9ef8b149d253b152bf9388ac405501aed2dcd71ca0469cdb3d6036d990",
+    "ai-agent/agent/billing_investigation.py": "8803300d351d492f8447b0090ca1ffbe16ff2f87d199bde199e0c7971985eb69",
+    "ai-agent/agent/billing_rules.py": "cfa6dfdf80697ac8123d9d0868268115eaa640c0e82a533f168400bc0db7d889",
+    "ai-agent/agent/chat.py": "51b844e96a3249f1016edbac352e18421b292caf2dfd2df733db8dbba9f9dd48",
+    "ai-agent/agent/config.py": "2c910b548fdd126df5dd8d23dc4810c4b9bf8b978efb174927fec10d887ae910",
+    "ai-agent/agent/crm_client.py": "3b101a142e2b8571de57b7499f8806bc437d845fc5ed89f7b3afdb99dc7d85c6",
+    "ai-agent/agent/http_json.py": "827495b87c82bf8e5705d54e77019aad9c5dac32157d44cfaac65f1a9a5e5c12",
+    "ai-agent/agent/interaction_telemetry.py": "1f2f0d39d3abbb8b61468f84de5627a0143b715cc6faa309908c6da0c5221342",
+    "ai-agent/agent/main.py": "ce1ea74ded8a8ff58ed40a608f631ac7389d0bfadb64b495c13aaf27a3419fed",
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/order_investigation.py": "55c0a5923e081ecec4e2630b7b6c0fd6e060dd57c7eda6b03e0778925de47194",
+    "ai-agent/agent/product_advisor.py": "e3fb4d3311f30540606c26b7389973aeb7937495f2164ae3809990e2d1cfde24",
+    "ai-agent/agent/sessions.py": "1001659e1bdc22bd14c315ac2500b26d98ae22c0aab7b8d15ff3a318fed5ba08",
+    "ai-agent/agent/tools.py": "45bfe69219beceb849ad4188268641f9a08de806ba57fdd0d0894ee9285f72df",
+    "ai-agent/experiments/poc2_deterministic_api.py": "477db43cf53b5d9ffc4eefd2690bad8d6f3f93c995629431723dac6d71150356",
+    "ai-agent/experiments/poc2_model.py": "7652bad42f34196703f5ad896b99bb8a2cf2b59295f46966312cfe60463fd9f5",
+    "ai-agent/requirements.txt": "5f079a21eb7c1bc54e034a54845357ecbfcd8df282c200853113e234ea922a30",
+    "crm-backend/pom.xml": "7c7bc26b04b98c8f59f2ff9607a7c53251060afaf6b842a4a9017f42bb373d27",
+    "crm-backend/src/main/java/com/agenticcrm/core/AccountController.java": "5aecabcc7b76a44f436ae53b56a79df0f4d2ac26bf9cd2af5873136735d0d10c",
+    "crm-backend/src/main/java/com/agenticcrm/core/AccountService.java": "6aa12e5d932b3038403f18a811b075d8942924fb0bb64943074bc0f4be64e70c",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingController.java": "2b282839868f2e53599e035949285330a4fe4dbdc912ca9f1b547b21cc56a7fd",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingDatabase.java": "1294be27c16487ab14c1a6ee0f22d986f17d880a10e802385a5556686ceefb36",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingEvidence.java": "7e2263c22ea48372133d0edb9b0fb839bd8768f100956ff66e9d21b036d6d0c4",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingQueries.java": "837f3b6adb0bd2a9d1b68cdc63286857256b55332f74ad59b18d4489e04c91b5",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingRequests.java": "0733dfb096c10c80162f3a3c473a2ac8842980dc06c3c481214b6253cb784e2c",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogController.java": "067bb0a7d376dba6ab364d3f50d3934b5227f84ae267430cbdfc68b3d189f967",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogInput.java": "a63c67dd97bfd048a997f5b983a82f189bfd1a092bd26e20840ed2ab6ed39b87",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogService.java": "20a2e52b56ac4537318a96fe985ef12d2fb6d2606358bc00016dcad45b69fa22",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialController.java": "e12690a5bc3a7bb462d7ded60217f2d127ca5b8aee94b1d0bc836a9a9aea71c3",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialMatcher.java": "1780c79eac2f863bc00462e457c494b64d2633dc9b57521f993099070e70a5b5",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialPricing.java": "f9f6db4bb56057ff5068ce4fd00dc07ab56585d5061f35d3ec7acad340fcbb67",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialQuotes.java": "54cfda1e6deaf51ac736fcb4e038a4b45c79e7bbc239d78915f2725610cbcdc1",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationController.java": "c93b8d224ccf873fa23d248c5362fe7e88178dcc5d7783191ef0ae029d3f7f09",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationService.java": "70e8f61ec81be2dfb660b820ac52167bf6de993f2dea7e566f09f0be316fbc41",
+    "crm-backend/src/main/java/com/agenticcrm/core/CoreCrmApplication.java": "191438c7a588913c0eab427614af27df14bf95a290e3820461a557e80ddb9e81",
+    "crm-backend/src/main/java/com/agenticcrm/core/CorrelationIds.java": "ea1e211849c6d3481e582ef5bba8d28bf433127552da2db60c534c0e7d5deb64",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmInput.java": "1ddd999cc0b4c588526059c892245a1a2d3b0eae7feb3cd270e9afdba8224559",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmRequests.java": "858afa2583679456b1a759d39f124956ec05169ee92e08acfcaac5881d12dca8",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerController.java": "8510ced2446fde6f36fa16410afa3790cd9fe6d8a9e5b8d665d8be71a249d7ca",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerQueries.java": "538a06df3de682aaa56ca4164c086adb9315a3425e8d6bc872d99b302f6a60ec",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerSearchInput.java": "021fc9efff5db0b5de1d41efa5749a8362c251a8e059b89d338a24773b4155c0",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftController.java": "34d6976e36ed16a0fdb735e9f3f0fd06975627419b16e6f3e4aaac4723af8ad8",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftInput.java": "68dd4712ca50d5728d8ef1b1c922620d3b3f1e7eb9475ca72dbd778e643cd8f9",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftService.java": "4c1adb7e99833128985434139a671621b8e0e38339776e4e70138c05f001d9ed",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentController.java": "f08c646f26ec2a9a38add3b27d309070f07c31684a9e9bc67e7878b65eae5853",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentExecutor.java": "4184d09bad964635a578203c873d8aeba268b0db1f8e068fa8ddc924db372750",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentFlow.java": "d732515bd72a2906faaf31436a3628d07a1aceebcb18d575c103b9c7e8a59443",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentWorker.java": "405b32e9c341e185d70867d9d221f3257deb28da2eeea871fc172278053517ee",
+    "crm-backend/src/main/java/com/agenticcrm/core/HealthController.java": "2cbde722086494756d40d2b7941a1f65a6268e259cef85e4f2cc8b7793597833",
+    "crm-backend/src/main/java/com/agenticcrm/core/MatchInput.java": "2091ac8bdef4c6d8e5f73c1ac3b47a3081dfcbcb65c2a0451b1fce8349f32a8b",
+    "crm-backend/src/main/java/com/agenticcrm/core/OrderDiagnosticService.java": "bf189c4cbe07c0a9965b11112cb1fc016036bc62dde9266be07aefb8a1be5690",
+    "crm-backend/src/main/java/com/agenticcrm/core/ProductOrderController.java": "b67a8ecce7dedee30410ec3e1eabb8f8e50b8d825aec3efcb056c89ec216377b",
+    "crm-backend/src/main/java/com/agenticcrm/core/ProductOrderService.java": "e75daa7679d2014dfed38f5cd526dfc61e3c719ebcb40898df0eabaf097b61e6",
+    "crm-backend/src/main/java/com/agenticcrm/core/ResourceController.java": "59a0a24d0c721e0c4e878cb47aebe6f00d1c26b9ab73f7800f1f374344d96c6e",
+    "crm-backend/src/main/java/com/agenticcrm/core/ResourceInventory.java": "c7adc8f4dbd9e3fdbc85a4eeaeb7cfa57f21a8b25ef4e758124c1d3f55d49227",
+    "crm-backend/src/main/java/com/agenticcrm/core/SubscriptionController.java": "f933689e6847447af156939c935015ad20897d3dc9568c7be5882a9c02e4c222",
+    "crm-backend/src/main/java/com/agenticcrm/core/SubscriptionInventory.java": "9c35ed642761f4d0d674df6b51731df346939476562e9be5ab27c4f248b616cc",
+    "crm-backend/src/main/resources/application.yml": "6d8427b3f873f17fe22922d15a24dded86f96d8384efb5fc63fa75e1c9b736b4",
+    "database/migrations/V001__create_crm_tables.sql": "28715abfbb0d8aeff020744aeebadbe39e3adbd65bb762b3825154fb81adff2e",
+    "database/migrations/V002__create_billing_evidence_tables.sql": "d55f40cbfdaa36cbd4f5962687d5398a94f465122aaaed36624eea0cb0021f64",
+    "database/roles/create_poc2_billing_reader.sql": "8c0c3de773bb51854741be33149d29bab3faf7ff2dec3a905d7831c75ddc53d3",
+    "database/roles/grant_poc2_billing_read.sql": "94a1d3224064ffca56d9891b1fff6cdb4c613a4e793caecb41a4cc557568704a",
+    "database/seed/poc2_billing_expected.json": "04f15dfc285c5c71186d16f474bed4d491bedd0cbe4a073ceafaba14379409e1",
+    "database/seed/seed_demo_customers.sql": "2de57901a1e3f2971b7dfa2193b4d36bcd0d09517e1ed8e1f76b1f9d20a57027",
+    "database/seed/seed_poc2_billing.sql": "ca081ab9fedf35ac1268f14ca2aef7b6c0607cd8595290987d1ff30e7fe53fc8",
+    "integration-tests/poc2-m2-database.mjs": "70e2e57d1deac4ed1a9a269562a6ddad875f6ecf88b70e38b5795754aa18420c",
+    "integration-tests/poc2-m6-preflight.mjs": "444f26a68195fa0f57a78ff299c4fc30f7aecb1bd364d2df364e46787d90fdb7",
+    "integration-tests/run-m4.mjs": "f651c8412dcecf54f50e3a222667d597a3ffdacb31c858caf61991dba564ddc1",
+    "integration-tests/poc2-m6-safeguards.mjs": "b1c11fec71385ca561e38ec84191e096766ad42e5f5971ffa6c6ee7a27d8a383",
+    "integration-tests/poc2-m3-billing-api.mjs": "b8e555bfac61f372825e9fd2d48e64bc52eb1cb52f4c847dfbdec888930a87f2",
+    "integration-tests/poc2-m4-intake.mjs": "c0eb9494e7338735420fd0a10941a763dee373f80b41472ed232e8be64646e6e",
+    "ai-agent/tests/test_billing_evidence.py": "b5c0e628bcb80f2b640e62d00154fde4190e9943cc5920c47570cc22051ce48e",
+    "ai-agent/tests/test_billing_intake.py": "cf2ef46eedfe2c6992e904c31542997004fcdc127639f46b58995ee4b9896b40"
+  },
+  "revision": "8521fd022c184290332195f3d4c94fa2555019c7",
+  "dirty": true,
+  "backendJarSha256": "90ea6b0a89d34952a0cad4bb62878d16e9efb68dadb4db4c5e536066b958bb42",
+  "promptHashes": {
+    "search": "d47ffb16951943952362c45a0abf3753aa52328566c64f90ed854a3fa357d48c",
+    "followUp": "951d567db3be3832d95fe94b2cb4d6a65eeba2eac1ce90e86a9653835bf68c6d",
+    "priorityObjective": "5182c088da26c013eff7f3b336628734f6957ea9bea926ae3752cba3a47afbdc"
+  },
+  "toolSchemaHashes": {
+    "search": "703ecc368b0d2996f4db747a4ec6e70d10e77f0ec056280883cdd62fcbab7553",
+    "followUpTemplate": "3819fd48b6457f676f0aa3b5de682eb969aaf7d16ba3a85e480da158945f0603",
+    "priorityInitial": "f80438ec2dd148bca861462b2ec4a81a29095a736db531a797a9e3cd7ef37d11"
+  },
+  "limits": {
+    "crmReads": 8,
+    "modelRequests": 8,
+    "activeSeconds": 30,
+    "crmSeconds": 3,
+    "modelSeconds": 8,
+    "contextEstimateLimit": 6000
+  },
+  "modelSettings": {
+    "options": {
+      "temperature": 0,
+      "num_ctx": 8192
+    },
+    "stream": false,
+    "think": false
+  },
+  "questionSha256": "b85e59ff24dfa11b1d5a774fc939f43476e15d8aa30a112c70bec7e36d483875",
+  "setup": "fresh-session-and-explicit-workspace-customer",
+  "bindings": {
+    "core": true,
+    "billing": true,
+    "postgresVersion": "17.12 (Homebrew)"
+  },
+  "fixturesVerified": 15,
+  "databaseUnchanged": true,
+  "cleanup": {
+    "databaseRemoved": true,
+    "loginRemoved": true,
+    "servicesStopped": true
+  },
+  "summary": {
+    "passedChecks": 4,
+    "checks": 16,
+    "passedUnitChecks": 29,
+    "unitChecks": 29,
+    "directApiRequests": 117
+  },
+  "finishedAt": "2026-12-15T11:41:42.675Z"
+}

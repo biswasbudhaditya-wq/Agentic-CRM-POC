@@ -925,6 +925,63 @@ paths:
         '422': { $ref: '#/components/responses/BillingInvoiceUnavailable' }
         '500': { $ref: '#/components/responses/BillingInternalError' }
         '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices:
+    get:
+      tags: [Billing]
+      operationId: listFinalizedBillingInvoices
+      summary: List finalized invoices for one customer account
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+        - name: cursor
+          in: query
+          description: Exclusive period-start date from the prior page.
+          schema: { type: string, format: date }
+      responses:
+        '200':
+          description: Descending finalized invoices; drafts are excluded.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FinalizedBillingInvoicePage' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingScopeNotFound' }
+        '422': { $ref: '#/components/responses/BillingInvoiceUnavailable' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{invoiceId}:
+    get:
+      tags: [Billing]
+      operationId: getFinalizedBillingInvoice
+      summary: Read one finalized invoice and its signed lines
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+        - name: invoiceId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Finalized invoice; draft or foreign-account IDs return 404.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FinalizedBillingInvoiceDetail' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingScopeNotFound' }
+        '422': { $ref: '#/components/responses/BillingInvoiceUnavailable' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
   /api/billing/customers/{customerId}/accounts/{accountId}/comparison:
     get:
       tags: [Billing]
@@ -1505,6 +1562,57 @@ components:
         periodStart: { type: string, format: date }
         periodEndExclusive: { type: string, format: date }
         totalAmount: { $ref: '#/components/schemas/BillingAmount' }
+    FinalizedBillingInvoice:
+      type: object
+      additionalProperties: false
+      required: [id, customerId, accountId, invoiceRef, periodStart, periodEndExclusive, status, currency, totalAmount]
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        invoiceRef: { type: string }
+        periodStart: { type: string, format: date }
+        periodEndExclusive: { type: string, format: date }
+        status: { type: string, const: FINALIZED }
+        currency: { type: string, const: INR }
+        totalAmount: { $ref: '#/components/schemas/BillingAmount' }
+    FinalizedBillingInvoicePage:
+      type: object
+      additionalProperties: false
+      required: [items, nextCursor]
+      properties:
+        items:
+          type: array
+          maxItems: 50
+          items: { $ref: '#/components/schemas/FinalizedBillingInvoice' }
+        nextCursor: { type: [string, 'null'], format: date }
+    FinalizedBillingInvoiceLine:
+      type: object
+      additionalProperties: false
+      required: [id, componentId, category, label, amount]
+      properties:
+        id: { type: string, format: uuid }
+        componentId: { type: string, format: uuid }
+        category: { type: string, enum: [ROAMING_USAGE, DISCOUNT, RECURRING, OTHER] }
+        label: { type: string }
+        amount: { $ref: '#/components/schemas/BillingAmount' }
+    FinalizedBillingInvoiceDetail:
+      type: object
+      additionalProperties: false
+      required: [id, customerId, accountId, invoiceRef, periodStart, periodEndExclusive, status, currency, totalAmount, lines]
+      properties:
+        id: { type: string, format: uuid }
+        customerId: { type: string, format: uuid }
+        accountId: { type: string, format: uuid }
+        invoiceRef: { type: string }
+        periodStart: { type: string, format: date }
+        periodEndExclusive: { type: string, format: date }
+        status: { type: string, const: FINALIZED }
+        currency: { type: string, const: INR }
+        totalAmount: { $ref: '#/components/schemas/BillingAmount' }
+        lines:
+          type: array
+          items: { $ref: '#/components/schemas/FinalizedBillingInvoiceLine' }
     BillingChange:
       type: object
       required: [componentId, category, label, previousLineId, currentLineId, previousAmount, currentAmount, changeAmount]

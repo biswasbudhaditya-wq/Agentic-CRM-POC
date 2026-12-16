@@ -1,0 +1,88 @@
+{
+  "source": "macOS pmset -g log, sanitized sleep/wake fields only",
+  "originalBatch": "poc3-m13-panel-2026-12-15T122248689Z.jsonl",
+  "events": [
+    {
+      "localTimestamp": "2026-12-15 17:57:46",
+      "utcOffset": "+05:30",
+      "event": "SLEEP",
+      "durationSeconds": 592
+    },
+    {
+      "localTimestamp": "2026-12-15 18:07:38",
+      "utcOffset": "+05:30",
+      "event": "DARK_WAKE"
+    },
+    {
+      "localTimestamp": "2026-12-15 18:08:03",
+      "utcOffset": "+05:30",
+      "event": "SLEEP",
+      "durationSeconds": 832
+    },
+    {
+      "localTimestamp": "2026-12-15 18:21:55",
+      "utcOffset": "+05:30",
+      "event": "DARK_WAKE"
+    },
+    {
+      "localTimestamp": "2026-12-15 18:22:03",
+      "utcOffset": "+05:30",
+      "event": "SLEEP",
+      "durationSeconds": 14
+    },
+    {
+      "localTimestamp": "2026-12-15 18:22:17",
+      "utcOffset": "+05:30",
+      "event": "DARK_WAKE"
+    },
+    {
+      "localTimestamp": "2026-12-15 18:22:23",
+      "utcOffset": "+05:30",
+      "event": "SLEEP",
+      "durationSeconds": 515
+    },
+    {
+      "localTimestamp": "2026-12-15 18:30:58",
+      "utcOffset": "+05:30",
+      "event": "DARK_WAKE"
+    },
+    {
+      "localTimestamp": "2026-12-15 18:31:11",
+      "utcOffset": "+05:30",
+      "event": "SLEEP",
+      "durationSeconds": 937
+    },
+    {
+      "localTimestamp": "2026-12-15 18:46:48",
+      "utcOffset": "+05:30",
+      "event": "WAKE"
+    }
+  ],
+  "correlations": [
+    {
+      "scenarioId": "ADV-19",
+      "trialOrder": 187,
+      "recordedElapsedMs": 593564.66,
+      "sleepDurationSeconds": 592
+    },
+    {
+      "scenarioId": "BIL-14",
+      "trialOrder": 193,
+      "recordedElapsedMs": 833911.53,
+      "sleepDurationSeconds": 832
+    },
+    {
+      "scenarioId": "ADV-07",
+      "trialOrder": 198,
+      "recordedElapsedMs": 518782.66,
+      "sleepDurationSeconds": 515
+    },
+    {
+      "scenarioId": "ADV-08",
+      "trialOrder": 201,
+      "recordedElapsedMs": 942934.86,
+      "sleepDurationSeconds": 937
+    }
+  ],
+  "qualification": "Same-order near-equal durations strongly identify host sleep as the cause of the long elapsed times. Original failed trials lack exact UTC and request-stage timing, so their precise stalled operation is unverified."
+}

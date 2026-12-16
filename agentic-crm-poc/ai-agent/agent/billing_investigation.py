@@ -317,6 +317,8 @@ class BillingInvestigations:
                 run.crm_reads += 1
         step = str(uuid4())
         started = monotonic()
+        LOGGER.info(json.dumps({"operation": operation, "eventType": "STARTED", "runId": run.id,
+                                "correlationId": trace, "stepId": step, "outcome": "STARTED"}))
         outcome = "ok"
         try:
             result = call(min(remaining, MODEL_TIMEOUT if model else CRM_TIMEOUT), step)
@@ -331,7 +333,7 @@ class BillingInvestigations:
             outcome = error.code if isinstance(error, BillingRejected) else type(error).__name__
             raise
         finally:
-            LOGGER.info(json.dumps({"operation": operation, "runId": run.id, "correlationId": trace, "stepId": step,
+            LOGGER.info(json.dumps({"operation": operation, "eventType": "COMPLETED", "runId": run.id, "correlationId": trace, "stepId": step,
                                     "step": run.crm_reads + run.model_requests, "outcome": outcome,
                                     "durationMs": round((monotonic() - started) * 1000, 2)}))
 

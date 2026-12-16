@@ -47,6 +47,67 @@ final class BillingQueries {
         return new LatestInvoice(current.currency, current.invoice);
     }
 
+    InvoicePage invoicePage(Scope scope, int limit, LocalDate before) {
+        requireAccount(scope);
+        if (limit < 1 || limit > 50) {
+            throw CrmRequests.invalidRequest("limit", "Supply a limit from 1 to 50.");
+        }
+        var rows = jdbc.query("""
+                SELECT i.id,i.invoice_ref,i.period_start,i.period_end_exclusive,i.currency,i.total_amount,
+                       COALESCE((SELECT sum(l.amount) FROM billing_invoice_lines l
+                           WHERE l.invoice_id=i.id AND l.billing_account_id=i.billing_account_id),0.00) AS line_total
+                FROM billing_invoices i
+                WHERE i.billing_account_id=:account AND i.status='FINALIZED' AND i.period_start < :before
+                ORDER BY i.period_start DESC LIMIT :limit
+                """, Map.of("account", scope.account, "before", before == null ? LocalDate.of(9999, 12, 31) : before,
+                    "limit", limit + 1), (row, n) -> {
+            BigDecimal total = row.getBigDecimal("total_amount");
+            verifiedInvoice(row.getString("currency"), total, row.getBigDecimal("line_total"));
+            return new InvoiceSummary(row.getObject("id", UUID.class), scope.customer, scope.account,
+                    row.getString("invoice_ref"), row.getObject("period_start", LocalDate.class),
+                    row.getObject("period_end_exclusive", LocalDate.class), "FINALIZED", "INR", amount(total));
+        });
+        boolean more = rows.size() > limit;
+        var items = more ? rows.subList(0, limit) : rows;
+        return new InvoicePage(items, more ? items.get(items.size() - 1).periodStart.toString() : null);
+    }
+
+    InvoiceDetail invoiceDetail(Scope scope, UUID invoiceId) {
+        requireAccount(scope);
+        var rows = jdbc.query("""
+                SELECT id,invoice_ref,period_start,period_end_exclusive,currency,total_amount
+                FROM billing_invoices WHERE id=:invoice AND billing_account_id=:account AND status='FINALIZED'
+                """, Map.of("invoice", invoiceId, "account", scope.account), (row, n) ->
+                new InvoiceSummary(row.getObject("id", UUID.class), scope.customer, scope.account,
+                        row.getString("invoice_ref"), row.getObject("period_start", LocalDate.class),
+                        row.getObject("period_end_exclusive", LocalDate.class), "FINALIZED",
+                        row.getString("currency"), amount(row.getBigDecimal("total_amount"))));
+        if (rows.isEmpty()) throw scopeNotFound();
+        var invoice = rows.get(0);
+        var lines = jdbc.query("""
+                SELECT l.id,l.component_id,c.category,c.label,l.amount
+                FROM billing_invoice_lines l JOIN billing_charge_components c
+                  ON c.id=l.component_id AND c.billing_account_id=l.billing_account_id
+                WHERE l.invoice_id=:invoice AND l.billing_account_id=:account
+                ORDER BY c.category,c.id
+                """, Map.of("invoice", invoiceId, "account", scope.account), (row, n) ->
+                new InvoiceLine(row.getObject("id", UUID.class), row.getObject("component_id", UUID.class),
+                        row.getString("category"), row.getString("label"), amount(row.getBigDecimal("amount"))));
+        BigDecimal sum = lines.stream().map(line -> new BigDecimal(line.amount)).reduce(BigDecimal.ZERO, BigDecimal::add);
+        verifiedInvoice(invoice.currency, new BigDecimal(invoice.totalAmount), sum);
+        return new InvoiceDetail(invoice.id, invoice.customerId, invoice.accountId, invoice.invoiceRef,
+                invoice.periodStart, invoice.periodEndExclusive, invoice.status, invoice.currency,
+                invoice.totalAmount, lines);
+    }
+
+    private static void verifiedInvoice(String currency, BigDecimal total, BigDecimal lines) {
+        if (!"INR".equals(currency) || total.compareTo(lines) != 0) {
+            throw new BillingRequests.BillingFailure(HttpStatus.UNPROCESSABLE_CONTENT, "BILLING_INVOICE_UNAVAILABLE",
+                    "A usable finalized billing invoice is unavailable.",
+                    "INR".equals(currency) ? "INCONSISTENT_TOTALS" : "UNSUPPORTED_CURRENCY");
+        }
+    }
+
     Comparison comparison(Scope scope) {
         requireAccount(scope);
         return compare(scope.account, finalized(scope.account, 2));
@@ -170,6 +231,12 @@ final class BillingQueries {
     record Accounts(List<CustomerQueries.BillingAccount> items) {}
     record Invoice(UUID id, String invoiceRef, LocalDate periodStart, LocalDate periodEndExclusive, String totalAmount) {}
     record LatestInvoice(String currency, Invoice invoice) {}
+    record InvoiceSummary(UUID id, UUID customerId, UUID accountId, String invoiceRef, LocalDate periodStart,
+            LocalDate periodEndExclusive, String status, String currency, String totalAmount) {}
+    record InvoicePage(List<InvoiceSummary> items, String nextCursor) {}
+    record InvoiceLine(UUID id, UUID componentId, String category, String label, String amount) {}
+    record InvoiceDetail(UUID id, UUID customerId, UUID accountId, String invoiceRef, LocalDate periodStart,
+            LocalDate periodEndExclusive, String status, String currency, String totalAmount, List<InvoiceLine> lines) {}
     record Change(UUID componentId, String category, String label, UUID previousLineId, UUID currentLineId,
             String previousAmount, String currentAmount, String changeAmount) {}
     record Comparison(String currency, Invoice previous, Invoice current, String delta, List<Change> changes) {}

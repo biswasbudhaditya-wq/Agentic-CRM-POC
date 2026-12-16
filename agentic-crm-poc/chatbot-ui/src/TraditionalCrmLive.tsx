@@ -14,8 +14,10 @@ import { CustomerSubscriptionOverview, SubscriptionBrowser } from './Subscriptio
 import type { Quote } from './commercialApi';
 import { OrderWorkspace } from './OrderWorkspace';
 import { ResourceBrowser } from './ResourceBrowser';
+import { BillingInvoiceWorkspace } from './BillingInvoiceWorkspace';
+import { BillingAnalysisPanel } from './BillingAnalysisPanel';
 
-type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog' | 'matching' | 'advisor' | 'quote' | 'subscriptions' | 'orders' | 'resources';
+type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog' | 'matching' | 'advisor' | 'quote' | 'subscriptions' | 'orders' | 'resources' | 'billing';
 type Session = 'opening' | 'active' | 'unavailable' | 'expired';
 type SearchField = 'name' | 'mobile' | 'customerRef';
 type FormValues = {
@@ -36,6 +38,7 @@ function initialScreen(): Screen {
   if (path.startsWith('/poc3/quotes/')) return 'quote';
   if (path.startsWith('/poc3/orders')) return 'orders';
   if (path === '/poc3/resources') return 'resources';
+  if (path === '/poc3/billing' || path.startsWith('/poc3/billing/')) return 'billing';
   if (path === '/poc3/subscriptions') return 'subscriptions';
   if (path === '/poc3/match') return 'matching';
   if (path === '/poc3/advisor') return 'advisor';
@@ -82,6 +85,7 @@ export function TraditionalCrmLive() {
     try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
   });
   const [orderId, setOrderId] = useState<string | null>(() => window.location.pathname.match(/^\/poc3\/orders\/([^/]+)$/)?.[1] ?? null);
+  const [invoiceId, setInvoiceId] = useState<string | null>(() => window.location.pathname.match(/^\/poc3\/billing\/([^/]+)$/)?.[1] ?? null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [session, setSession] = useState<Session>('opening');
   const [sessionAttempt, setSessionAttempt] = useState(0);
@@ -168,6 +172,8 @@ export function TraditionalCrmLive() {
       try { setQuoteId(quoteMatch ? decodeURIComponent(quoteMatch[1]) : null); } catch { setQuoteId(null); }
       const orderMatch = window.location.pathname.match(/^\/poc3\/orders\/([^/]+)$/);
       try { setOrderId(orderMatch ? decodeURIComponent(orderMatch[1]) : null); } catch { setOrderId(null); }
+      const invoiceMatch = window.location.pathname.match(/^\/poc3\/billing\/([^/]+)$/);
+      try { setInvoiceId(invoiceMatch ? decodeURIComponent(invoiceMatch[1]) : null); } catch { setInvoiceId(null); }
       setError(null); };
     window.addEventListener('popstate', onPopState);
     return () => window.removeEventListener('popstate', onPopState);
@@ -180,6 +186,7 @@ export function TraditionalCrmLive() {
       : next === 'subscriptions' ? '/poc3/subscriptions'
       : next === 'orders' ? '/poc3/orders' + (ref ? '/' + encodeURIComponent(ref) : '')
       : next === 'resources' ? '/poc3/resources'
+      : next === 'billing' ? '/poc3/billing' + (ref ? '/' + encodeURIComponent(ref) : '')
       : next === 'catalog' ? '/poc3/catalog' + (ref ? '/' + encodeURIComponent(ref) : '')
       : next === 'matching' ? '/poc3/match'
       : next === 'advisor' ? '/poc3/advisor'
@@ -190,6 +197,7 @@ export function TraditionalCrmLive() {
     setCatalogRef(next === 'catalog' ? ref ?? null : null);
     setQuoteId(next === 'quote' ? ref ?? null : null);
     setOrderId(next === 'orders' ? ref ?? null : null);
+    setInvoiceId(next === 'billing' ? ref ?? null : null);
     setError(null);
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
@@ -482,7 +490,7 @@ export function TraditionalCrmLive() {
     home: 'Customer workspace', customers: 'Find a customer', 'new-customer': 'Register a customer',
     customer: 'Customer 360', accounts: 'Billing accounts',
     catalog: 'Product catalog',
-    matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders', resources: 'Resources',
+    matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders', resources: 'Resources', billing: 'Billing',
   };
   const crumb: Record<Screen, string> = {
     home: 'Overview', customers: 'Customers', 'new-customer': 'Customers / New',
@@ -490,7 +498,7 @@ export function TraditionalCrmLive() {
     accounts: 'Customers / ' + (customer?.customerRef ?? 'Select a customer') + ' / Accounts',
     catalog: 'Catalog' + (catalogRef ? ' / ' + catalogRef : ''),
     matching: 'Catalog / Match plans', advisor: 'Catalog / Product Advisor', quote: 'Catalog / Draft quote',
-    subscriptions: 'Customers / Subscriptions', orders: 'Customers / Product orders', resources: 'Resources / Inventory',
+    subscriptions: 'Customers / Subscriptions', orders: 'Customers / Product orders', resources: 'Resources / Inventory', billing: 'Customers / Billing',
   };
 
   return <div className="p3-preview p3-live">
@@ -509,13 +517,14 @@ export function TraditionalCrmLive() {
       <button type="button" className={screen === 'advisor' ? 'is-active' : ''} aria-current={screen === 'advisor' ? 'page' : undefined} onClick={() => go('advisor')}><Glyph name="spark" /> Product Advisor</button>
       <button type="button" className={screen === 'subscriptions' ? 'is-active' : ''} aria-current={screen === 'subscriptions' ? 'page' : undefined} onClick={() => go('subscriptions')}><Glyph name="grid" /> Subscriptions</button>
       <button type="button" className={screen === 'orders' ? 'is-active' : ''} aria-current={screen === 'orders' ? 'page' : undefined} onClick={() => go('orders')}><Glyph name="grid" /> Orders</button>
+      <button type="button" className={screen === 'billing' ? 'is-active' : ''} aria-current={screen === 'billing' ? 'page' : undefined} onClick={() => go('billing')}><Glyph name="wallet" /> Billing</button>
       <button type="button" className={screen === 'resources' ? 'is-active' : ''} aria-current={screen === 'resources' ? 'page' : undefined} onClick={() => go('resources')}><Glyph name="grid" /> Resources</button>
       <p className="p3-nav-caption p3-nav-caption-later">LATER MILESTONES</p>
       <span className="p3-nav-future">Analytics</span>
       <div className="p3-nav-bottom"><a href="/">Open existing CRM agent <Glyph name="arrow" /></a><span>PoC 3 · CRM workspace</span></div>
     </nav><main id="p3-main" className="p3-main">
       <div className="p3-breadcrumb">{crumb[screen]}</div>
-      <div className="p3-page-heading"><div><p className="p3-eyebrow">{screen === 'advisor' ? 'AI ASSISTED CRM' : 'TRADITIONAL CRM'}</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'advisor' ? 'AI helps capture needs; Core CRM verifies every recommendation and price.' : screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : screen === 'matching' || screen === 'quote' ? 'Deterministic plan matching and reviewed draft quotes, without model inference.' : screen === 'subscriptions' ? 'Read operational subscriptions and agreed prices without model inference.' : screen === 'orders' ? 'Review order progress, attempts and recorded fallout.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
+      <div className="p3-page-heading"><div><p className="p3-eyebrow">{screen === 'advisor' ? 'AI ASSISTED CRM' : 'TRADITIONAL CRM'}</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'advisor' ? 'AI helps capture needs; Core CRM verifies every recommendation and price.' : screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : screen === 'matching' || screen === 'quote' ? 'Deterministic plan matching and reviewed draft quotes, without model inference.' : screen === 'subscriptions' ? 'Read operational subscriptions and agreed prices without model inference.' : screen === 'orders' ? 'Review order progress, attempts and recorded fallout.' : screen === 'billing' ? 'Read finalized synthetic invoices and compare recorded charges for the selected account.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
       <div className="p3-preview-note" role="status"><span className="p3-note-dot" /> Synthetic PoC · {session === 'active' ? 'Demo CSR session active' : session === 'opening' ? 'Opening demo session' : session === 'expired' ? 'Demo session expired' : 'Demo session unavailable'}{busy ? ` · ${busy}…` : ''}. This is not a signed-in user identity.</div>
       <section className="p3-context-bar" aria-label="Current workspace context"><strong>Current context</strong>
         <span>Customer: {workspace?.customer?.customerRef ?? 'None selected'}</span>
@@ -536,6 +545,10 @@ export function TraditionalCrmLive() {
         {customer && <CustomerSubscriptionOverview customer={customer} accounts={accounts} active={session === 'active'} onAccount={openAccountSubscriptions} />}</>}
       {screen === 'subscriptions' && <SubscriptionBrowser workspace={workspace} active={session === 'active'} onAccounts={() => go('accounts')} />}
       {screen === 'resources' && <ResourceBrowser active={session === 'active'} onExpired={expireSession} />}
+      {screen === 'billing' && <><BillingInvoiceWorkspace workspace={workspace} active={session === 'active'}
+        invoiceId={invoiceId} onInvoice={(id) => go('billing', id ?? undefined)} onAccounts={() => go('accounts')}
+        onExpired={expireSession} /><BillingAnalysisPanel workspace={workspace} active={session === 'active'}
+        onExpired={expireSession} /></>}
       {screen === 'accounts' && <LiveAccounts customer={customer} accounts={accounts} nextCursor={accountCursor}
         onMore={loadMoreAccounts} onSelect={chooseAccount} selectedAccountId={workspace?.account?.id ?? null}
         go={go} disabled={!available || !!pending} type={accountType}

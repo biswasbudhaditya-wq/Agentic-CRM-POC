@@ -119,6 +119,45 @@ class LatestInvoice(BillingPayload):
     invoice: Invoice | None
 
 
+class FinalizedInvoice(Invoice):
+    customerId: RecordId
+    accountId: RecordId
+    status: Literal["FINALIZED"]
+    currency: Literal["INR"]
+
+
+class InvoicePage(BillingPayload):
+    items: list[FinalizedInvoice] = Field(max_length=50)
+    nextCursor: Date | None
+
+    @model_validator(mode="after")
+    def validate_page(self):
+        periods = [item.periodStart for item in self.items]
+        if len(set(periods)) != len(periods) or periods != sorted(periods, reverse=True) \
+                or (self.nextCursor is not None and (not self.items or self.nextCursor != periods[-1])):
+            raise ValueError("Invalid finalized invoice page.")
+        return self
+
+
+class InvoiceLine(BillingPayload):
+    id: RecordId
+    componentId: RecordId
+    category: Literal["ROAMING_USAGE", "DISCOUNT", "RECURRING", "OTHER"]
+    label: str
+    amount: Amount
+
+
+class InvoiceDetail(FinalizedInvoice):
+    lines: list[InvoiceLine]
+
+    @model_validator(mode="after")
+    def validate_lines(self):
+        if len({line.id for line in self.lines}) != len(self.lines) or \
+                sum((Decimal(line.amount) for line in self.lines), Decimal(0)) != Decimal(self.totalAmount):
+            raise ValueError("Invoice lines do not reconcile.")
+        return self
+
+
 class Change(BillingPayload):
     componentId: RecordId
     category: Literal["ROAMING_USAGE", "DISCOUNT", "RECURRING", "OTHER"]
@@ -240,6 +279,22 @@ class BillingCrmClient:
 
     def latest_invoice(self, customer, account, **context):
         return self._read(_account(customer, account) + "/invoices/latest", LatestInvoice, **context)
+
+    def invoice_page(self, customer, account, limit=20, cursor=None, **context):
+        query = {"limit": str(limit)}
+        if cursor is not None:
+            query["cursor"] = cursor
+        result = self._read(_account(customer, account) + "/invoices?" + urlencode(query), InvoicePage, **context)
+        if len(result.items) > limit or any(item.customerId != str(customer) or item.accountId != str(account)
+                                            for item in result.items):
+            raise InvalidBillingResponse
+        return result
+
+    def invoice_detail(self, customer, account, invoice, **context):
+        result = self._read(_account(customer, account) + "/invoices/" + _id(invoice), InvoiceDetail, **context)
+        if result.id != str(invoice) or result.customerId != str(customer) or result.accountId != str(account):
+            raise InvalidBillingResponse
+        return result
 
     def usage(self, customer, account, invoice, component, **context):
         return self._read(_change(customer, account, invoice, component) + "/usage", Usage, **context)
