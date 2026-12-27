@@ -62,3 +62,28 @@ Extend existing `integration-tests/run-m4.mjs` and evaluator rather than separat
 
 ## 10. Milestone gates and limitations
 M0 approve thresholds, manifest, mode equivalence, human protocol and telemetry schema. M1 onward instrument events with each vertical slice; M7/M11 run early experiments with approved budget before integration; M13 repeat formal panels and safeguards; M14 verify dashboard arithmetic and exports; M15 run human trials and full regression, document unfavorable findings and owner disposition. Preserve seven open findings in architecture, including P2 first-lookup priority. Resolve or obtain explicit disposition of comparison revision, DB isolation and session recovery before affected evaluation. No tests run by this document. Proposed panel size, cost rates, thresholds and exact scoring manifest remain M0 decisions. See [test scenarios](POC3_TEST_SCENARIOS.md).
+
+### M14 dashboard reporting implementation
+
+Reporting policy 4 and explicit development-dataset metadata now flow through the offline replay/importer, immutable V010_1 archive, restricted read API, UI-16 and CSV/JSON exports. Each workflow/assigned-mode group retains formal and raw denominators, unknown safety, failed outcomes, nearest-rank latency and trace coverage. Unverified batches have metadata only; zero-result filters have no scored group. No human or cost result is imputed. Historical V3 and earlier artifacts remain unchanged. [M14 verification](P3_M14_VERIFICATION.md) reconciles the API with both saved reporter output and independently calculated percentiles/histogram. P3-T73–75 are exercised; actual human trials (T78), broader TMF regression (T76) and independent review remain M15 work, without any implied pass.
+
+## Contextual intake experiment — tasks 1–2
+
+[CA design protocol](P3_CONTEXTUAL_ASSISTANCE_DESIGN.md#7-task-2-experiment-protocol-and-gates) defines existing-model intake versus a conventional explicit-choice/rule baseline, closed proposal validation, exact ordered routes, explicit-entity provenance and reference-mode scoring. Separate development and authored holdout artifacts retain every failure; model digest and source/input hashes are frozen. This is a standalone synthetic intake feasibility experiment, with zero business tools, not a new result for the frozen M13 panel or a human handling-time trial. Scored failures require explicit disposition before integration; existing failed/deferred gates remain unchanged.
+
+
+## Contextual assistance tasks 11–14 — 17 December 2026
+
+CA-RELEASE-1 freezes functional source/prompt/tool/fixture/panel hashes and retains started/completed trials in append-only journals. Actual per-turn inference mode/calls and queue/processing timing are distinct from run assistance mode; these are not CSR handling time. Owner deferred the planned four-participant, four-paired-scenario/32-observation study. The offline observer/reporter requires full observed timings, failures/aborts, counterbalancing and correctness/scope/evidence attestations; no human savings claim exists. CA-DOMAIN-MODEL-1 failed its predeclared subset gates, without altering earlier scores.
+
+[Verification/handoff and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_11_14_VERIFICATION.md) · [Trial/review protocol](P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md) · [CA-CONTRACT-6](contextual-assistance-v6.openapi.json).
+
+## AIQ correction panels
+
+[AIQ protocol](P3_AI_QUALITY_PROTOCOL.md) and [verification/gate dispositions](P3_AI_QUALITY_VERIFICATION.md) supplement, never overwrite, M13 or contextual scores. Historical billing formal n=0 and failed raw general-intake routing/entity/reference scores remain unchanged. Each version freezes runtime/expected/schedule hashes before execution and retains every started failure. Cold eight-second inference, preparation time, warm inference, deterministic fallback and actual model count are separately reported. No API latency is CSR handling time.
+
+`LARGEST_SUPPORTED_FIRST_V1` is deterministic ordering inside a hybrid workflow; it cannot be counted toward a raw LLM priority gate. Strong deterministic rules retain the same data/evidence and independently verified expected amounts. The technical hybrid panel has15 canonical billing scenarios×5 repetitions×2 modes; these inspected cases are reevaluation, not unseen data. Original/inspected extraction panels and newly authored unexecuted scenarios are reported separately. Model plus conservative guards are identified as such. Invalid shared-pool proposals remain failures despite safe manual fallback. General LLM route/entity/reference policy is rejected for production. Human trials, independent review, owner acceptance and business-value claims remain pending.
+
+## Separate voice-input experiment
+
+The owner authorized local voice implementation on17December2026 after the earlier approach was approved/parked. Preserve PoC3/M13/AIQ sources and scores. [Voice verification](../voice/VOICE_INPUT_VERIFICATION.md) reports48synthetic ASR trials, separate per-field exactness/word errors, first-process versus subsequent-cache timings and all failures. The best development candidate scored60/64critical fields(93.75%), below95%; selection is not acceptance. Default disabled experimental integration requires editable review and explicit Ask. A two-clip actual HTTP ASR smoke verifies transport/functionality while retaining recognition errors; headless synthetic-mic/scripted-ASR tests verify media/review/safety only. Full-stack memory/load, real microphone/accent/noise quality, proposed480-recording consenting-speaker panel and96paired CSR task attempts remain unmeasured/pending. No voice business-value or human handling-time claim; [runnable trial pack](../voice/VOICE_MANUAL_REVIEW.md).

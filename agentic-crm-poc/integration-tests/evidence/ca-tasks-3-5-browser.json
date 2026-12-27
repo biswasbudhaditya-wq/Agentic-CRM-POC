@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "OFFLINE",
+  "widths": [
+    1280,
+    390
+  ],
+  "runtimeExceptions": [],
+  "businessSubmissionRequests": 0,
+  "cases": [
+    "retained original request",
+    "explicit inline identity and account",
+    "account pagination",
+    "out-of-page selected account reuse",
+    "no redundant context change",
+    "forbidden action guard",
+    "explicit workflow choice",
+    "legacy customer composer retained",
+    "scope conflict/keep",
+    "stale scope refresh",
+    "mobile overflow",
+    "keyboard focus",
+    "pending order keys preserved and scope choices blocked"
+  ]
+}

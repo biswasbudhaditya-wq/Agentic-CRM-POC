@@ -1,0 +1,119 @@
+{
+  "result": "PASS",
+  "scope": "STATIC_FICTIONAL_DESIGN_ONLY",
+  "date": "2026-12-16",
+  "theme": "GREEN_GLASS",
+  "cases": [
+    "five customer tabs",
+    "shared account preserved",
+    "keyboard tab activation",
+    "empty entry point",
+    "unsaved Stay/Discard guard",
+    "fixed quote price illustration",
+    "explicit quote save and order confirmation",
+    "acknowledgement distinct from activation",
+    "account separation",
+    "held/completed examples",
+    "global unknown-confirmation banner",
+    "390px internal tab scrolling",
+    "no whole-page overflow",
+    "owner-approved green/yellow glass palette and blur"
+  ],
+  "contrastPairs": [
+    {
+      "text": "primary",
+      "background": "canvas",
+      "ratio": 11.21
+    },
+    {
+      "text": "primary",
+      "background": "mint",
+      "ratio": 9.96
+    },
+    {
+      "text": "primary",
+      "background": "yellow",
+      "ratio": 10.71
+    },
+    {
+      "text": "primary",
+      "background": "white",
+      "ratio": 12.09
+    },
+    {
+      "text": "text",
+      "background": "canvas",
+      "ratio": 10.86
+    },
+    {
+      "text": "text",
+      "background": "mint",
+      "ratio": 9.64
+    },
+    {
+      "text": "text",
+      "background": "yellow",
+      "ratio": 10.37
+    },
+    {
+      "text": "text",
+      "background": "white",
+      "ratio": 11.71
+    },
+    {
+      "text": "muted",
+      "background": "canvas",
+      "ratio": 5.89
+    },
+    {
+      "text": "muted",
+      "background": "mint",
+      "ratio": 5.23
+    },
+    {
+      "text": "muted",
+      "background": "yellow",
+      "ratio": 5.63
+    },
+    {
+      "text": "muted",
+      "background": "white",
+      "ratio": 6.35
+    },
+    {
+      "text": "white",
+      "background": "primary",
+      "ratio": 12.09
+    },
+    {
+      "text": "white",
+      "background": "primary-dark",
+      "ratio": 15.02
+    },
+    {
+      "text": "mint",
+      "background": "primary",
+      "ratio": 9.96
+    },
+    {
+      "text": "mint",
+      "background": "primary-dark",
+      "ratio": 12.37
+    },
+    {
+      "text": "yellow",
+      "background": "primary",
+      "ratio": 10.71
+    },
+    {
+      "text": "yellow",
+      "background": "primary-dark",
+      "ratio": 13.31
+    }
+  ],
+  "reducedTransparency": "PASS",
+  "uncaughtExceptions": [],
+  "externalRequests": 0,
+  "backendIntegration": "NOT_RUN",
+  "applicationSourceChanged": false
+}

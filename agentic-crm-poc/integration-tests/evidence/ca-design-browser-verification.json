@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "assertions": 37,
+  "scope": "STATIC_DESIGN_ONLY",
+  "scenarios": 12,
+  "widths": [
+    1360,
+    390
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/"
+    },
+    {
+      "method": "GET",
+      "path": "/contextual-assistance-preview.css"
+    },
+    {
+      "method": "GET",
+      "path": "/contextual-assistance-preview.js"
+    },
+    {
+      "method": "GET",
+      "path": "/favicon.ico"
+    }
+  ],
+  "errors": [],
+  "businessCalls": 0
+}

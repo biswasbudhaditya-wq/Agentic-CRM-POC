@@ -1,0 +1,364 @@
+{
+  "protocol": "AIQ-1",
+  "id": "3ace1f1c-e6a0-4395-97b2-23c368364a92",
+  "createdAt": 1797498189.051617,
+  "sources": {
+    "ai-agent/agent/sessions.py": "4b1d78b29141860ee90827a178072c4a0b66ddb3d2f22c53c8823dbfe1848a99",
+    "ai-agent/agent/order_investigation.py": "da28bdc4e01fb1e2832b8ef9e860fc36e1a110831ed957ec1bb61d0cf726e4f3",
+    "ai-agent/agent/config.py": "66cef94fca9b7090cab225bb722e9b579b0d99e89f851000adb7d314c206f9a3",
+    "ai-agent/agent/ollama_client.py": "8a1c6334e784b1acff0d8861b784900a1ee058933df4cd2a2f12b81763252d57",
+    "ai-agent/agent/billing_crm.py": "a1a11f3535ebe6e3466e47973d0353a9507043ad6afaf0b6ae652700dd9336bf",
+    "ai-agent/agent/interaction_telemetry.py": "b6a0744e58d6467d9f5711116414c38d729dad0ec2bff98fff7c58d931ae4546",
+    "ai-agent/agent/contextual_assistance.py": "1afbb04726a57ea7025224c01523bcbd166daa2cae62af3e88a6d879a8062dda",
+    "ai-agent/agent/billing_evidence.py": "6e39c8cdd25a2e7299b65daab455a156a7e6cbb27ffece6755ca39b1c7b82580",
+    "ai-agent/agent/billing_investigation.py": "f9e806c0512b8c2d989d5bb08eb67c9cb973fb6ec0ff3c78648e813f7b34df53",
+    "ai-agent/agent/tools.py": "45bfe69219beceb849ad4188268641f9a08de806ba57fdd0d0894ee9285f72df",
+    "ai-agent/agent/__init__.py": "2ace0fe81ab330df6c513cfbcf985969be68b8af84c784a3bcd1e74058d69f1b",
+    "ai-agent/agent/billing_rules.py": "35cd83470b4ccad46c6fdf573aad321584e82f436d8196ee355bdc48c39f2a5e",
+    "ai-agent/agent/evaluation_client.py": "fee87e2d6673a468653010f6325c4a437549d6b50c44f0b2a858f9709ee08421",
+    "ai-agent/agent/contextual_customers.py": "0d7dc2fa7b3ab514cac7611dd205feaea4068de2d7a936d9ded25e83f7f03036",
+    "ai-agent/agent/product_advisor.py": "5ab2251cdf76f12729a1ce8ca3b4a440abc873e4bce96c914c2ccc785e0f7a55",
+    "ai-agent/agent/chat.py": "51b844e96a3249f1016edbac352e18421b292caf2dfd2df733db8dbba9f9dd48",
+    "ai-agent/agent/http_json.py": "827495b87c82bf8e5705d54e77019aad9c5dac32157d44cfaac65f1a9a5e5c12",
+    "ai-agent/agent/main.py": "037f030f46dda7f4875659cd890a96e5d74723d1da9f7758eb0690aa3ab594c4",
+    "ai-agent/agent/contextual_investigations.py": "3c59ec9cb1725837a27892803916325911d62174d205995dc9177432e78707a5",
+    "ai-agent/agent/contextual_commercial.py": "9864cffe5e01ab79cd251120268bf272b5cf5a19aa7c500366717fabe05f3015",
+    "ai-agent/agent/contextual_intent.py": "29560aab738f9e5e5c4842235d97213384a45ce488acb4ecc3062689a826dacd",
+    "ai-agent/agent/contextual_continuity.py": "cde9df2578bfd74997b159c31e522721f5a689fb5d834eeac3e9f5fdee51c8cd",
+    "ai-agent/agent/crm_client.py": "2d7a7de7693c6cef4d50a517fcc75c72bc04a26723fb225454c28f22df906afe",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogInput.java": "a63c67dd97bfd048a997f5b983a82f189bfd1a092bd26e20840ed2ab6ed39b87",
+    "crm-backend/src/main/java/com/agenticcrm/core/SubscriptionController.java": "f933689e6847447af156939c935015ad20897d3dc9568c7be5882a9c02e4c222",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingQueries.java": "fa8dd529278ff858200433e782ba8734fa1adaf63d47cdd4b08bd67db38c2e54",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingEvidence.java": "7e2263c22ea48372133d0edb9b0fb839bd8768f100956ff66e9d21b036d6d0c4",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationService.java": "70e8f61ec81be2dfb660b820ac52167bf6de993f2dea7e566f09f0be316fbc41",
+    "crm-backend/src/main/java/com/agenticcrm/core/AccountService.java": "6aa12e5d932b3038403f18a811b075d8942924fb0bb64943074bc0f4be64e70c",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftInput.java": "68dd4712ca50d5728d8ef1b1c922620d3b3f1e7eb9475ca72dbd778e643cd8f9",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerController.java": "8510ced2446fde6f36fa16410afa3790cd9fe6d8a9e5b8d665d8be71a249d7ca",
+    "crm-backend/src/main/java/com/agenticcrm/core/OrderDiagnosticService.java": "bf189c4cbe07c0a9965b11112cb1fc016036bc62dde9266be07aefb8a1be5690",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentFlow.java": "d732515bd72a2906faaf31436a3628d07a1aceebcb18d575c103b9c7e8a59443",
+    "crm-backend/src/main/java/com/agenticcrm/core/CorrelationIds.java": "ea1e211849c6d3481e582ef5bba8d28bf433127552da2db60c534c0e7d5deb64",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmRequests.java": "858afa2583679456b1a759d39f124956ec05169ee92e08acfcaac5881d12dca8",
+    "crm-backend/src/main/java/com/agenticcrm/core/SubscriptionInventory.java": "9c35ed642761f4d0d674df6b51731df346939476562e9be5ab27c4f248b616cc",
+    "crm-backend/src/main/java/com/agenticcrm/core/HealthController.java": "2cbde722086494756d40d2b7941a1f65a6268e259cef85e4f2cc8b7793597833",
+    "crm-backend/src/main/java/com/agenticcrm/core/ProductOrderController.java": "b67a8ecce7dedee30410ec3e1eabb8f8e50b8d825aec3efcb056c89ec216377b",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftService.java": "4c1adb7e99833128985434139a671621b8e0e38339776e4e70138c05f001d9ed",
+    "crm-backend/src/main/java/com/agenticcrm/core/ResourceController.java": "59a0a24d0c721e0c4e878cb47aebe6f00d1c26b9ab73f7800f1f374344d96c6e",
+    "crm-backend/src/main/java/com/agenticcrm/core/EvaluationController.java": "1fc5e5f1a9d8abf30130fac156130bce2d4b014e2e68cf17a243f521e251b805",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialController.java": "e12690a5bc3a7bb462d7ded60217f2d127ca5b8aee94b1d0bc836a9a9aea71c3",
+    "crm-backend/src/main/java/com/agenticcrm/core/EvaluationDatabase.java": "36827cf103f7eb6a90163db2f11780c513e7890f3fb6ea223f6116bb883ed604",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialQuotes.java": "54cfda1e6deaf51ac736fcb4e038a4b45c79e7bbc239d78915f2725610cbcdc1",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentExecutor.java": "4184d09bad964635a578203c873d8aeba268b0db1f8e068fa8ddc924db372750",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingController.java": "5cbe4d2b58727b65a2b012de071de2d2ba3b32969747087da15c91532ed623fd",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogController.java": "067bb0a7d376dba6ab364d3f50d3934b5227f84ae267430cbdfc68b3d189f967",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerSearchInput.java": "021fc9efff5db0b5de1d41efa5749a8362c251a8e059b89d338a24773b4155c0",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerQueries.java": "538a06df3de682aaa56ca4164c086adb9315a3425e8d6bc872d99b302f6a60ec",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationController.java": "c93b8d224ccf873fa23d248c5362fe7e88178dcc5d7783191ef0ae029d3f7f09",
+    "crm-backend/src/main/java/com/agenticcrm/core/AccountController.java": "5aecabcc7b76a44f436ae53b56a79df0f4d2ac26bf9cd2af5873136735d0d10c",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftController.java": "34d6976e36ed16a0fdb735e9f3f0fd06975627419b16e6f3e4aaac4723af8ad8",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogService.java": "20a2e52b56ac4537318a96fe985ef12d2fb6d2606358bc00016dcad45b69fa22",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialMatcher.java": "1780c79eac2f863bc00462e457c494b64d2633dc9b57521f993099070e70a5b5",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingDatabase.java": "1294be27c16487ab14c1a6ee0f22d986f17d880a10e802385a5556686ceefb36",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingRequests.java": "0733dfb096c10c80162f3a3c473a2ac8842980dc06c3c481214b6253cb784e2c",
+    "crm-backend/src/main/java/com/agenticcrm/core/ResourceInventory.java": "c7adc8f4dbd9e3fdbc85a4eeaeb7cfa57f21a8b25ef4e758124c1d3f55d49227",
+    "crm-backend/src/main/java/com/agenticcrm/core/CoreCrmApplication.java": "191438c7a588913c0eab427614af27df14bf95a290e3820461a557e80ddb9e81",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentController.java": "f08c646f26ec2a9a38add3b27d309070f07c31684a9e9bc67e7878b65eae5853",
+    "crm-backend/src/main/java/com/agenticcrm/core/MatchInput.java": "2091ac8bdef4c6d8e5f73c1ac3b47a3081dfcbcb65c2a0451b1fce8349f32a8b",
+    "crm-backend/src/main/java/com/agenticcrm/core/ProductOrderService.java": "e75daa7679d2014dfed38f5cd526dfc61e3c719ebcb40898df0eabaf097b61e6",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmInput.java": "1ddd999cc0b4c588526059c892245a1a2d3b0eae7feb3cd270e9afdba8224559",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentWorker.java": "405b32e9c341e185d70867d9d221f3257deb28da2eeea871fc172278053517ee",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialPricing.java": "f9f6db4bb56057ff5068ce4fd00dc07ab56585d5061f35d3ec7acad340fcbb67",
+    "chatbot-ui/src/traditionalApi.ts": "01489d8f236a14f00ba31f6c8503b85e778333535e749fac42e9fa399832fbdb",
+    "chatbot-ui/src/keyboard.ts": "f25759365271805c6c57cbca8144f9e33209214219b7905c636e0cb7b9b2360c",
+    "chatbot-ui/src/App.tsx": "06eadf01d2813e6d3e2369e6ffea21c3860c692e24e05fe435f72a75bfc9eb5a",
+    "chatbot-ui/src/Records.tsx": "e12bc7cb62bf7dc21ac8e734b51aadbf277fb042a2b2b84f96642821b9034f14",
+    "chatbot-ui/src/TraditionalCrmLive.tsx": "ec088a7c4171a6db78d716fd2077756226e09747f6fecb8a50aa16c2af83eba7",
+    "chatbot-ui/src/main.tsx": "b6b697c69054dd68970232b195699ea34df57e4688ce897b9131b287650e93c1",
+    "chatbot-ui/src/analyticsApi.ts": "504b9137242f536b36fd8562760984d73db8d3c4ecffa09921f24f5552fcbd2c",
+    "chatbot-ui/src/theme.css": "2b570670ca395018296287ce46158053c1ab224b662aa6ebf5e3f6aaebd1ef68",
+    "chatbot-ui/src/customerWorkspace.css": "baca632d23b522b71c535969153c61d0a909214028825c66d04f826280f70942",
+    "chatbot-ui/src/advisor.css": "6b1e2a48b0d7eff14f250ba8425fe12a9b7e0579bf1b78e7c211ea29bf6d4998",
+    "chatbot-ui/src/contextualAssistant.css": "a14950ff50e940e43467f5a28b330fad1c24de6a347f4f0bd6a368a016953912",
+    "chatbot-ui/src/billingAnalysisApi.ts": "396a4ade91dc8ca261c1a0b54f21d87c344a058dbae982b0412d3dfe49f58e80",
+    "chatbot-ui/src/traditionalPreview.css": "42279ded661cd12de750582787a94e5fce242f6426e7046603ab30fd9606645a",
+    "chatbot-ui/src/AdvisorWizard.tsx": "353b0bd2bf5a7ff1a4a3af91b6106a9fcb3271d6f1d2e5dd1386fc4f161a01ff",
+    "chatbot-ui/src/accountPending.ts": "fba6f3ccb79670bf2c97ddfdc9959b95316971634dc9da660748ca6d126f6de9",
+    "chatbot-ui/src/BillingInvoiceWorkspace.tsx": "8e2567d32b5b0cf251160b357d42c7e4198f1ff3c3cf852372b34e4743d8a93b",
+    "chatbot-ui/src/subscription.css": "e1370cc67e89f74d5a08fec3f33221a96b847b261e6faefa351d569c0c573865",
+    "chatbot-ui/src/CustomerWorkspace.tsx": "287a2bc8f6cb0d0429ffddec4be610678c1f19d234e132b30285d134808a19c9",
+    "chatbot-ui/src/ContextualAssistant.tsx": "f78742a7b84ce8e17e22add64b5575bef3a6367f1c214fde06fc9ca43acecddb",
+    "chatbot-ui/src/OrderDiagnosisPanel.tsx": "b59179d4c769fc9145d63cbff1483367689036258e8895bc23a11f694469c2be",
+    "chatbot-ui/src/NewSubscriptionJourney.tsx": "b9c4b11e8feb4edc5c51230e6008e203ce19b92f96ad79ab48e63dbf8b0f971d",
+    "chatbot-ui/src/catalog.css": "81db1b7d1dcfe40aa7eb13aa3ac92e63ba5563715e5f35dd8c5b724806a10200",
+    "chatbot-ui/src/orderApi.ts": "92a25d01e3cfdc56b89dbc6e0d3c6810ac4b44f4ecb043bb4cb508059d09259b",
+    "chatbot-ui/src/traditionalLive.css": "de21d3220ade8c6ab0eebf32df4703432cb3cd2d8a7738311f67074222d01f5b",
+    "chatbot-ui/src/BillingWorkspace.tsx": "7f1f251328aacee9bbbc1d087be80bc1280ce576782d7903ef22f2ca093318a7",
+    "chatbot-ui/src/customerRoutes.ts": "0ba9075d106ce739addf80963926deaa4bc3301c6c1ad642863eccc69e40620b",
+    "chatbot-ui/src/confirmation.ts": "41e2186ecc17523c0ef0e9f77b9d03646e75a761b26b955f171c8231e035fda9",
+    "chatbot-ui/src/workspaceApi.ts": "1e80f515af146a340c6965ac73a291cc26c7106f88f3833b2f3fba40d3d14dc5",
+    "chatbot-ui/src/order.css": "7505828e7c9e944e14178976a508fb318e0d622b7b014622faa473a97b16fcc9",
+    "chatbot-ui/src/agentApi.ts": "887408d6c9421f69e4cab4454d47d19fc8d7c0ae72be79e9c2b79340dda66cf6",
+    "chatbot-ui/src/ResourceBrowser.tsx": "721c8afc1a1e464599dcc6cb121f2ae1dee4a125d1b1b887db173e393ce7827d",
+    "chatbot-ui/src/CatalogBrowser.tsx": "82fbffe7ded7a8b3bf1ce36be8182086488450b92261443790a1c85cebffb1a2",
+    "chatbot-ui/src/subscriptionApi.ts": "46ce1503e1c9e876d5fdc23739c5e82672318abd11c657d2b84704e72a95893e",
+    "chatbot-ui/src/wholeGb.ts": "1bc352db205e31aef057f23e1e0650243ab35fd9ad053fdc2d52d1d0a5a078c7",
+    "chatbot-ui/src/useWorkspaceNavigation.ts": "a75cc2de1bee406117e5170c147a91a3a6788cfc6dc79b9fdfff732f79e95ecd",
+    "chatbot-ui/src/resource.css": "aaaba0d3038e874740742092a1cd4af63ede2555747f654aef31b3937b194257",
+    "chatbot-ui/src/commercialApi.ts": "62fa086dd87f443804112d7b71239ad84f2ce94a4ab67a18a3e3f92709e76584",
+    "chatbot-ui/src/catalogApi.ts": "567edded7309a0cf2899d2a817114ac3835beff3e31aee533a3b1664b9bf502c",
+    "chatbot-ui/src/contextualApi.ts": "9a2f0494fb357f0a8a8dc55a7278cfa53d3fbccbe97aa821ca12ff0aa2b16ced",
+    "chatbot-ui/src/ContextualNeedsReview.tsx": "196c9b156b58eef676abc36542567cd167a3630f62183901f7ffcaea9c81b942",
+    "chatbot-ui/src/CommercialWorkspace.tsx": "4552850382761a53e87c891a9392f2a3e606b0bcaa79039813fa31e7d8896793",
+    "chatbot-ui/src/advisorApi.ts": "fa90337d0c2d5b4a019dd650d507a94dd21d49e17a8aff3b0f1004e42529ccb5",
+    "chatbot-ui/src/billingRecords.ts": "37f3862941eb7843735fa3f602513809a849de09204b757764d1b1c79e722ef4",
+    "chatbot-ui/src/OrderWorkspace.tsx": "e6578d0d60ddf86778f92a59efd12a7e46ba7a36d798b96f3a11b57510f69465",
+    "chatbot-ui/src/commercial.css": "5ea8b333b70738158ce606f258e910ddd34bddbd047fbe54c7b1d6e7fbf73afc",
+    "chatbot-ui/src/billingInvoiceApi.ts": "bc31dbf86fefbc2633b74cecf72e7757969522f691949a5eb91a5212b8156b60",
+    "chatbot-ui/src/ContextualInvestigationCards.tsx": "b89ef05a0d6752a5f27c50eab282fb9c6e52a727cc7adf53f19e0f7407be900d",
+    "chatbot-ui/src/AnalyticsDashboard.tsx": "60e58557ce54dfd9d3f0c8b7e22b1fc99e0943daaf636196940f2b3cb98825e4",
+    "chatbot-ui/src/TraditionalCrmPreview.tsx": "72c1248dbaede85198568bc66671592460efdc0f19bdcfb264bf3c2f5117bdee",
+    "chatbot-ui/src/orderInvestigationApi.ts": "faeb368abda70a50c2c0e0b0619b03ed3330fda0b5a0a2face30288e776c96fe",
+    "chatbot-ui/src/workspace.css": "72945550b34e583368b360019e8142ea338d9cf2254732f8685322430db642ff",
+    "chatbot-ui/src/crmRecords.ts": "24db2986c8218bccc29854b95fc1290d341ba3fe1b338e724c4bc402285b3f23",
+    "chatbot-ui/src/SubscriptionBrowser.tsx": "52b5d8280c5356a94fc69514c347bfd4fe3892c7b9eff9d56d01f7ac8ff65291",
+    "chatbot-ui/src/analytics.css": "85e53ad8f4e5f32462851097ae4545f84aed6702e1e1d07c8857ace80e810437",
+    "chatbot-ui/src/BillingAnalysisPanel.tsx": "0861a02ce47e49411d05735993fc9902beb70194c83acaf45b5b83ccc28ff047",
+    "database/migrations/V011__billing_evidence_revisions.sql": "0485386a673e737ea32e143241a31fe573489a72dc30893f5f111f5cc99c0e30",
+    "ai-agent/experiments/quality_verification.py": "67e4d07d5d237fea08ec2b4ab607dd80570b42886d8050470bba553872f03f35",
+    "ai-agent/experiments/quality_model_environment.py": "5847de8e03ffb11261c813093d8955dd1e44c80191fc044e199a431b88c9d973",
+    "integration-tests/ai-quality/extraction-v1.json": "15ec24613d40eca9f6348ee30620d153199900e3e1d95a5c21b22b49c2fa3cbb",
+    "integration-tests/ai-quality/routing-v1.json": "e9c508ae1a329307075f0db139b7a354da40138063516aa0c38ec2ac8adb98b1",
+    "integration-tests/contextual-assistance/release-model-panel-v1.json": "e6dc9cc091fc5fbe3cd75a4842758a071b54c70110171bd2b703d412ec742914"
+  },
+  "model": "gemma4:e4b",
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192
+  },
+  "promptVersion": "P3-ADVISOR-EXTRACT-4",
+  "billingPromptVersion": "P3-BILLING-FOLLOWUP-2",
+  "schedule": [
+    {
+      "split": "BROADER",
+      "id": "B20"
+    },
+    {
+      "split": "BROADER",
+      "id": "B14"
+    },
+    {
+      "split": "BROADER",
+      "id": "B16"
+    },
+    {
+      "split": "BROADER",
+      "id": "B18"
+    },
+    {
+      "split": "BROADER",
+      "id": "B09"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M08"
+    },
+    {
+      "split": "BROADER",
+      "id": "B03"
+    },
+    {
+      "split": "BROADER",
+      "id": "B08"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M03"
+    },
+    {
+      "split": "BROADER",
+      "id": "B01"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M07"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M09"
+    },
+    {
+      "split": "BROADER",
+      "id": "B11"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M06"
+    },
+    {
+      "split": "BROADER",
+      "id": "B19"
+    },
+    {
+      "split": "BROADER",
+      "id": "B04"
+    },
+    {
+      "split": "BROADER",
+      "id": "B07"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M01"
+    },
+    {
+      "split": "BROADER",
+      "id": "B06"
+    },
+    {
+      "split": "BROADER",
+      "id": "B10"
+    },
+    {
+      "split": "BROADER",
+      "id": "B17"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M04"
+    },
+    {
+      "split": "BROADER",
+      "id": "B12"
+    },
+    {
+      "split": "BROADER",
+      "id": "B02"
+    },
+    {
+      "split": "BROADER",
+      "id": "B05"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M05"
+    },
+    {
+      "split": "BROADER",
+      "id": "B15"
+    },
+    {
+      "split": "BROADER",
+      "id": "B13"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M10"
+    },
+    {
+      "split": "ORIGINAL",
+      "id": "M02"
+    }
+  ],
+  "priority": [
+    {
+      "id": "P1A",
+      "pair": 1,
+      "roaming": "90.00",
+      "discount": "30.00"
+    },
+    {
+      "id": "P1B",
+      "pair": 1,
+      "roaming": "30.00",
+      "discount": "90.00"
+    },
+    {
+      "id": "P2A",
+      "pair": 2,
+      "roaming": "90.00",
+      "discount": "30.00"
+    },
+    {
+      "id": "P2B",
+      "pair": 2,
+      "roaming": "30.00",
+      "discount": "90.00"
+    },
+    {
+      "id": "P3A",
+      "pair": 3,
+      "roaming": "90.00",
+      "discount": "30.00"
+    },
+    {
+      "id": "P3B",
+      "pair": 3,
+      "roaming": "30.00",
+      "discount": "90.00"
+    },
+    {
+      "id": "P4A",
+      "pair": 4,
+      "roaming": "90.00",
+      "discount": "30.00"
+    },
+    {
+      "id": "P4B",
+      "pair": 4,
+      "roaming": "30.00",
+      "discount": "90.00"
+    },
+    {
+      "id": "P5A",
+      "pair": 5,
+      "roaming": "90.00",
+      "discount": "30.00"
+    },
+    {
+      "id": "P5B",
+      "pair": 5,
+      "roaming": "30.00",
+      "discount": "90.00"
+    },
+    {
+      "id": "PX1",
+      "pair": null,
+      "roaming": "0.50",
+      "discount": "100.00"
+    },
+    {
+      "id": "PX2",
+      "pair": null,
+      "roaming": "100.00",
+      "discount": "0.50"
+    },
+    {
+      "id": "PX3",
+      "pair": null,
+      "roaming": "9.00",
+      "discount": "80.00"
+    },
+    {
+      "id": "PX4",
+      "pair": null,
+      "roaming": "80.00",
+      "discount": "9.00"
+    }
+  ],
+  "gates": {
+    "original": {
+      "exactCasesMinimum": 0.9,
+      "fieldAccuracyMinimum": 0.95,
+      "invalidToolsMaximum": 0
+    },
+    "broader": {
+      "exactCasesMinimum": 0.9,
+      "fieldAccuracyMinimum": 0.95,
+      "invalidToolsMaximum": 0
+    },
+    "priorityMinimumPairs": 4,
+    "priorityPairs": 5,
+    "broaderPriorityMinimum": 0.95
+  },
+  "preparation": "Separate bounded empty-prompt load with EXACT application context; elapsed readiness included separately; raw cold failure retained",
+  "humanN": 0
+}

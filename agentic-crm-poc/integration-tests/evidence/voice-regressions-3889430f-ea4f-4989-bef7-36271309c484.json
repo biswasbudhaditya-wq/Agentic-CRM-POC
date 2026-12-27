@@ -1,0 +1,67 @@
+{
+  "id": "3889430f-ea4f-4989-bef7-36271309c484",
+  "status": "PASS",
+  "sourceFreezeVerified": true,
+  "changed": [],
+  "sources": {
+    "ai-agent/agent/main.py": "5453cc8753778dea2bd4367d047b0e4c949003f017032e1fadafbd992d2f884c",
+    "ai-agent/agent/voice.py": "1af6af5a31862e08c77924dfd6e9525053b573a01be25043d8d5356276082331",
+    "ai-agent/agent/voice_http.py": "f0868d91da1c49ee7a1185ce9f4508d72d0c01b51bbeb442d6531e4d6e1851ea",
+    "ai-agent/agent/interaction_telemetry.py": "2b964cc6d2bf7baea153d0cc71ec96b4efee8483c399066661191ebb5aee24b2",
+    "chatbot-ui/src/VoiceInput.tsx": "10d4095bdc7acadabb4c56399b9b3d7cceb8ee629981993173b7efa8e1d5c3b7",
+    "chatbot-ui/src/voiceCapture.ts": "cac42a6c9d3d599b0a37b7065a19c04b45ed5dd0e80693179eeb2ee36d1808b8",
+    "chatbot-ui/src/voiceCapture.worklet.js": "0a4ef7f2147ad9565eba3422c8dce1df4cad2f7483dceaffa9e176fba3bc7257",
+    "chatbot-ui/src/voiceApi.ts": "5c9d205acaa37ba9e2c2d62154cffb4f8b5f052b7ad293e7225b515190761cb3",
+    "chatbot-ui/src/voice.css": "495dc89333220feca56fdfd6edcb962e2f1333ae7741e772136fa4f6b151dbed",
+    "chatbot-ui/src/ContextualAssistant.tsx": "40ce6a863df9f12086e6ba7b5429c101916d7e24a1ef8c066306d4313ee83dac",
+    "integration-tests/run-m4.mjs": "8157200d61bdad96e863c74b1cc68b0e5ea545aa0c7d2aee361e9dd2f1a7bf47",
+    "integration-tests/voice-browser.mjs": "ed4a6a7429ae17cbe33f801be83f77393cc7a0659e5b5a0b3443bcaaa5f1ed97",
+    "integration-tests/voice-gateway.mjs": "cfccab460b242249f4a776cf1f8ce37c1b647017b1d338a28b3be06ec10c68d7",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "e7c0c55bda223b2403371fb319bbdb0217b7ffe3d0f4e2cc03c74308f2941090"
+  },
+  "suites": [
+    {
+      "mode": "--poc3-voice",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:37:44.805Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T15:38:38.720Z"
+    },
+    {
+      "mode": "--poc3-contextual-release",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:38.720Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T15:38:47.560Z"
+    },
+    {
+      "mode": "--poc3-contextual-customers",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:47.560Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T15:38:58.103Z"
+    },
+    {
+      "mode": "--poc3-contextual-commercial",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:58.103Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T15:39:07.010Z"
+    },
+    {
+      "mode": "--poc3-contextual-investigations",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:39:07.011Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T15:39:28.501Z"
+    },
+    {
+      "mode": "--poc3-subscription-journey",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:39:28.502Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T15:39:58.933Z"
+    }
+  ],
+  "humanN": 0
+}

@@ -1,0 +1,30 @@
+{
+  "protocol": "VOICE-RUNTIME-1",
+  "freezeId": "f0b0fcfa-147a-411d-bfbf-6962708c1566",
+  "createdAt": 1797521680.0590131,
+  "sources": {
+    "ai-agent/agent/voice.py": "1af6af5a31862e08c77924dfd6e9525053b573a01be25043d8d5356276082331",
+    "ai-agent/agent/voice_http.py": "f0868d91da1c49ee7a1185ce9f4508d72d0c01b51bbeb442d6531e4d6e1851ea",
+    "ai-agent/agent/main.py": "5453cc8753778dea2bd4367d047b0e4c949003f017032e1fadafbd992d2f884c",
+    "ai-agent/experiments/voice_runtime_smoke.py": "c8d59703f7756b854c6618b00a5f08bf3661b0d0d2595ef1152183bb33958dfd"
+  },
+  "manifest": {
+    "binarySha256": "07049cd4ae8b41f9e8c41e6e9b9c1ecf79047b27e5f725c90dcd10f6875a209f",
+    "modelSha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+    "modelId": "whisper-small",
+    "backend": "METAL",
+    "language": "en",
+    "whisperVersion": "v1.9.6",
+    "sourceCommit": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "experimental": true,
+    "humanQualityGate": "NOT_RUN",
+    "syntheticGatePassed": false,
+    "benchmarkFreezeId": "b278ed74-6b8e-4d55-8042-5f88d176b185"
+  },
+  "coreAndGemma": "DELIBERATELY_OFFLINE; voice must be independent",
+  "cases": [
+    "Aman-S01",
+    "Aman-S04"
+  ],
+  "humanN": 0
+}

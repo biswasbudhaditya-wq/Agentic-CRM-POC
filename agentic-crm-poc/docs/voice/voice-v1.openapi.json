@@ -1,0 +1,439 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Local CSR Voice Input",
+    "version": "VOICE-CONTRACT-1",
+    "description": "Experimental English transcription-only input. No automatic assistant/CRM dispatch; default disabled. Canonical PCM16 mono16000Hz WAV,0.25\u201330seconds,960044bytes max."
+  },
+  "security": [
+    {
+      "CsrSession": []
+    }
+  ],
+  "paths": {
+    "/api/voice/availability": {
+      "get": {
+        "operationId": "voiceAvailability",
+        "description": "Session required. Same-origin browser GET without Origin is allowed; cross-site or explicit foreign origins denied. All responses no-store.",
+        "responses": {
+          "200": {
+            "description": "Current local capability only; never starts recording or recognition.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/voice/transcriptions": {
+      "post": {
+        "operationId": "transcribeVoice",
+        "description": "Permitted Origin and current session/context; one active job per gateway process, immediate429without queue.5second bounded upload,20second recognition, cancellation/disconnect/context/expiry discard. No text replay: UUID reuse409during15minute/512-entry bounded window. Raw audio and transcript temporary/private only; no raw logs.",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "X-Voice-Utterance-Id",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Workspace-Context-Version",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-Voice-Composer",
+            "required": true,
+            "schema": {
+              "const": "CONTEXTUAL"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "audio/wav": {
+              "schema": {
+                "type": "string",
+                "format": "binary",
+                "maxLength": 960044
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Unconfirmed editable text only. No business operation.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Transcript"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/voice/transcriptions/{utteranceId}/cancel": {
+      "post": {
+        "operationId": "cancelVoice",
+        "parameters": [
+          {
+            "name": "utteranceId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Owned active job cancellation requested.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "utteranceId"
+                  ],
+                  "properties": {
+                    "status": {
+                      "const": "CANCEL_REQUESTED"
+                    },
+                    "utteranceId": {
+                      "type": "string",
+                      "format": "uuid"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Voice request rejected; typed input remains available.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CsrSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "crm_session"
+      }
+    },
+    "schemas": {
+      "VoiceError": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "correlationId"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "Availability": {
+        "type": "object",
+        "required": [
+          "available",
+          "reason",
+          "language",
+          "composer",
+          "maxSeconds",
+          "maxBytes",
+          "experimental"
+        ],
+        "properties": {
+          "available": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "const": "en"
+          },
+          "composer": {
+            "const": "CONTEXTUAL"
+          },
+          "maxSeconds": {
+            "const": 30
+          },
+          "maxBytes": {
+            "const": 960044
+          },
+          "experimental": {
+            "const": true
+          },
+          "recognizer": {
+            "const": "whisper.cpp"
+          },
+          "modelId": {
+            "enum": [
+              "whisper-base",
+              "whisper-small"
+            ]
+          },
+          "modelSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        }
+      },
+      "Transcript": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "utteranceId",
+          "contextVersion",
+          "composer",
+          "transcript",
+          "language",
+          "audioDurationMs",
+          "processingMs",
+          "recognizer",
+          "modelId",
+          "modelSha256",
+          "correlationId"
+        ],
+        "properties": {
+          "utteranceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contextVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "composer": {
+            "const": "CONTEXTUAL"
+          },
+          "transcript": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "language": {
+            "const": "en"
+          },
+          "audioDurationMs": {
+            "type": "integer",
+            "minimum": 250,
+            "maximum": 30000
+          },
+          "processingMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "recognizer": {
+            "const": "whisper.cpp"
+          },
+          "modelId": {
+            "enum": [
+              "whisper-base",
+              "whisper-small"
+            ]
+          },
+          "modelSha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      }
+    }
+  }
+}

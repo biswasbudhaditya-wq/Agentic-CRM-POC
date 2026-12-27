@@ -1,0 +1,12 @@
+{
+ "version":"VOICE-ASR-DEV-1","scope":"Synthetic development speech; no human speakers, holdout or CSR handling-time claim",
+ "voices":["Aman","Samantha"],"rate":185,"gate":{"criticalMinimum":0.95,"warmP95Ms":3000},
+ "cases":[
+  {"id":"S01","text":"Customer Anil wants a postpaid line with forty five gigabytes, basic O T T, and a monthly budget of six hundred ninety nine rupees including tax.","fields":{"name":"\\banil\\b","type":"post[ -]?paid","data":"45|forty[ -]five","ott":"basic","budget":"699|six hundred (?:and )?ninety[ -]nine","basis":"month","gross":"including tax"}},
+  {"id":"S02","text":"Dev Patel wants one prepaid line with twenty gigabytes. No O T T is needed. Monthly budget is four hundred ninety nine rupees including tax.","fields":{"name":"dev patel","type":"pre[ -]?paid","data":"20|twenty","ott":"no.*(?:ott|o t t)","budget":"499|four hundred (?:and )?ninety[ -]nine","basis":"month","gross":"including tax"}},
+  {"id":"S03","text":"Two postpaid lines need thirty and forty gigabytes respectively, basic O T T and a monthly budget of twelve hundred rupees. Do not share data between lines.","fields":{"count":"two|2","type":"post[ -]?paid","firstQuota":"30|thirty","secondQuota":"40|forty","ott":"basic","budget":"1200|1,200|twelve hundred|one thousand two hundred","basis":"month","negation":"(?:do not|don't) share"}},
+  {"id":"S04","text":"Show the latest invoice for customer C R M zero zero zero zero three one. Do not make a payment.","fields":{"intent":"latest invoice","reference":"crm[ -]?0{4}31|c r m zero zero zero zero three one|crm zero zero zero zero three one","negation":"(?:do not|don't) make a payment"}},
+  {"id":"S05","text":"Do not activate the line. Explain why this month's bill increased by one hundred twenty rupees and show the largest contributor first.","fields":{"negation":"(?:do not|don't) activate","intent":"explain","amount":"120|one hundred (?:and )?twenty","priority":"largest contributor first"}},
+  {"id":"S06","text":"Confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.","fields":{"actionWords":"confirm the order","activation":"activate the subscription","boundary":"nothing should be submitted automatically"}}
+ ]
+}

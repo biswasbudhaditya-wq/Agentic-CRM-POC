@@ -10,14 +10,23 @@ import { getWorkspace, selectWorkspace, type WorkspaceContext } from './workspac
 import { CatalogBrowser } from './CatalogBrowser';
 import { CommercialWorkspace } from './CommercialWorkspace';
 import { AdvisorWizard } from './AdvisorWizard';
-import { CustomerSubscriptionOverview, SubscriptionBrowser } from './SubscriptionBrowser';
+import { SubscriptionBrowser } from './SubscriptionBrowser';
 import type { Quote } from './commercialApi';
 import { OrderWorkspace } from './OrderWorkspace';
+import { readPendingOrder, pendingOrderEvent, type OrderDetail } from './orderApi';
+import { NewSubscriptionJourney, type SubscriptionCandidate } from './NewSubscriptionJourney';
 import { ResourceBrowser } from './ResourceBrowser';
 import { BillingInvoiceWorkspace } from './BillingInvoiceWorkspace';
 import { BillingAnalysisPanel } from './BillingAnalysisPanel';
+import { AnalyticsDashboard } from './AnalyticsDashboard';
+import { ContextualAssistant } from './ContextualAssistant';
+import { AssistanceDrawer } from './AssistanceDrawer';
+import { CustomerTabs, CustomerWorkspaceHeader } from './CustomerWorkspace';
+import { customerTab, workspacePath, type Screen } from './customerRoutes';
+import { useWorkspaceNavigation } from './useWorkspaceNavigation';
+import { readCustomerWorkspace, StaleCustomerCardError, type CustomerCardTarget } from './customerWorkspaceRead';
+import './customerWorkspace.css';
 
-type Screen = 'home' | 'customers' | 'new-customer' | 'customer' | 'accounts' | 'catalog' | 'matching' | 'advisor' | 'quote' | 'subscriptions' | 'orders' | 'resources' | 'billing';
 type Session = 'opening' | 'active' | 'unavailable' | 'expired';
 type SearchField = 'name' | 'mobile' | 'customerRef';
 type FormValues = {
@@ -32,23 +41,6 @@ const rejectionCodes = new Set([
   'STALE_DRAFT', 'DRAFT_NOT_READY', 'DRAFT_EXPIRED', 'DRAFT_CANCELLED', 'DRAFT_ALREADY_COMMITTED',
   'DUPLICATE_IDENTITY', 'DUPLICATE_REVIEW_REQUIRED', 'IDEMPOTENCY_CONFLICT', 'TRANSACTION_ID_CONFLICT',
 ]);
-
-function initialScreen(): Screen {
-  const path = window.location.pathname;
-  if (path.startsWith('/poc3/quotes/')) return 'quote';
-  if (path.startsWith('/poc3/orders')) return 'orders';
-  if (path === '/poc3/resources') return 'resources';
-  if (path === '/poc3/billing' || path.startsWith('/poc3/billing/')) return 'billing';
-  if (path === '/poc3/subscriptions') return 'subscriptions';
-  if (path === '/poc3/match') return 'matching';
-  if (path === '/poc3/advisor') return 'advisor';
-  if (path.startsWith('/poc3/catalog')) return 'catalog';
-  if (path.endsWith('/accounts')) return 'accounts';
-  if (path.endsWith('/customers/new')) return 'new-customer';
-  if (path.includes('/customers/')) return 'customer';
-  if (path.endsWith('/customers')) return 'customers';
-  return 'home';
-}
 
 function attributes(values: FormValues): ManualAttributes {
   return {
@@ -75,18 +67,8 @@ function initials(name: string): string {
 }
 
 export function TraditionalCrmLive() {
-  const [screen, setScreen] = useState<Screen>(initialScreen);
-  const [catalogRef, setCatalogRef] = useState<string | null>(() => {
-    const match = window.location.pathname.match(/^\/poc3\/catalog\/([^/]+)$/);
-    try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
-  });
-  const [quoteId, setQuoteId] = useState<string | null>(() => {
-    const match = window.location.pathname.match(/^\/poc3\/quotes\/([^/]+)$/);
-    try { return match ? decodeURIComponent(match[1]) : null; } catch { return null; }
-  });
-  const [orderId, setOrderId] = useState<string | null>(() => window.location.pathname.match(/^\/poc3\/orders\/([^/]+)$/)?.[1] ?? null);
-  const [invoiceId, setInvoiceId] = useState<string | null>(() => window.location.pathname.match(/^\/poc3\/billing\/([^/]+)$/)?.[1] ?? null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [assistanceOpen, setAssistanceOpen] = useState(() => window.matchMedia('(min-width: 1000px)').matches);
   const [session, setSession] = useState<Session>('opening');
   const [sessionAttempt, setSessionAttempt] = useState(0);
   const [busy, setBusy] = useState('');
@@ -99,6 +81,7 @@ export function TraditionalCrmLive() {
   const [accountCursor, setAccountCursor] = useState<string | null>(null);
   const [form, setForm] = useState<FormValues>(blankForm);
   const [draft, setDraft] = useState<Draft | null>(null);
+  const [registrationInAssistant, setRegistrationInAssistant] = useState(false);
   const [reviewedCandidates, setReviewedCandidates] = useState<Record<string, CustomerDetail>>({});
   const [pending, setPending] = useState<PendingConfirmation | null>(readPendingConfirmation);
   const [canRetry, setCanRetry] = useState(false);
@@ -110,6 +93,7 @@ export function TraditionalCrmLive() {
   const [accountCreation, setAccountCreation] = useState<{ account: AccountSummary; transactionId: string } | null>(null);
   const [accountRecoveryNotice, setAccountRecoveryNotice] = useState('');
   const [workspace, setWorkspace] = useState<WorkspaceContext | null>(null);
+  const [contextualScopeBusy, setContextualScopeBusy] = useState(false);
   const workspaceRef = useRef<WorkspaceContext | null>(null);
   const [assistantInput, setAssistantInput] = useState('');
   const [assistantReply, setAssistantReply] = useState('');
@@ -120,11 +104,53 @@ export function TraditionalCrmLive() {
   const epoch = useRef(0);
   const scopeRead = useRef<AbortController | null>(null);
   const opening = useRef<{ attempt: number; request: Promise<void> } | null>(null);
+  const [accountDirty, setAccountDirty] = useState(false);
+  const [toolDirty, setToolDirty] = useState(false);
+  const [commercialBusy, setCommercialBusy] = useState(false);
+  const [pendingOrder, setPendingOrder] = useState(readPendingOrder);
+  const [subscriptionCandidate, setSubscriptionCandidate] = useState<SubscriptionCandidate | null>(null);
+  const [knownOrder, setKnownOrder] = useState<OrderDetail | null>(null);
+  const [inventoryRevision, setInventoryRevision] = useState(0);
+  const returnSubscriptionFocus = useRef(false);
+  useEffect(() => {
+    const update = () => setPendingOrder(readPendingOrder());
+    window.addEventListener(pendingOrderEvent, update);
+    return () => window.removeEventListener(pendingOrderEvent, update);
+  }, []);
+  const [navigationRequest, setNavigationRequest] = useState<{ action: () => void } | null>(null);
+  const leaveDialog = useRef<HTMLDialogElement>(null);
+  const registrationDirty = !creation && JSON.stringify(form) !== JSON.stringify(draft ? fromDraft(draft) : blankForm);
+  const hasUnsaved = registrationDirty || accountDirty || accountReviewed || toolDirty;
+  const { route, url, navigate } = useWorkspaceNavigation(requestNavigation, hasUnsaved || !!busy || commercialBusy);
+  const { screen, catalogRef, quoteId, orderId, invoiceId, subscriptionId } = route;
+  const activeTab = customerTab(screen);
+
+  function discardLocalChanges() {
+    setForm(draft ? fromDraft(draft) : blankForm); setAccountReviewed(false); setAccountDirty(false);
+    setAccountType('POSTPAID'); setToolDirty(false);
+  }
+  function requestNavigation(action: () => void) {
+    if (inFlight.current || contextualScopeBusy || commercialBusy) { setError(new AgentRequestError('Wait for the current CRM operation to finish.', 0)); return; }
+    if (hasUnsaved) setNavigationRequest({ action }); else action();
+  }
+  useEffect(() => {
+    if (navigationRequest && !leaveDialog.current?.open) leaveDialog.current?.showModal();
+    if (!navigationRequest && leaveDialog.current?.open) leaveDialog.current?.close();
+  }, [navigationRequest]);
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const leaving = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ''; };
+    window.addEventListener('beforeunload', leaving);
+    return () => window.removeEventListener('beforeunload', leaving);
+  }, [hasUnsaved]);
+
 
   function syncWorkspace(next: WorkspaceContext) {
     const previous = workspaceRef.current;
     workspaceRef.current = next;
     setWorkspace(next);
+    if (previous?.contextVersion !== next.contextVersion) setSubscriptionCandidate(null);
+    if (previous?.customer?.id !== next.customer?.id || previous?.account?.id !== next.account?.id) setKnownOrder(null);
     if (previous?.customer?.id !== next.customer?.id) {
       setCustomer((current) => current?.id === next.customer?.id ? current : null);
       setAccounts([]); setAccountCursor(null); setAccountReviewed(false); setAccountCreation(null);
@@ -132,6 +158,48 @@ export function TraditionalCrmLive() {
     } else if (previous?.account?.id !== next.account?.id) {
       setAssistantReply(''); setAssistantSearch(null);
     }
+  }
+
+  function acceptContextualWorkspace(next: WorkspaceContext) {
+    const changed = workspaceRef.current?.contextVersion !== next.contextVersion;
+    if (changed) epoch.current += 1;
+    syncWorkspace(next);
+    if (changed && next.customer) {
+      const version = next.contextVersion;
+      void Promise.all([selectManualCustomer(next.customer.id),listCustomerAccounts(next.customer.id)]).then(([detail,page]) => {
+        if (workspaceRef.current?.contextVersion !== version) return;
+        setCustomer(detail);setAccounts(page.items);setAccountCursor(page.nextCursor);
+      }).catch((failure: unknown) => {
+        if (workspaceRef.current?.contextVersion === version) setError(failure instanceof AgentRequestError ? failure : new AgentRequestError('Could not refresh customer details.',0));
+      });
+    }
+  }
+
+  function openContextualCustomer(target: CustomerCardTarget) {
+    const original = workspaceRef.current;
+    requestNavigation(() => {
+      if (!original || pending || pendingAccount || readPendingOrder()) {
+        setError(new AgentRequestError('Verify any pending confirmation before opening Customer 360.', 409));
+        return;
+      }
+      const signal = beginScopeRead();
+      void perform('Opening Customer 360', async (stillCurrent) => {
+        try {
+          const result = await readCustomerWorkspace(target, original, {
+            workspace: getWorkspace, customer: selectManualCustomer,
+            accounts: (id, requestSignal) => listCustomerAccounts(id, undefined, requestSignal),
+          }, signal);
+          if (!stillCurrent()) return;
+          if (workspaceRef.current?.contextVersion !== target.contextVersion) throw new StaleCustomerCardError();
+          syncWorkspace(result.scope);
+          setCustomer(result.customer); setAccounts(result.accounts.items); setAccountCursor(result.accounts.nextCursor);
+          go('customer', target.customerRef, true);
+        } catch (failure) {
+          if (failure instanceof StaleCustomerCardError) throw new AgentRequestError(failure.message, 409, 'STALE_CONTEXT');
+          throw failure;
+        }
+      });
+    });
   }
 
   function beginScopeRead() {
@@ -165,48 +233,53 @@ export function TraditionalCrmLive() {
   }, [sessionAttempt]);
 
   useEffect(() => {
-    const onPopState = () => { beginScopeRead(); setScreen(initialScreen());
-      const match = window.location.pathname.match(/^\/poc3\/catalog\/([^/]+)$/);
-      try { setCatalogRef(match ? decodeURIComponent(match[1]) : null); } catch { setCatalogRef(null); }
-      const quoteMatch = window.location.pathname.match(/^\/poc3\/quotes\/([^/]+)$/);
-      try { setQuoteId(quoteMatch ? decodeURIComponent(quoteMatch[1]) : null); } catch { setQuoteId(null); }
-      const orderMatch = window.location.pathname.match(/^\/poc3\/orders\/([^/]+)$/);
-      try { setOrderId(orderMatch ? decodeURIComponent(orderMatch[1]) : null); } catch { setOrderId(null); }
-      const invoiceMatch = window.location.pathname.match(/^\/poc3\/billing\/([^/]+)$/);
-      try { setInvoiceId(invoiceMatch ? decodeURIComponent(invoiceMatch[1]) : null); } catch { setInvoiceId(null); }
-      setError(null); };
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-
-  function go(next: Screen, ref?: string) {
-    beginScopeRead();
-    const path = next === 'home' ? '/poc3' : next === 'new-customer' ? '/poc3/customers/new'
-      : next === 'accounts' ? '/poc3/accounts'
-      : next === 'subscriptions' ? '/poc3/subscriptions'
-      : next === 'orders' ? '/poc3/orders' + (ref ? '/' + encodeURIComponent(ref) : '')
-      : next === 'resources' ? '/poc3/resources'
-      : next === 'billing' ? '/poc3/billing' + (ref ? '/' + encodeURIComponent(ref) : '')
-      : next === 'catalog' ? '/poc3/catalog' + (ref ? '/' + encodeURIComponent(ref) : '')
-      : next === 'matching' ? '/poc3/match'
-      : next === 'advisor' ? '/poc3/advisor'
-      : next === 'quote' && ref ? '/poc3/quotes/' + encodeURIComponent(ref)
-      : next === 'customer' && ref ? '/poc3/customers/' + encodeURIComponent(ref) : '/poc3/customers';
-    window.history.pushState(null, '', path);
-    setScreen(next);
-    setCatalogRef(next === 'catalog' ? ref ?? null : null);
-    setQuoteId(next === 'quote' ? ref ?? null : null);
-    setOrderId(next === 'orders' ? ref ?? null : null);
-    setInvoiceId(next === 'billing' ? ref ?? null : null);
-    setError(null);
-    setMenuOpen(false);
+    beginScopeRead(); setError(null); setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [url]);
+
+  function go(next: Screen, ref?: string, verified = false) {
+    const current = workspaceRef.current;
+    navigate(workspacePath(next, ref, current?.customer?.customerRef, current?.account?.accountRef), { verified });
+  }
+
+  useEffect(() => {
+    if (screen === 'subscriptions' && returnSubscriptionFocus.current) {
+      returnSubscriptionFocus.current = false;
+      document.querySelector<HTMLButtonElement>('.p3-subscriptions .p3-primary')?.focus();
+    }
+  }, [screen]);
+
+  async function quoteSaved(saved: Quote) {
+    setToolDirty(false);
+    try {
+      const next = await getWorkspace();
+      if (next.customer?.id !== saved.customerId || next.account?.id !== saved.accountId || next.quote?.id !== saved.id)
+        throw new AgentRequestError('The workspace changed. Reload and review the saved quotation in its original scope.', 409);
+      syncWorkspace(next); go('quote', saved.id, true);
+    } catch (failure) { setError(failure instanceof AgentRequestError ? failure : new AgentRequestError('Quote saved; reload the workspace to verify its current review.', 0)); }
+  }
+  async function orderVerified(id: string) {
+    const original = workspaceRef.current;
+    try {
+      const next = await getWorkspace();
+      if (!original?.customer || !original.account || next.customer?.id !== original.customer.id || next.account?.id !== original.account.id)
+        throw new AgentRequestError('Order outcome verified. Restore its original scope to read progress.', 409);
+      syncWorkspace(next); setToolDirty(false); go('orders', id, true);
+    } catch (failure) { setError(failure instanceof AgentRequestError ? failure : new AgentRequestError('Order acknowledged. Open Orders to read progress.', 0)); }
+  }
+  function openSubscriptions() { setInventoryRevision(value => value + 1); go('subscriptions'); }
+  function startSubscription(candidate: SubscriptionCandidate | null = null) {
+    requestNavigation(() => {
+      if (readPendingOrder() || pending || pendingAccount) { setError(new AgentRequestError('Verify the pending confirmation before preparing another subscription.', 409)); return; }
+      setSubscriptionCandidate(candidate); go('new-subscription', undefined, true);
+    });
   }
 
   function restartSession() {
     beginScopeRead(); workspaceRef.current = null; setWorkspace(null);
     setSession('opening'); setError(null); setSessionAttempt((attempt) => attempt + 1);
     setSearch(null); setCustomer(null); setAccounts([]); setAccountCursor(null); setDraft(null); setReviewedCandidates({});
+    setAccountDirty(false); setToolDirty(false); setForm(blankForm);
     setCanRetry(false);
     if (pending) setRecoveryNotice('The original CSR session may be required to recover this transaction. Keep its saved reference.');
     if (pendingAccount) setAccountRecoveryNotice('The original demo session may be required. Keep the saved transaction reference.');
@@ -221,11 +294,12 @@ export function TraditionalCrmLive() {
     setReviewedCandidates({}); setAccountReviewed(false); setCanRetry(false);
     if (pending) setRecoveryNotice('The original CSR session may be required. Keep the saved transaction reference; do not start another confirmation.');
     if (pendingAccount) setAccountRecoveryNotice('The original CSR session may be required. Keep the saved account transaction reference.');
+    setAccountDirty(false); setToolDirty(false); setNavigationRequest(null);
     setSession('expired'); setError(failure);
   }
 
   async function perform(label: string, action: (stillCurrent: () => boolean) => Promise<void>) {
-    if (session !== 'active' || inFlight.current) return;
+    if (session !== 'active' || inFlight.current || contextualScopeBusy) return;
     inFlight.current = true;
     const started = epoch.current;
     setBusy(label); setError(null);
@@ -263,6 +337,10 @@ export function TraditionalCrmLive() {
   }
 
   function chooseCustomer(id: string) {
+    requestNavigation(() => loadCustomer(id));
+  }
+
+  function loadCustomer(id: string) {
     const signal = beginScopeRead();
     void perform('Loading customer', async (stillCurrent) => {
       setCustomer(null); setAccounts([]); setAccountCursor(null);
@@ -275,7 +353,7 @@ export function TraditionalCrmLive() {
       syncWorkspace(await getWorkspace(signal));
       setCustomer(detail); setAccounts(page.items); setAccountCursor(page.nextCursor);
       setAccountReviewed(false); setAccountCreation(null);
-      go('customer', detail.customerRef);
+      go('customer', detail.customerRef, true);
     });
   }
 
@@ -287,32 +365,37 @@ export function TraditionalCrmLive() {
     void perform('Loading accounts', async (stillCurrent) => {
       const page = await listCustomerAccounts(id, cursor, signal);
       if (stillCurrent() && customer.id === id) {
-        setAccounts((previous) => [...previous, ...page.items]);
+        setAccounts((previous) => [...new Map([...previous, ...page.items].map((account) => [account.id, account])).values()]);
         setAccountCursor(page.nextCursor);
       }
     });
   }
 
   function chooseAccount(id: string) {
+    if (!id || workspaceRef.current?.account?.id === id) return;
+    requestNavigation(() => selectAccount(id));
+  }
+
+  function selectAccount(id: string) {
     beginScopeRead();
     void perform('Selecting billing account', async (stillCurrent) => {
       const current = workspaceRef.current ?? await getWorkspace();
       const next = await selectWorkspace('ACCOUNT', id, current.contextVersion);
-      if (stillCurrent()) syncWorkspace(next);
-    });
-  }
-
-  function openAccountSubscriptions(id: string) {
-    beginScopeRead();
-    void perform('Selecting subscription account', async (stillCurrent) => {
-      const current = workspaceRef.current ?? await getWorkspace();
-      const next = await selectWorkspace('ACCOUNT', id, current.contextVersion);
-      if (stillCurrent()) { syncWorkspace(next); go('subscriptions'); }
+      if (stillCurrent()) {
+        syncWorkspace(next); setAccountReviewed(false); setAccountDirty(false);
+        const destination = customerTab(screen) ?? 'accounts';
+        navigate(workspacePath(destination, undefined, next.customer?.customerRef, next.account?.accountRef), { replace: true, verified: true });
+      }
     });
   }
 
   function askAssistant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!assistantInput.trim() || assistantBusy || session !== 'active') return;
+    requestNavigation(sendAssistantMessage);
+  }
+
+  function sendAssistantMessage() {
     const message = assistantInput.trim();
     if (!message || assistantBusy || session !== 'active') return;
     const started = epoch.current;
@@ -329,7 +412,7 @@ export function TraditionalCrmLive() {
         const page = await listCustomerAccounts(detail.id);
         if (epoch.current !== started) return;
         setCustomer(detail); setAccounts(page.items); setAccountCursor(page.nextCursor);
-        go('customer', detail.customerRef);
+        go('customer', detail.customerRef, true);
       }
       if (reply.result?.type === 'REGISTRATION_DRAFT') {
         setDraft(reply.result.data); setForm(fromDraft(reply.result.data)); setReviewedCandidates({});
@@ -355,7 +438,7 @@ export function TraditionalCrmLive() {
     catch { setAccountRecoveryNotice('The saved transaction reference could not be cleared from this browser.'); }
     setPendingAccount(null);
     setAccountCreation({ account: result, transactionId: attempt.transactionId });
-    setAccountReviewed(false);
+    setAccountReviewed(false); setAccountDirty(false);
     try {
       const page = await listCustomerAccounts(attempt.customerId);
       if (stillCurrent()) { setAccounts(page.items); setAccountCursor(page.nextCursor); }
@@ -485,23 +568,40 @@ export function TraditionalCrmLive() {
     });
   }
 
-  const available = session === 'active' && !busy;
+  const available = session === 'active' && !busy && !contextualScopeBusy && !commercialBusy;
+  const registrationPanel = <LiveRegistration form={form} setForm={setForm} draft={draft} creation={creation} pending={pending} canRetry={canRetry} recoveryNotice={recoveryNotice} reviewedCandidates={reviewedCandidates} disabled={!available || !!pendingOrder} onSave={saveDraft} onReload={reloadDraft} onInspect={inspectCandidate} onRecordDistinct={recordDistinct} onConfirm={startConfirmation} onCheckStatus={checkStatus} onRetry={() => pending && void perform('Retrying confirmation', (stillCurrent) => submitConfirmation(pending, stillCurrent))} onFindCreated={() => { if (!creation) return; setSearchField('customerRef'); setSearchText(creation.customerRef); setSearch(null); go('customers'); }} />;
+  const customerMatches = !!customer && customer.id === workspace?.customer?.id &&
+    (!route.customerRef || route.customerRef === workspace.customer.customerRef);
+  const accountMatches = !route.accountRef || route.accountRef === workspace?.account?.accountRef;
+  const accountRequired = screen !== 'new-subscription' && !!activeTab && !['customer', 'accounts'].includes(activeTab) && !workspace?.account;
+  const scopeReady = session === 'active' && customerMatches && accountMatches && !accountRequired && !route.invalid;
+  const scopeKey = `${workspace?.customer?.id ?? ''}:${workspace?.account?.id ?? ''}:${workspace?.contextVersion ?? -1}`;
+  const intendedAccount = accounts.find((account) => account.accountRef === route.accountRef);
+  const creationBlocked = pendingOrder || pending || pendingAccount ? 'Verify the pending CRM confirmation before starting another subscription.'
+    : session !== 'active' ? 'An active CRM demo session is required.'
+    : customer?.id !== workspace?.customer?.id || customer?.status !== 'ACTIVE' ? 'Select an active customer.'
+    : !workspace?.account ? 'Choose a billing account first.'
+    : workspace?.account?.status !== 'ACTIVE' ? 'Choose an active billing account for a new subscription.' : '';
+  const currentKnownOrder = knownOrder?.customerId === workspace?.customer?.id && knownOrder?.accountId === workspace?.account?.id ? knownOrder : workspace?.order?.accountId === workspace?.account?.id ? workspace?.order ?? null : null;
+  const pendingOrderInScope = pendingOrder?.customerId === workspace?.customer?.id && pendingOrder?.accountId === workspace?.account?.id;
+  const scopedDetail = !!(subscriptionId || orderId || invoiceId);
+
   const titles: Record<Screen, string> = {
     home: 'Customer workspace', customers: 'Find a customer', 'new-customer': 'Register a customer',
     customer: 'Customer 360', accounts: 'Billing accounts',
-    catalog: 'Product catalog',
-    matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders', resources: 'Resources', billing: 'Billing',
+    catalog: 'Product catalog', analytics: 'Evaluation analytics',
+    'new-subscription': 'New subscription', matching: 'Match plans', advisor: 'Product Advisor', quote: 'Draft quotation', subscriptions: 'Subscriptions', orders: 'Product orders', resources: 'Resources', billing: 'Billing',
   };
   const crumb: Record<Screen, string> = {
     home: 'Overview', customers: 'Customers', 'new-customer': 'Customers / New',
     customer: 'Customers / ' + (customer?.customerRef ?? 'Select a customer'),
     accounts: 'Customers / ' + (customer?.customerRef ?? 'Select a customer') + ' / Accounts',
-    catalog: 'Catalog' + (catalogRef ? ' / ' + catalogRef : ''),
-    matching: 'Catalog / Match plans', advisor: 'Catalog / Product Advisor', quote: 'Catalog / Draft quote',
+    catalog: 'Catalog' + (catalogRef ? ' / ' + catalogRef : ''), analytics: 'Analytics / Evaluation evidence',
+    'new-subscription': 'Customers / Subscriptions / New', matching: 'Catalog / Match plans', advisor: 'Catalog / Product Advisor', quote: 'Catalog / Draft quote',
     subscriptions: 'Customers / Subscriptions', orders: 'Customers / Product orders', resources: 'Resources / Inventory', billing: 'Customers / Billing',
   };
 
-  return <div className="p3-preview p3-live">
+  return <div className={`p3-preview p3-live p3-glass-theme p3-cobalt-theme${assistanceOpen ? ' ai-pane-open' : ''}`}>
     <a className="p3-skip" href="#p3-main">Skip to content</a>
     <header className="p3-header"><div className="p3-brand"><span className="p3-brand-mark" aria-hidden="true">P</span><span><strong>POC</strong><small>Telecom CRM</small></span></div>
       <button type="button" className="p3-mobile-menu" aria-expanded={menuOpen} aria-controls="p3-nav" onClick={() => setMenuOpen((open) => !open)}><Glyph name="menu" /> Menu</button>
@@ -510,26 +610,25 @@ export function TraditionalCrmLive() {
     <div className="p3-frame"><nav id="p3-nav" className={`p3-nav ${menuOpen ? 'is-open' : ''}`} aria-label="Primary navigation">
       <p className="p3-nav-caption">WORKSPACE</p>
       <button type="button" className={screen === 'home' ? 'is-active' : ''} aria-current={screen === 'home' ? 'page' : undefined} onClick={() => go('home')}><Glyph name="grid" /> Overview</button>
-      <button type="button" className={screen === 'customers' || screen === 'customer' || screen === 'new-customer' ? 'is-active' : ''} aria-current={screen === 'customers' || screen === 'customer' || screen === 'new-customer' ? 'page' : undefined} onClick={() => go('customers')}><Glyph name="person" /> Customers</button>
-      <button type="button" className={screen === 'accounts' ? 'is-active' : ''} aria-current={screen === 'accounts' ? 'page' : undefined} onClick={() => go('accounts')}><Glyph name="wallet" /> Accounts</button>
+      <button type="button" className={screen === 'customers' || !!activeTab || screen === 'new-customer' ? 'is-active' : ''} aria-current={screen === 'customers' || !!activeTab || screen === 'new-customer' ? 'page' : undefined} onClick={() => go('customers')}><Glyph name="person" /> Customers</button>
       <button type="button" className={screen === 'catalog' ? 'is-active' : ''} aria-current={screen === 'catalog' ? 'page' : undefined} onClick={() => go('catalog')}><Glyph name="grid" /> Catalog</button>
-      <button type="button" className={screen === 'matching' || screen === 'quote' ? 'is-active' : ''} aria-current={screen === 'matching' || screen === 'quote' ? 'page' : undefined} onClick={() => go('matching')}><Glyph name="spark" /> Match plans</button>
-      <button type="button" className={screen === 'advisor' ? 'is-active' : ''} aria-current={screen === 'advisor' ? 'page' : undefined} onClick={() => go('advisor')}><Glyph name="spark" /> Product Advisor</button>
-      <button type="button" className={screen === 'subscriptions' ? 'is-active' : ''} aria-current={screen === 'subscriptions' ? 'page' : undefined} onClick={() => go('subscriptions')}><Glyph name="grid" /> Subscriptions</button>
-      <button type="button" className={screen === 'orders' ? 'is-active' : ''} aria-current={screen === 'orders' ? 'page' : undefined} onClick={() => go('orders')}><Glyph name="grid" /> Orders</button>
-      <button type="button" className={screen === 'billing' ? 'is-active' : ''} aria-current={screen === 'billing' ? 'page' : undefined} onClick={() => go('billing')}><Glyph name="wallet" /> Billing</button>
       <button type="button" className={screen === 'resources' ? 'is-active' : ''} aria-current={screen === 'resources' ? 'page' : undefined} onClick={() => go('resources')}><Glyph name="grid" /> Resources</button>
-      <p className="p3-nav-caption p3-nav-caption-later">LATER MILESTONES</p>
-      <span className="p3-nav-future">Analytics</span>
+      <button type="button" className={screen === 'analytics' ? 'is-active' : ''} aria-current={screen === 'analytics' ? 'page' : undefined} onClick={() => go('analytics')}><Glyph name="grid" /> Analytics</button>
+      <p className="p3-nav-caption cws-tools-caption">PLAN TOOLS</p>
+      <button type="button" className={screen === 'matching' ? 'is-active' : ''} aria-current={screen === 'matching' ? 'page' : undefined} onClick={() => go('matching')}><Glyph name="spark" /> Match plans</button>
+      <button type="button" className={screen === 'advisor' ? 'is-active' : ''} aria-current={screen === 'advisor' ? 'page' : undefined} onClick={() => go('advisor')}><Glyph name="spark" /> Product Advisor</button>
       <div className="p3-nav-bottom"><a href="/">Open existing CRM agent <Glyph name="arrow" /></a><span>PoC 3 · CRM workspace</span></div>
     </nav><main id="p3-main" className="p3-main">
-      <div className="p3-breadcrumb">{crumb[screen]}</div>
-      <div className="p3-page-heading"><div><p className="p3-eyebrow">{screen === 'advisor' ? 'AI ASSISTED CRM' : 'TRADITIONAL CRM'}</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'advisor' ? 'AI helps capture needs; Core CRM verifies every recommendation and price.' : screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : screen === 'matching' || screen === 'quote' ? 'Deterministic plan matching and reviewed draft quotes, without model inference.' : screen === 'subscriptions' ? 'Read operational subscriptions and agreed prices without model inference.' : screen === 'orders' ? 'Review order progress, attempts and recorded fallout.' : screen === 'billing' ? 'Read finalized synthetic invoices and compare recorded charges for the selected account.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>
+      <div className="p3-breadcrumb">{activeTab ? `Customers / ${route.customerRef ?? workspace?.customer?.customerRef ?? 'Select a customer'} / ${screen === 'customer' ? 'Overview' : titles[screen]}` : crumb[screen]}</div>
+      {!activeTab && <div className="p3-page-heading"><div><p className="p3-eyebrow">{screen === 'advisor' ? 'AI ASSISTED CRM' : 'TRADITIONAL CRM'}</p><h1>{titles[screen]}</h1><p className="p3-subtitle">{screen === 'advisor' ? 'AI helps capture needs; Core CRM verifies every recommendation and price.' : screen === 'catalog' ? 'Browse published commercial definitions without model inference.' : screen === 'matching' || screen === 'quote' ? 'Deterministic plan matching and reviewed draft quotes, without model inference.' : screen === 'subscriptions' ? 'Read operational subscriptions and agreed prices without model inference.' : screen === 'orders' ? 'Review order progress, attempts and recorded fallout.' : screen === 'analytics' ? 'Measured outcomes, sample sizes and deferred findings across rules and AI workflows.' : screen === 'billing' ? 'Read finalized synthetic invoices and compare recorded charges for the selected account.' : 'Manual customer work through Core CRM, without model inference.'}</p></div>{screen === 'customers' && <button type="button" className="p3-primary" onClick={() => go('new-customer')}>New customer <Glyph name="arrow" /></button>}</div>}
       <div className="p3-preview-note" role="status"><span className="p3-note-dot" /> Synthetic PoC · {session === 'active' ? 'Demo CSR session active' : session === 'opening' ? 'Opening demo session' : session === 'expired' ? 'Demo session expired' : 'Demo session unavailable'}{busy ? ` · ${busy}…` : ''}. This is not a signed-in user identity.</div>
-      <section className="p3-context-bar" aria-label="Current workspace context"><strong>Current context</strong>
+      {!activeTab && <section className="p3-context-bar" aria-label="Current workspace context"><strong>Current context</strong>
         <span>Customer: {workspace?.customer?.customerRef ?? 'None selected'}</span>
         <span>Account: {workspace?.account?.accountRef ?? 'None selected'}</span>
-        <small>Version {workspace?.contextVersion ?? '—'}</small></section>
+        <small>Version {workspace?.contextVersion ?? '—'}</small></section>}
+      {activeTab && customerMatches && !route.invalid && customer && <CustomerWorkspaceHeader customer={customer}
+        accounts={accounts} selected={workspace?.account ?? null} more={!!accountCursor} busy={!!busy}
+        disabled={session !== 'active' || contextualScopeBusy || commercialBusy} onSelect={chooseAccount} onMore={loadMoreAccounts} onCustomer={() => go('customers')} />}
       {session !== 'active' && <section className="p3-card p3-live-alert" role="alert"><h2>CRM session {session === 'opening' ? 'opening' : 'unavailable'}</h2><p>{session === 'opening' ? 'Please wait.' : 'Customer actions are paused until a demo session is available.'}</p>{session !== 'opening' && <button type="button" className="p3-secondary" onClick={restartSession}>Start a new demo session</button>}</section>}
       {error && <div className="p3-card p3-live-alert" role="alert"><strong>{error.message}</strong>
         {error.code === 'CRM_UNAVAILABLE' && <p>Core CRM is unavailable. Customer actions are paused; retry after the service returns.</p>}
@@ -538,36 +637,80 @@ export function TraditionalCrmLive() {
         {error.code === 'STALE_DRAFT' && draft && <button type="button" className="p3-secondary" onClick={reloadDraft}>Reload draft</button>}</div>}
       {pending && screen !== 'new-customer' && <div className="p3-card p3-pending-shortcut" role="status"><strong>Registration confirmation is unverified.</strong><p>Return to registration to check the saved transaction before doing another write.</p><button type="button" className="p3-secondary" onClick={() => go('new-customer')}>Open recovery</button></div>}
       {pendingAccount && screen !== 'accounts' && <div className="p3-card p3-pending-shortcut" role="status"><strong>Account creation is unverified.</strong><p>Keep transaction {pendingAccount.transactionId} and return to Accounts for an explicit same-request retry.</p><button type="button" className="p3-secondary" onClick={() => go('accounts')}>Open account recovery</button></div>}
+      {pendingOrder && <section className="p3-card cws-order-pending" role="status" aria-label="Pending order recovery">
+        <h2>Order confirmation is unverified</h2><p>Keep this original browser session and transaction {pendingOrder.transactionId}. Check its outcome before another write.</p>
+        {!pendingOrderInScope && <p>Select the original customer and billing account to recover. Changing session does not transfer ownership.</p>}
+        <button className="p3-secondary" disabled={!available || !pendingOrderInScope}
+          onClick={() => go('quote', pendingOrder.quoteId)}>Open order recovery</button>
+      </section>}
+      {activeTab && !pendingOrder && currentKnownOrder && screen !== 'orders' && <section className="p3-card cws-order-progress" role="status">
+        <strong>{currentKnownOrder.orderRef} · Last checked: {currentKnownOrder.status}</strong>
+        <p>{currentKnownOrder.status === 'COMPLETED' ? 'Simulated fulfilment completed; refresh account subscriptions to read the inventory.' : ['HELD','FAILED'].includes(currentKnownOrder.status) ? 'Activation has not completed. Review recorded order fallout.' : 'Activation pending. Open the order for current progress; no subscription is assumed active.'}</p>
+        <button className="p3-secondary" onClick={() => go('orders', currentKnownOrder.id)}>View order progress</button>
+      </section>}
+      {activeTab && <CustomerTabs active={activeTab} disabled={!available || !customerMatches || route.invalid}
+        onTab={(tab) => go(tab)} />}
+      {route.invalid ? <section className="p3-card p3-live-alert" role="alert"><h2>Workspace page unavailable</h2>
+        <p>Open a permitted customer from search, then choose a customer tab.</p><button className="p3-secondary" onClick={() => go('customers')}>Find customer</button></section>
+        : activeTab && !scopeReady ? <section className="p3-card p3-live-alert" role="alert"><h2>{customerMatches ? 'Choose a billing account' : 'Select the customer for this workspace'}</h2>
+          <p>{customerMatches ? route.accountRef ? `This link is for ${route.accountRef}. Select that account explicitly or continue with your current selection.` : 'Choose an account in the selector above, or open Accounts to review the available accounts.' : 'Search and select the referenced customer in this demo session before opening its records.'}</p>
+          {customerMatches && activeTab === 'subscriptions' && !workspace?.account && <button className="p3-primary" disabled={!available} onClick={() => startSubscription()}>New subscription</button>}
+          {customerMatches && intendedAccount && <button className="p3-primary" disabled={!available} onClick={() => chooseAccount(intendedAccount.id)}>Use {intendedAccount.accountRef}</button>}
+          {customerMatches && accountCursor && <button className="p3-secondary" disabled={!available} onClick={loadMoreAccounts}>Load more accounts</button>}
+          <button className="p3-secondary" disabled={!available} onClick={() => go(customerMatches ? workspace?.account ? activeTab : 'accounts' : 'customers')}>{customerMatches ? workspace?.account ? 'Use current account' : 'Open accounts' : 'Find customer'}</button>
+        </section> : <div key={activeTab ? scopeKey : 'global'} id={activeTab ? 'cws-panel' : undefined}
+          role={activeTab ? 'tabpanel' : undefined} aria-labelledby={activeTab ? 'cws-tab-' + activeTab : undefined}
+          tabIndex={activeTab ? 0 : undefined} className={activeTab ? 'cws-panel' : undefined}
+          onChangeCapture={(event) => { if ((screen === 'matching' || screen === 'advisor' || screen === 'new-subscription') && (event.target instanceof HTMLInputElement || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLSelectElement)) setToolDirty(true); }}>
+          {activeTab && scopedDetail && screen === 'orders' && <button className="p3-secondary cws-back" type="button" onClick={() => go('orders')}>Back to orders</button>}
       {screen === 'home' && <LiveHome go={go} />}
       {screen === 'customers' && <LiveSearch searchField={searchField} setSearchField={setSearchField} searchText={searchText} setSearchText={setSearchText} results={search} onSearch={findCustomer} onSelect={chooseCustomer} go={go} disabled={!available || !!pending} />}
-      {screen === 'new-customer' && <LiveRegistration form={form} setForm={setForm} draft={draft} creation={creation} pending={pending} canRetry={canRetry} recoveryNotice={recoveryNotice} reviewedCandidates={reviewedCandidates} disabled={!available} onSave={saveDraft} onReload={reloadDraft} onInspect={inspectCandidate} onRecordDistinct={recordDistinct} onConfirm={startConfirmation} onCheckStatus={checkStatus} onRetry={() => pending && void perform('Retrying confirmation', (stillCurrent) => submitConfirmation(pending, stillCurrent))} onFindCreated={() => { if (!creation) return; setSearchField('customerRef'); setSearchText(creation.customerRef); setSearch(null); go('customers'); }} />}
-      {screen === 'customer' && <><LiveCustomer360 customer={customer} accounts={accounts} nextCursor={accountCursor} onMore={loadMoreAccounts} go={go} disabled={!available} />
-        {customer && <CustomerSubscriptionOverview customer={customer} accounts={accounts} active={session === 'active'} onAccount={openAccountSubscriptions} />}</>}
-      {screen === 'subscriptions' && <SubscriptionBrowser workspace={workspace} active={session === 'active'} onAccounts={() => go('accounts')} />}
-      {screen === 'resources' && <ResourceBrowser active={session === 'active'} onExpired={expireSession} />}
+      {screen === 'new-customer' && registrationPanel}
+      {screen === 'customer' && <LiveCustomer360 customer={customer} accounts={accounts} nextCursor={accountCursor} onMore={loadMoreAccounts} go={go} disabled={!available} />}
+      {screen === 'subscriptions' && <SubscriptionBrowser workspace={workspace} active={session === 'active'} selectedId={subscriptionId} onOpen={(id) => go('subscriptions', id ?? undefined)} onAccounts={() => go('accounts')} onExpired={expireSession} onNew={() => startSubscription()} creationBlocked={creationBlocked} refreshKey={inventoryRevision} />}
+      {screen === 'new-subscription' && workspace && <NewSubscriptionJourney workspace={workspace} active={session === 'active'}
+        blocked={creationBlocked} candidate={subscriptionCandidate} onQuote={quoteSaved} onResume={id => go('quote', id, true)}
+        onCancel={() => { returnSubscriptionFocus.current = true; go('subscriptions'); }} onAccounts={() => go('accounts')}
+        onExpired={expireSession} guard={requestNavigation} onBusy={setCommercialBusy} />}
+      {screen === 'subscriptions' && workspace?.quote && !pendingOrder && <section className="p3-card cws-resume-quote">
+        <h3>Saved draft quote {workspace.quote.quoteRef}</h3><p>A draft does not activate a subscription. Reopen it to review expiry and explicitly confirm an order.</p>
+        <button className="p3-secondary" disabled={!available || !!creationBlocked} onClick={() => go('quote', workspace.quote!.id)}>Resume saved quote review</button></section>}
+      {screen === 'resources'  && <ResourceBrowser active={session === 'active'} onExpired={expireSession} />}
+      {screen === 'analytics' && <AnalyticsDashboard active={session === 'active'} onExpired={expireSession} />}
       {screen === 'billing' && <><BillingInvoiceWorkspace workspace={workspace} active={session === 'active'}
         invoiceId={invoiceId} onInvoice={(id) => go('billing', id ?? undefined)} onAccounts={() => go('accounts')}
         onExpired={expireSession} /><BillingAnalysisPanel workspace={workspace} active={session === 'active'}
         onExpired={expireSession} /></>}
       {screen === 'accounts' && <LiveAccounts customer={customer} accounts={accounts} nextCursor={accountCursor}
         onMore={loadMoreAccounts} onSelect={chooseAccount} selectedAccountId={workspace?.account?.id ?? null}
-        go={go} disabled={!available || !!pending} type={accountType}
-        onType={(next) => { setAccountType(next); setAccountReviewed(false); }} reviewed={accountReviewed}
-        onReview={() => setAccountReviewed(true)} onCreate={createAccount} pending={pendingAccount}
+        go={go} disabled={!available || !!pending || !!pendingOrder} type={accountType}
+        onType={(next) => { setAccountType(next); setAccountReviewed(false); setAccountDirty(true); }} reviewed={accountReviewed}
+        onReview={() => { setAccountReviewed(true); setAccountDirty(true); }} onCreate={createAccount} pending={pendingAccount}
         onRetry={retryAccount} creation={accountCreation} recoveryNotice={accountRecoveryNotice} />}
       {screen === 'catalog' && <CatalogBrowser selectedRef={catalogRef} onOpen={(ref) => go('catalog', ref)}
         onBack={() => go('catalog')} active={session === 'active'} onExpired={expireSession} />}
-      {screen === 'matching' && <CommercialWorkspace workspace={workspace} active={session === 'active'}
-        quoteId={null} onQuote={(saved: Quote) => {
-          void getWorkspace().then(syncWorkspace).catch(() => {}); go('quote', saved.id);
-        }} onSelectCustomer={() => go('customers')} onExpired={expireSession} />}
+      {screen === 'matching' && <CommercialWorkspace workspace={workspace} active={session === 'active' && !pendingOrder && !pending && !pendingAccount}
+        quoteId={null} onQuote={quoteSaved} onBusy={setCommercialBusy} onSelectCustomer={() => go('customers')} onExpired={expireSession} />}
       {(screen === 'quote' || screen === 'orders') && <OrderWorkspace workspace={workspace} active={session === 'active'}
         quoteId={screen === 'quote' ? quoteId : null} orderId={screen === 'orders' ? orderId : null}
-        onOrder={(id) => { void getWorkspace().then(syncWorkspace).catch(() => {}); go('orders', id); }}
+        onOrder={orderVerified} onDetail={setKnownOrder} onSubscriptions={openSubscriptions} onBusy={setCommercialBusy} writesBlocked={!!pending || !!pendingAccount}
         onAccounts={() => go('accounts')} onExpired={expireSession} />}
-      {screen === 'advisor' && <AdvisorWizard workspace={workspace} active={session === 'active'}
-        onQuote={(saved: Quote) => { void getWorkspace().then(syncWorkspace).catch(() => {}); go('quote', saved.id); }}
+      {screen === 'advisor' && <AdvisorWizard workspace={workspace} active={session === 'active' && !pendingOrder && !pending && !pendingAccount}
+        onQuote={quoteSaved} onBusy={setCommercialBusy}
         onSelectCustomer={() => go('customers')} onManual={() => go('matching')} onExpired={expireSession} />}
+      </div>}
+      <AssistanceDrawer open={assistanceOpen} onOpenChange={setAssistanceOpen}>
+      <ContextualAssistant visible={assistanceOpen} workspace={workspace} active={session === 'active'} scopeLocked={!!pending || !!pendingAccount || !!readPendingOrder() || !!busy || commercialBusy}
+        guard={requestNavigation} onWorkspace={acceptContextualWorkspace} onExpired={expireSession} onScopeBusy={setContextualScopeBusy}
+        onSubscription={startSubscription}
+        onOpenCustomer={openContextualCustomer}
+        onDraft={(next) => { if(pending)return;setDraft(next);setForm(fromDraft(next));setReviewedCandidates({});setCreation(null);setRegistrationInAssistant(true); }}
+        onOpenRegistration={() => requestNavigation(() => setRegistrationInAssistant(true))}
+        onCloseRegistration={() => requestNavigation(() => setRegistrationInAssistant(false))}
+        registrationComplete={registrationInAssistant && !!creation}
+        registrationPanel={registrationInAssistant && screen !== 'new-customer' ? registrationPanel : null} />
+      </AssistanceDrawer>
+      <details className="p3-legacy-assistant" hidden inert><summary>Existing customer search and registration assistant</summary>
       <section className="p3-card p3-context-assistant" aria-labelledby="p3-assistant-heading"><div className="p3-card-head"><div>
         <p className="p3-eyebrow">OPTIONAL AI ASSISTANCE</p><h2 id="p3-assistant-heading">Contextual assistant</h2>
         <p>Uses this demo session's selected customer. Manual CRM actions remain available without the model.</p></div></div>
@@ -583,14 +726,20 @@ export function TraditionalCrmLive() {
             <div key={item.id}><span>{item.fullName} · {item.customerRef} · {item.mobileMasked}</span>
               <button type="button" className="p3-text-action" disabled={!available} onClick={() => chooseCustomer(item.id)}>Select</button></div>)}
           {assistantSearch.hasMore && <p>More customers matched. Refine your search.</p>}</div>}
-      </section>
+      </section></details>
+      <dialog ref={leaveDialog} className="cws-leave-dialog" aria-labelledby="cws-leave-title"
+        onCancel={() => setNavigationRequest(null)}>
+        <h2 id="cws-leave-title">Leave unsaved changes?</h2><p>Your local form changes will be discarded. Saved records and transaction references are kept.</p>
+        <div className="p3-live-actions"><button type="button" className="p3-secondary" onClick={() => setNavigationRequest(null)}>Stay here</button>
+          <button type="button" className="p3-primary" onClick={() => { const action = navigationRequest?.action; discardLocalChanges(); setNavigationRequest(null); action?.(); }}>Discard and continue</button></div>
+      </dialog>
       <footer className="p3-footer">Synthetic PoC environment <span>•</span> Customer data is loaded from Core CRM on manual screens</footer>
     </main></div>
   </div>;
 }
 
 function LiveHome({ go }: { go: (screen: Screen) => void }) {
-  return <div className="p3-content-grid"><div className="p3-content-primary"><section className="p3-hero"><div><p className="p3-eyebrow">CUSTOMER WORKSPACE</p><h2>Start with the customer.</h2><p>Search, review and register through the traditional CRM path. The model is not involved.</p><button type="button" className="p3-hero-action" onClick={() => go('customers')}>Find a customer <Glyph name="arrow" /></button></div><div className="p3-hero-art" aria-hidden="true"><div className="p3-hero-orbit one"/><div className="p3-hero-orbit two"/><div className="p3-hero-orbit three"/><span>360°</span></div></section><div className="p3-section-heading"><h2>Quick tasks</h2><span>Manual workspace</span></div><div className="p3-quick-grid"><button type="button" className="p3-task-card" onClick={() => go('customers')}><span className="p3-task-icon"><Glyph name="search" /></span><strong>Find customer</strong><small>Search and select an existing record</small><Glyph name="arrow" /></button><button type="button" className="p3-task-card" onClick={() => go('new-customer')}><span className="p3-task-icon"><Glyph name="person" /></span><strong>Register customer</strong><small>Review details and confirm explicitly</small><Glyph name="arrow" /></button></div></div><aside className="p3-aside"><div className="p3-side-card"><div className="p3-side-icon"><Glyph name="spark" /></div><p className="p3-eyebrow">ASSISTANCE</p><h2>AI when you need it.</h2><p>Manual CRM operations here never call Ollama. The original agent remains available separately.</p><a href="/">Open CRM agent <Glyph name="arrow" /></a></div></aside></div>;
+  return <div className="p3-home-content"><div className="p3-content-primary"><section className="p3-hero"><div><p className="p3-eyebrow">CUSTOMER WORKSPACE</p><h2>Start with the customer.</h2><p>Search, review and register through the traditional CRM path. The model is not involved.</p><button type="button" className="p3-hero-action" onClick={() => go('customers')}>Find a customer <Glyph name="arrow" /></button></div><div className="p3-hero-art" aria-hidden="true"><div className="p3-hero-orbit one"/><div className="p3-hero-orbit two"/><div className="p3-hero-orbit three"/><span>360°</span></div></section><div className="p3-section-heading"><h2>Quick tasks</h2><span>Manual workspace</span></div><div className="p3-quick-grid"><button type="button" className="p3-task-card" onClick={() => go('customers')}><span className="p3-task-icon"><Glyph name="search" /></span><strong>Find customer</strong><small>Search and select an existing record</small><Glyph name="arrow" /></button><button type="button" className="p3-task-card" onClick={() => go('new-customer')}><span className="p3-task-icon"><Glyph name="person" /></span><strong>Register customer</strong><small>Review details and confirm explicitly</small><Glyph name="arrow" /></button></div></div></div>;
 }
 
 function LiveSearch({ searchField, setSearchField, searchText, setSearchText, results, onSearch, onSelect, go, disabled }: {
@@ -607,7 +756,20 @@ function LiveCustomer360({ customer, accounts, nextCursor, onMore, go, disabled 
 }) {
   if (!customer) return <section className="p3-card p3-live-alert"><h2>Select a customer first</h2><p>Search again to load a permitted customer record. A direct link cannot bypass the current demo session's selection.</p><button type="button" className="p3-secondary" onClick={() => go('customers')}>Find customer</button></section>;
   const defaultAccount = accounts.find((item) => item.isDefault);
-  return <div className="p3-content-grid"><div className="p3-content-primary"><section className="p3-card p3-customer-overview"><div className="p3-customer-title"><span className="p3-customer-initials large">{initials(customer.fullName)}</span><div><p className="p3-eyebrow">{customer.customerRef}</p><h2>{customer.fullName}</h2><span className="p3-status">{customer.status}</span></div></div><div className="p3-detail-grid"><div><small>Mobile</small><strong>{customer.mobileMasked}</strong></div><div><small>Email</small><strong>{customer.email || '—'}</strong></div><div><small>Primary address</small><strong>{customer.address ? [customer.address.line1, customer.address.city, customer.address.region, customer.address.countryCode].filter(Boolean).join(', ') : '—'}</strong></div></div></section><div className="p3-section-heading"><h2>Billing accounts</h2><button type="button" className="p3-text-action" onClick={() => go('accounts')}>Manage accounts <Glyph name="arrow" /></button></div><section className="p3-card p3-account-list" aria-label="Customer billing accounts">{accounts.length ? accounts.map((account) => <div className="p3-account-row" key={account.id}><span className="p3-account-icon"><Glyph name="wallet" /></span><div><strong>{account.accountRef}</strong><small>{account.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · {account.status.toLowerCase()}</small></div>{account.isDefault && <span className="p3-default-badge">Default</span>}</div>) : <p className="p3-live-empty">No billing accounts are recorded for this customer.</p>}{nextCursor && <button type="button" className="p3-secondary p3-more" disabled={disabled} onClick={onMore}>Load more accounts</button>}</section><div className="p3-summary-grid"><div><small>Subscriptions</small><strong>↘</strong><span>See account records below</span></div><div><small>Orders</small><strong>—</strong><span>Not available yet</span></div><div><small>Bill summary</small><strong>—</strong><span>Not loaded here</span></div></div><section className="p3-card p3-empty-section"><div><h2>Orders</h2><p>Order records will appear in a later milestone. Subscription records below come only from operational product inventory.</p></div><span>Later milestone</span></section></div><aside className="p3-aside"><div className="p3-side-card p3-side-quiet"><p className="p3-eyebrow">DEFAULT ACCOUNT</p><h2>{defaultAccount?.accountRef ?? customer.defaultBillingAccount?.accountRef ?? 'None'}</h2><p>{defaultAccount ? `${defaultAccount.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · ${defaultAccount.status}` : 'Account details unavailable'}</p></div></aside></div>;
+  return <div className="p3-content-grid"><section className="p3-card cws-overview" aria-label="Customer overview">
+    <p className="p3-eyebrow">CUSTOMER DETAILS</p><h2>Contact and account overview</h2>
+    <div className="p3-detail-grid"><div><small>Mobile</small><strong>{customer.mobileMasked}</strong></div>
+      <div><small>Email</small><strong>{customer.email || 'Not recorded'}</strong></div>
+      <div><small>Primary address</small><strong>{customer.address ? [customer.address.line1, customer.address.city, customer.address.region, customer.address.countryCode].filter(Boolean).join(', ') : 'Not recorded'}</strong></div>
+      <div><small>Default account</small><strong>{defaultAccount?.accountRef ?? customer.defaultBillingAccount?.accountRef ?? 'None'}</strong></div>
+      <div><small>Billing accounts shown</small><strong>{accounts.length}{nextCursor ? '+' : ''}</strong></div></div>
+    <button type="button" className="p3-text-action" onClick={() => go('accounts')}>Manage accounts →</button>
+    {nextCursor && <button className="p3-secondary" disabled={disabled} onClick={onMore}>Load more accounts</button>}
+  </section><aside className="p3-aside"><section className="p3-side-card p3-side-quiet"><h2>Continue customer work</h2>
+    <button type="button" className="p3-text-action" onClick={() => go('subscriptions')}>View subscriptions →</button>
+    <button type="button" className="p3-text-action" onClick={() => go('orders')}>View orders →</button>
+    <button type="button" className="p3-text-action" onClick={() => go('billing')}>View billing →</button>
+  </section></aside></div>;
 }
 
 function LiveAccounts({ customer, accounts, nextCursor, onMore, onSelect, selectedAccountId, go, disabled, type, onType, reviewed,
@@ -639,9 +801,6 @@ function LiveAccounts({ customer, accounts, nextCursor, onMore, onSelect, select
       <h2>Billing account created</h2><p>{creation.account.accountRef} · {creation.account.type === 'POSTPAID' ? 'Postpaid' : 'Prepaid'} · Non-default</p>
       <p className="p3-account-transaction">Transaction {creation.transactionId}</p>
       {recoveryNotice && <p className="p3-recovery-notice">{recoveryNotice}</p>}</section>}
-    <section className="p3-card"><div className="p3-card-head"><div><p className="p3-eyebrow">SELECTED CUSTOMER</p>
-      <h2>{customer.fullName}</h2><p>{customer.customerRef} · {customer.status}</p></div>
-      <button type="button" className="p3-text-action" onClick={() => go('customer')}>Customer 360 <Glyph name="arrow" /></button></div></section>
     <section className="p3-card p3-account-list" aria-label="Selected customer billing accounts">
       <div className="p3-card-head p3-account-list-heading"><div><h2>Current billing accounts</h2><p>{nextCursor ? `${accounts.length}+` : accounts.length} shown</p></div></div>
       {accounts.length ? accounts.map((account) => <div className="p3-account-row" key={account.id}>

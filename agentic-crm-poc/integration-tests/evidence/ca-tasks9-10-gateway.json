@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "httpAssertions": 164,
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_TOOL_SELECTION_NOT_LIVE_MODEL_QUALITY",
+  "cases": [
+    "signed full comparison",
+    "provisional bounded AI and exact reconciliation",
+    "recorded category dispute",
+    "hypothetical arithmetic",
+    "ambiguous issue and explicit unsupported-pair choice",
+    "zero delta offsetting evidence",
+    "unchanged dispute remains open",
+    "negative delta",
+    "evidence gaps",
+    "multiple orders/explicit choice",
+    "real HELD historical SIM fallout",
+    "rules and validated AI diagnosis",
+    "completed order no blocker",
+    "unknown/foreign order not substituted",
+    "no business retry"
+  ]
+}

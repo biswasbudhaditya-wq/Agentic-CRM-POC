@@ -1,0 +1,34 @@
+{
+  "id": "c0d98328-11ce-46de-afb2-389e77ab272b",
+  "status": "PASS",
+  "sourceFreezeVerified": true,
+  "changed": [],
+  "sources": {
+    "chatbot-ui/src/customerWorkspace.css": "d72cbfbfbfab82e46af03e0a1fbf8660efee6cff7aabe040e7dbd4543fe8e359",
+    "chatbot-ui/src/TraditionalCrmLive.tsx": "579f690a0ec07a490973e32a6691021cc61e11b52dc4355b38f17c3ef7bb2de1",
+    "chatbot-ui/src/CustomerWorkspace.tsx": "5e03bcd974bb64d99eb8c334f0ad4c2f63ae70c0807fe59a1ddbb1287f3acd3d",
+    "integration-tests/customer-workspace-browser.mjs": "bdf5c603780c2ee4a954b3c2875a10b379bfa87734063b5964eb5a96d27b0d00",
+    "integration-tests/voice-browser.mjs": "b69cbaf09492e0e68e57c82fe1fb193eea728af6479b8740d163e4ad611989a6",
+    "integration-tests/voice-gateway.mjs": "7533a8cd996738e142637bfa2c107e3dade4d13c6b0848e7e80b13821ca0e5aa",
+    "integration-tests/run-m4.mjs": "8157200d61bdad96e863c74b1cc68b0e5ea545aa0c7d2aee361e9dd2f1a7bf47",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "e7c0c55bda223b2403371fb319bbdb0217b7ffe3d0f4e2cc03c74308f2941090"
+  },
+  "suites": [
+    {
+      "mode": "--poc3-customer-workspace",
+      "status": "PASS",
+      "startedAt": "2026-12-17T17:18:25.474Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T17:18:36.787Z"
+    },
+    {
+      "mode": "--poc3-voice",
+      "status": "PASS",
+      "startedAt": "2026-12-17T17:18:36.788Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T17:19:30.026Z"
+    }
+  ],
+  "humanAcceptance": "PENDING",
+  "servicesRestarted": false
+}

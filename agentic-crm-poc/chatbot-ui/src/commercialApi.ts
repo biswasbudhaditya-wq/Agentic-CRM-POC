@@ -17,6 +17,18 @@ export type PriceComponent = { lineKey: string; componentKey: string; chargeCode
 export type Price = { currency: 'INR'; recurringPeriod: 'MONTH' | '30_DAYS'; recurringTotal: string;
   oneTimeTotal: string; firstPeriodTotal: string; catalogRevision: string;
   configurationDigest: string; components: PriceComponent[] };
+/** Compare every displayed amount and component, independent of JSON property order. */
+export function samePrice(a: Price, b: Price): boolean {
+  return a.currency === b.currency && a.recurringPeriod === b.recurringPeriod &&
+    a.recurringTotal === b.recurringTotal && a.oneTimeTotal === b.oneTimeTotal && a.firstPeriodTotal === b.firstPeriodTotal &&
+    a.catalogRevision === b.catalogRevision && a.configurationDigest === b.configurationDigest &&
+    a.components.length === b.components.length && a.components.every((item, index) => {
+      const other = b.components[index];
+      return item.lineKey === other.lineKey && item.componentKey === other.componentKey && item.chargeCode === other.chargeCode &&
+        item.kind === other.kind && item.netAmount === other.netAmount && item.taxAmount === other.taxAmount &&
+        item.grossAmount === other.grossAmount && item.period === other.period;
+    });
+}
 export type Candidate = { candidateRef: string; rank: number; configuration: Configuration;
   price: Price; verifiedBenefits: string[]; unmetPreferences: string[]; label: string };
 export type MatchResult = { status: 'MATCHED' | 'NO_MATCH' | 'NEEDS_CLARIFICATION' | 'LIMIT_REACHED';

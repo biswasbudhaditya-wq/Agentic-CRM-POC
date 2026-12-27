@@ -1,0 +1,19 @@
+{
+  "result": "PASS",
+  "mode": "MEASURED",
+  "runtimeExceptions": [],
+  "cases": [
+    "measured groups",
+    "provisional quality",
+    "missing human metrics",
+    "390px internal table scrolling",
+    "keyboard trace and focus return",
+    "filtering",
+    "pagination",
+    "stale response",
+    "full filtered downloads",
+    "unverified batch",
+    "archive failure/retry",
+    "session expiry"
+  ]
+}

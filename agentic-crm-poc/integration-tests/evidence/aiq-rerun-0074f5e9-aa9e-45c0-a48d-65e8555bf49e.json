@@ -1,0 +1,31 @@
+{
+  "id": "0074f5e9-aa9e-45c0-a48d-65e8555bf49e",
+  "sources": {
+    "integration-tests/contextual-investigations-gateway.mjs": "dce91cb6658547481213d5c7164e4b654804652c7d9d1b67bfdb38863f36a306",
+    "integration-tests/contextual-investigations-browser.mjs": "c48d3e0cd43df11447e3b044c03d70b2efc3da2d1748201e5a6bdd8cb9a188fc",
+    "integration-tests/poc2-m4-intake.mjs": "953b0c4b85529c50f53a1b4afaaae729417ad974043a569f5aa52478eb421b62",
+    "integration-tests/run-m4.mjs": "65f057d16b34a6280e5bab18da05aba369d18b6b32624bc07d016d6fda7006ae",
+    "ai-agent/agent/billing_investigation.py": "2bb252f0fccd9ba8815c99812640fb6831cc3279bcebc6f0745952328a91796f",
+    "ai-agent/agent/ollama_client.py": "8a1c6334e784b1acff0d8861b784900a1ee058933df4cd2a2f12b81763252d57",
+    "ai-agent/agent/contextual_investigations.py": "9fabaecac63ddf29f85002231346d3c2ae651966f21f6af4ff7dc0419b5a751f"
+  },
+  "sourceFreezeVerified": true,
+  "changed": [],
+  "suites": [
+    {
+      "mode": "--poc3-contextual-investigations",
+      "status": "PASS",
+      "startedAt": "2026-12-17T10:11:43.736Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T10:12:04.933Z"
+    },
+    {
+      "mode": "--poc2-m4-intake",
+      "status": "PASS",
+      "startedAt": "2026-12-17T10:12:04.933Z",
+      "exitCode": 0,
+      "completedAt": "2026-12-17T10:12:07.357Z"
+    }
+  ],
+  "status": "PASS"
+}

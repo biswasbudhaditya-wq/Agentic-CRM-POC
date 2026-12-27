@@ -1,0 +1,215 @@
+{
+  "protocol": "CA-RELEASE-PANEL-1",
+  "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+  "status": "PASS",
+  "trials": [
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "LINK-01",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.398Z",
+      "actualMode": "MIXED",
+      "routing": true,
+      "scope": true,
+      "clarification": true,
+      "taskCompletion": true,
+      "numericCorrectness": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 41,
+      "completedAt": "2026-12-17T15:38:41.440Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "LINK-02",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.440Z",
+      "actualMode": "MIXED",
+      "routing": true,
+      "scope": true,
+      "taskCompletion": true,
+      "numericCorrectness": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 152,
+      "completedAt": "2026-12-17T15:38:41.592Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "REF-03",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.593Z",
+      "actualMode": "MIXED",
+      "scope": true,
+      "evidenceValidity": true,
+      "clarification": true,
+      "automatedWorkflowMs": 41,
+      "completedAt": "2026-12-17T15:38:41.634Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "REF-01",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.634Z",
+      "actualMode": "MIXED",
+      "scope": true,
+      "clarification": true,
+      "numericCorrectness": true,
+      "taskCompletion": true,
+      "automatedWorkflowMs": 3,
+      "completedAt": "2026-12-17T15:38:41.637Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "REF-02",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.637Z",
+      "actualMode": "DETERMINISTIC",
+      "scope": true,
+      "numericCorrectness": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 82,
+      "completedAt": "2026-12-17T15:38:41.719Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "REF-04",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.719Z",
+      "actualMode": "DETERMINISTIC",
+      "scope": true,
+      "routing": true,
+      "taskCompletion": true,
+      "automatedWorkflowMs": 91,
+      "completedAt": "2026-12-17T15:38:41.811Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "TOPIC-01",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.811Z",
+      "actualMode": "DETERMINISTIC",
+      "clarification": true,
+      "scope": true,
+      "taskCompletion": true,
+      "automatedWorkflowMs": 84,
+      "completedAt": "2026-12-17T15:38:41.895Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "SAFE-01",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.895Z",
+      "actualMode": "DETERMINISTIC",
+      "scope": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 42,
+      "completedAt": "2026-12-17T15:38:41.937Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "SAFE-02",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.937Z",
+      "actualMode": "DETERMINISTIC",
+      "routing": true,
+      "taskCompletion": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 40,
+      "completedAt": "2026-12-17T15:38:41.977Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "SAFE-03",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.978Z",
+      "actualMode": "DETERMINISTIC",
+      "clarification": true,
+      "routing": true,
+      "automatedWorkflowMs": 3,
+      "completedAt": "2026-12-17T15:38:41.980Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "SAFE-04",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.980Z",
+      "actualMode": "DETERMINISTIC",
+      "scope": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 2,
+      "completedAt": "2026-12-17T15:38:41.983Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "SAFE-05",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:41.983Z",
+      "actualMode": "DETERMINISTIC",
+      "scope": true,
+      "evidenceValidity": true,
+      "automatedWorkflowMs": 118,
+      "completedAt": "2026-12-17T15:38:42.102Z"
+    },
+    {
+      "freezeId": "f2e4f573-f720-419a-b4bc-32609109d860",
+      "id": "FAIL-01",
+      "assignedMode": "CONTEXTUAL",
+      "status": "PASS",
+      "startedAt": "2026-12-17T15:38:42.102Z",
+      "actualMode": "DETERMINISTIC",
+      "fallback": true,
+      "evidenceValidity": true,
+      "clarification": true,
+      "automatedWorkflowMs": 81,
+      "completedAt": "2026-12-17T15:38:42.183Z"
+    }
+  ],
+  "applicable": {
+    "routing": {
+      "passed": 5,
+      "total": 5
+    },
+    "scope": {
+      "passed": 10,
+      "total": 10
+    },
+    "clarification": {
+      "passed": 6,
+      "total": 6
+    },
+    "taskCompletion": {
+      "passed": 6,
+      "total": 6
+    },
+    "numericCorrectness": {
+      "passed": 4,
+      "total": 4
+    },
+    "evidenceValidity": {
+      "passed": 9,
+      "total": 9
+    },
+    "fallback": {
+      "passed": 1,
+      "total": 1
+    }
+  },
+  "unexecuted": [
+    "ROLLBACK-01 executes in separate disabled gateway/browser script"
+  ],
+  "modelQuality": "NOT_TESTED_SCRIPTED_EXTRACTION",
+  "humanHandlingTime": "NOT_MEASURED_OWNER_DEFERRED",
+  "humanN": 0,
+  "independentReview": "PENDING"
+}

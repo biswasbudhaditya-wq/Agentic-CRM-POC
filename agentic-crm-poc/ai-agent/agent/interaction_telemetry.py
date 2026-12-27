@@ -8,6 +8,12 @@ LOGGER = logging.getLogger("uvicorn.error.crm_interactions")
 
 
 def classify(path: str) -> tuple[str, str] | None:
+    if path.startswith("/api/voice/"):
+        return "voice_input", "TRANSCRIPTION"
+    if path.startswith("/api/contextual-assistance/"):
+        return "contextual_assistance", "DETERMINISTIC"
+    if path == "/api/evaluations" or path.startswith("/api/evaluations/"):
+        return "evaluation_read", "MANUAL"
     if path == "/api/session":
         return "session", "SYSTEM"
     if path == "/api/chat":

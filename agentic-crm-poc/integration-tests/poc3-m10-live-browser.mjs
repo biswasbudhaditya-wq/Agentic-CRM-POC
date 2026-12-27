@@ -84,9 +84,12 @@ try {
   assert.match(quote, /^[0-9a-f-]{36}$/);
   console.log('Quote:', quote);
   await send('Page.navigate', { url: origin + '/poc3/quotes/' + quote });
+  await until(`!!document.querySelector('.cws-order-approval input')`, 'exact quote acknowledgment');
+  assert.equal(await evaluate(`document.querySelector('.p3-order-review button.p3-primary').disabled`),true);
+  await evaluate(`document.querySelector('.cws-order-approval input').click()`);
   await until(`document.querySelector('.p3-order-review button.p3-primary')?.disabled === false`, 'reviewed quote');
   await evaluate(`document.querySelector('.p3-order-review button.p3-primary').click()`);
-  await until(`location.pathname.startsWith('/poc3/orders/')`, 'order route', 400);
+  await until(`location.pathname.includes('/orders/')`, 'order route', 400);
     orderId = await evaluate(`location.pathname.split('/').pop()`);
   } else {
     await evaluate(`(async()=>{

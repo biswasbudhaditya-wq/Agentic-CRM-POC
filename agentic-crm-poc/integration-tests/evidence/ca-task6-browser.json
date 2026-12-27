@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_EXTRACTION_ONLY",
+  "cases": [
+    "actual customer and account facts",
+    "actual scoped subscription list/detail",
+    "hard duplicate blocks confirm",
+    "active draft explicit conflict",
+    "possible duplicate candidate review",
+    "same existing trusted confirmation UI",
+    "lost success response",
+    "original transaction recovery without second submit",
+    "pending recovery keys preserved",
+    "desktop/390px overflow",
+    "explicit close"
+  ],
+  "confirmedCustomers": 1,
+  "confirmationPosts": 1,
+  "runtimeExceptions": []
+}

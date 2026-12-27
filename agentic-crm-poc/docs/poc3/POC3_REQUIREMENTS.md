@@ -63,3 +63,53 @@ Sales: single/multiple lines, budget/allowance trade-offs, add-on compatibility,
 
 ## 6. M0 decisions and traceability
 Physical schema, default-account migration details, prepaid price period, family bundle mechanics, exact API versions, quote expiry, reservation cleanup, task claim lease/restart semantics, AI budgets, scoring protocol and defect disposition require explicit detailed-design approval. See [architecture](POC3_ARCHITECTURE.md), [ADRs](POC3_ARCHITECTURE_DECISIONS.md), [TMF alignment](POC3_TMF_ALIGNMENT.md). No code authorization implied.
+
+## Contextual assistance enhancement — tasks 1–2, 17 December 2026
+
+The owner authorized design/contracts and a standalone existing-model experiment, not runtime integration. CA-R01–CA-R08 in [the contextual design](P3_CONTEXTUAL_ASSISTANCE_DESIGN.md) define retained customer workflows, inline product/invoice/billing/order assistance, task continuity and safeguards. [The task plan](P3_CONTEXTUAL_ASSISTANCE_IMPLEMENTATION_PLAN.md) owns tasks 1–14 and direct/edge IDs. Voice is parked. These additive requirements do not waive existing identity/needs/trusted-action approvals or deferred defects; owner layout acceptance and model-quality disposition remain required.
+
+### Contextual scope foundation delivered — tasks 3–5
+
+The owner authorized the controller, resolver and common panel. [Verification](P3_CONTEXTUAL_ASSISTANCE_TASKS_3_5_VERIFICATION.md) records bounded deterministic scope preparation without promoting the failed experimental classifier. CA-R06–R08 have foundation implementation; CA-R01–R05 domain answers retain tasks 6–10. Voice remains parked. Scope preparation is not business-task completion.
+
+### Contextual task 6 customer capability delivered
+
+CA-R01 and scoped customer/inventory portions of CA-R06–R08 now include actual facts, explicit identity choices and the existing registration lifecycle in the common presentation. [Verification](P3_CONTEXTUAL_ASSISTANCE_TASK_6_VERIFICATION.md) records deterministic reads, isolated existing-model draft preparation, duplicate/trusted gates and recovery. CA-R02–R05 product/invoice/billing/order inline answers retain later tasks; historical quality failures and deferred findings are unchanged.
+
+
+## Contextual assistance tasks 7–8 — 17 December 2026
+
+CA-R02/CA-R03 now integrate general catalog facts, scoped finalized invoice reads and conversational product needs/matching in the common panel. Explicit complete-needs review establishes gross budget/minimum-data meaning; no quote/order action is inferred. Unsupported payment/amount-due/tax-split facts remain limitations. Existing failed model/legacy quality gates remain unchanged.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_7_8_VERIFICATION.md) · [CA-CONTRACT-4](contextual-assistance-v4.openapi.json).
+
+
+## Contextual assistance tasks 9–10 — 17 December 2026
+
+CA-R04/CA-R05 now integrate deliberate billing objectives and scoped read-only order status/fallout in the common panel. Unchanged totals do not close disputes; latest-pair limitations, missing evidence and provisional legacy AI remain explicit. No business recovery/submission action is added. SUB-ENTRY-01/02 are owner-requested follow-on delivery, not completed by these reads.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_9_10_VERIFICATION.md) · [CA-CONTRACT-5](contextual-assistance-v5.openapi.json).
+
+
+## Contextual assistance tasks 11–14 — 17 December 2026
+
+CA-R06–R08 now have versioned follow-ups, explicit topics/history and at most two read/advisory steps, preserving prior results and partial/unsupported outcomes. No bill amount becomes a product budget. No registration/quote/order trusted action can be replayed by a general reference. Human usability/review and owner acceptance remain deferred; live-model subset quality failed and is not labelled accepted.
+
+[Verification/handoff and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_11_14_VERIFICATION.md) · [Trial/review protocol](P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md) · [CA-CONTRACT-6](contextual-assistance-v6.openapi.json).
+
+## Owner-authorized voice input experiment — VOI-01–08
+
+17 December2026: owner explicitly resumed/authorized the previously approved local voice approach. Separate from M15; no change to business-authority ADRs. [Design](../voice/VOICE_INPUT_DESIGN.md), [verification/failed quality gate](../voice/VOICE_INPUT_VERIFICATION.md).
+
+| ID | Requirement / delivered candidate boundary |
+|---|---|
+| VOI-01 | Explicit English CSR dictation in Contextual Assistance alongside editable keyboard input; no listening on page load. |
+| VOI-02 | At most30seconds; visible timer, Stop/Cancel, microphone release, permission/device/unsupported-browser fallback. |
+| VOI-03 | Local pinned ASR only; no audio sent to a cloud, CRM credentials/tools or database given to recognizer. |
+| VOI-04 | Editable transcript review; explicit Use/Append/Replace/Discard; preserve typed text; no silent truncation beyond combined4000characters. |
+| VOI-05 | Existing Ask remains separate; no speech-triggered read, draft save, scope selection, quote/order confirmation, activation or recovery. |
+| VOI-06 | Bind to session/composer/workspace version; revalidate before recognition/publication and insertion; cancel on context/expiry/navigation; bounded inference/concurrency and private transient cleanup. |
+| VOI-07 | Default disabled experimental capability; typed CRM works when disabled/unconfigured; no new Core migration, Gemma change or automatic runtime model download. |
+| VOI-08 | Preserve synthetic ASR failures, separate real-speaker/human acceptance gates and machine latency from actual CSR handling time. |
+
+Read-aloud, call recording, continuous conversation, additional languages and standalone composer reuse are later scope decisions. The stale-advisory issue remains parked under the owner's instruction.

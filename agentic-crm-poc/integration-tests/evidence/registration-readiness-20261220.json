@@ -1,0 +1,17 @@
+{
+  "date": "2026-12-20",
+  "scope": "Registration readiness correction; real local model and fake CRM probes",
+  "agentTests": {"passed": 320, "newReadinessTests": 14},
+  "navigationTests": {"passed": 10},
+  "frontendBuild": "PASS",
+  "contract": "CA-CONTRACT-8",
+  "request": "Register a new customer named Lionel Messi.",
+  "probes": [
+    {"modelInitiallyLoaded": false, "elapsedMs": 11184.32, "loadingProgressObserved": true, "state": "NEEDS_REVIEW", "draftState": "INCOMPLETE", "processingReferenceRetained": true, "fakeDraftProposals": [{"fullName": "Lionel Messi"}], "liveCrmCalls": 0, "databaseWrites": 0, "passed": true},
+    {"modelInitiallyLoaded": true, "elapsedMs": 912.66, "loadingProgressObserved": false, "state": "NEEDS_REVIEW", "draftState": "INCOMPLETE", "processingReferenceRetained": true, "fakeDraftProposals": [{"fullName": "Lionel Messi"}], "liveCrmCalls": 0, "databaseWrites": 0, "passed": true}
+  ],
+  "browser": "NOT_RUN: browser access host unavailable",
+  "ownerRestart": "Pending owner action",
+  "independentReview": "Pending",
+  "ownerAcceptance": "Pending"
+}

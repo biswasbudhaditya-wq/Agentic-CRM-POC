@@ -1,0 +1,16 @@
+{
+  "protocol": "AIQ-MANAGED-AVAILABILITY-1",
+  "freezeId": "ba0f4a8c-c380-4245-904a-bc2fb00c5f29",
+  "createdAt": 1797502197.877154,
+  "sources": {
+    "ai-agent/experiments/quality_availability_panel.py": "be15c6b9c2ff7883f251a136d20d8887fc3739ee05b144d07a96f1f52cb09762",
+    "ai-agent/experiments/quality_model_environment_v2.py": "577cf303c0348e0bdef55779b22cdf89fc1ab1d8524aafb2c7306dd69ac256ad",
+    "ai-agent/agent/ollama_client.py": "8a1c6334e784b1acff0d8861b784900a1ee058933df4cd2a2f12b81763252d57",
+    "ai-agent/agent/product_advisor.py": "4daf545ec43b38a7be777bcbe09c8fe3193eae41753be9b7d3712d0253cbcc3e"
+  },
+  "coldPolicy": "MODEL_LOADING before user inference; no automatic retry",
+  "prepareLimitSeconds": 30,
+  "warmLimitSeconds": 8,
+  "case": "Previously inspected Dev Patel budget description; diagnostic, not unseen quality",
+  "scope": "Actual managed model adapter; production fallback guard separately tested in agent/HTTP suite"
+}

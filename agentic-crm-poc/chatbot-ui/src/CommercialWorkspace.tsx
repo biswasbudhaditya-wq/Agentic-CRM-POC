@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgentRequestError } from './agentApi';
-import { createQuote, getQuote, matchProducts, previewQuote, type Candidate, type MatchResult,
+import { createQuote, getQuote, samePrice, matchProducts, previewQuote, type Candidate, type MatchResult,
   type Needs, type Price, type Quote } from './commercialApi';
 import type { WorkspaceContext } from './workspaceApi';
 import { wholeGb } from './wholeGb';
 
 type Props = { workspace: WorkspaceContext | null; active: boolean; quoteId: string | null;
   onQuote: (quote: Quote) => void; onSelectCustomer: () => void; onExpired: (error: AgentRequestError) => void;
-  staticMode?: boolean };
+  staticMode?: boolean; onBusy?: (busy: boolean) => void };
 type Basis = '' | 'RECURRING' | 'FIRST_PERIOD';
 type LineForm = { data: string; ott: 'ANY' | 'NONE' | 'BASIC' | 'PREMIUM' };
 const blankLine = (): LineForm => ({ data: '', ott: 'ANY' });
@@ -28,7 +28,7 @@ const previewCandidate: Candidate = { candidateRef: 'PREVIEW-POST-499', rank: 1,
   price: previewPrice, verifiedBenefits: ['L1:75 GB data', 'L1:BASIC OTT'], unmetPreferences: [], label: 'POST-499' };
 
 export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSelectCustomer,
-  onExpired, staticMode = false }: Props) {
+  onExpired, staticMode = false, onBusy }: Props) {
   const [budget, setBudget] = useState(staticMode ? '600.00' : '');
   const [basis, setBasis] = useState<Basis>(staticMode ? 'RECURRING' : '');
   const [lines, setLines] = useState<LineForm[]>(staticMode ? [{ data: '60', ott: 'BASIC' }] : [blankLine()]);
@@ -45,6 +45,9 @@ export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSel
   const [reviewPrice, setReviewPrice] = useState<Price | null>(staticMode ? previewPrice : null);
   const [quote, setQuote] = useState<Quote | null>(null);
   const [busy, setBusy] = useState('');
+  const [quoteLocked, setQuoteLocked] = useState(false);
+  const quoteSubmitting = useRef(false);
+  useEffect(() => { onBusy?.(!!busy); return () => onBusy?.(false); }, [busy, onBusy]);
   const [error, setError] = useState<AgentRequestError | null>(null);
   const sequence = useRef(0);
   const scope = `${workspace?.customer?.id ?? ''}:${workspace?.account?.id ?? ''}`;
@@ -112,9 +115,7 @@ export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSel
     setBusy('Rechecking price'); setError(null); setSelected(null); setReviewPrice(null);
     try {
       const checked = await previewQuote(workspace.contextVersion, candidate);
-      if (checked.recurringTotal !== candidate.price.recurringTotal ||
-          checked.oneTimeTotal !== candidate.price.oneTimeTotal ||
-          checked.firstPeriodTotal !== candidate.price.firstPeriodTotal) {
+      if (!samePrice(checked, candidate.price)) {
         throw new AgentRequestError('Price changed. Run matching again.', 409, 'CATALOG_CHANGED');
       }
       if (current === sequence.current) { setSelected(candidate); setReviewPrice(checked); }
@@ -123,14 +124,15 @@ export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSel
   }
 
   async function saveQuote() {
-    if (!selected || !reviewPrice || !result || !workspace || busy || staticMode) return;
+    if (!selected || !reviewPrice || !result || !workspace || busy || staticMode || quoteLocked || quoteSubmitting.current) return;
+    quoteSubmitting.current = true;
     const current = ++sequence.current;
     setBusy('Saving draft quote'); setError(null);
     try {
       const saved = await createQuote(workspace.contextVersion, selected, result.needsVersion);
-      if (current === sequence.current) { setQuote(saved); onQuote(saved); }
-    } catch (cause) { if (current === sequence.current) fail(cause); }
-    finally { if (current === sequence.current) setBusy(''); }
+      if (current === sequence.current) { setQuoteLocked(true); setQuote(saved); onQuote(saved); }
+    } catch (cause) { if (current === sequence.current) { fail(cause); if (cause instanceof AgentRequestError && cause.code === 'QUOTE_OUTCOME_UNKNOWN') setQuoteLocked(true); } }
+    finally { quoteSubmitting.current = false; if (current === sequence.current) setBusy(''); }
   }
 
   if (quoteId) return <section className="p3-commercial" aria-labelledby="p3-commercial-title">
@@ -197,7 +199,7 @@ export function CommercialWorkspace({ workspace, active, quoteId, onQuote, onSel
       {selected && reviewPrice && <div className="p3-card p3-commercial-review"><h3>Review draft quotation</h3>
         <p>Catalog {reviewPrice.catalogRevision}. Saving creates a draft quote for the selected customer and account only.</p>
         <PriceView price={reviewPrice} />
-        <button className="p3-primary" type="button" disabled={staticMode || !!busy} onClick={() => void saveQuote()}>Save reviewed draft quote</button>
+        <button className="p3-primary" type="button" disabled={staticMode || !!busy || quoteLocked} onClick={() => void saveQuote()}>Save reviewed draft quote</button>
       </div>}
       {quote && <p className="p3-catalog-alert" role="status">Draft quote {quote.quoteRef} saved. It expires at {quote.expiresAt}. No order was submitted.</p>}
     </>}

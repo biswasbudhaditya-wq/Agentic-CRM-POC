@@ -1,0 +1,126 @@
+{
+  "protocol": "AIQ-COLD-DIAG-1",
+  "id": "0f8d7366-042b-410f-bc84-c7ecbe6f357c",
+  "createdAt": 1797497619.033799,
+  "sources": {
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "ai-agent/experiments/quality_model_diagnostic.py": "35b21eadef2dcefef7b5c506c9bbd2a18efbcb846ed0f0fcbb1f0f8d44478eea",
+    "ai-agent/experiments/quality_model_environment.py": "5847de8e03ffb11261c813093d8955dd1e44c80191fc044e199a431b88c9d973"
+  },
+  "cases": [
+    "original M01 raw cold 8s",
+    "explicit owned-model load only <=45s",
+    "original M01 warm 8s",
+    "unload only owned model",
+    "cold readiness load <=45s",
+    "original M02 warm 8s"
+  ],
+  "ownerModelStateChanged": false,
+  "scored": false,
+  "metadata": {
+    "model": "gemma4:e4b",
+    "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+    "version": "0.32.5",
+    "ownedLoopbackPort": 53536
+  },
+  "trials": [
+    {
+      "label": "RAW_COLD_8S",
+      "stateBefore": [],
+      "status": "FAILED",
+      "errorType": "ModelUnavailable",
+      "durationMs": 8051.02,
+      "loadedAfter": []
+    },
+    {
+      "label": "READY_AFTER_RAW",
+      "status": "RESPONSE",
+      "metrics": {
+        "done": true,
+        "done_reason": "load"
+      },
+      "durationMs": 8857.56
+    },
+    {
+      "label": "WARM_M01_8S",
+      "stateBefore": [
+        {
+          "name": "gemma4:e4b",
+          "model": "gemma4:e4b",
+          "size": 9493094071,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-17T14:28:56.191829+05:30",
+          "size_vram": 9493094071,
+          "context_length": 4096
+        }
+      ],
+      "status": "FAILED",
+      "errorType": "ModelUnavailable",
+      "durationMs": 8014.05,
+      "loadedAfter": [
+        "gemma4:e4b"
+      ]
+    },
+    {
+      "label": "OWNED_UNLOAD",
+      "status": "RESPONSE",
+      "metrics": {
+        "done": true,
+        "done_reason": "unload"
+      },
+      "durationMs": 70.16
+    },
+    {
+      "label": "COLD_PREPARE",
+      "status": "RESPONSE",
+      "metrics": {
+        "done": true,
+        "done_reason": "load"
+      },
+      "durationMs": 6967.1
+    },
+    {
+      "label": "PREPARED_COLD_M02_8S",
+      "stateBefore": [
+        {
+          "name": "gemma4:e4b",
+          "model": "gemma4:e4b",
+          "size": 9493094071,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-17T14:29:11.250264+05:30",
+          "size_vram": 9493094071,
+          "context_length": 4096
+        }
+      ],
+      "status": "FAILED",
+      "errorType": "ModelUnavailable",
+      "durationMs": 8012.73,
+      "loadedAfter": [
+        "gemma4:e4b"
+      ]
+    }
+  ],
+  "ownedServerCleaned": true,
+  "historicalExactRootCause": "Original captures establish deadline failure only; no original load/queue metrics exist."
+}

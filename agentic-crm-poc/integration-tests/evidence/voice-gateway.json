@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "recognizer": "SCRIPTED_NOT_ASR_QUALITY",
+  "checks": [
+    "real session/origin-bound HTTP",
+    "canonical PCM audio",
+    "explicit transcript only",
+    "duplicate rejected",
+    "silence and oversize denied",
+    "stale context and unsupported composer denied",
+    "own cancel allowed;foreign denied",
+    "workspace unchanged;no assistant dispatch"
+  ]
+}

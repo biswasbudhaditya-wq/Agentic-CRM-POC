@@ -136,13 +136,16 @@ class EvidenceLedger:
                                    f"from INR {order.fromMonthlyAmount} to INR {order.toMonthlyAmount}.")]
 
     def model_data(self):
+        ranked = sorted(self.changes, key=lambda ref: (Decimal(self.changes[ref].changeAmount) > 0,
+            abs(Decimal(self.changes[ref].changeAmount))), reverse=True)
+        ranks = {ref: index + 1 for index, ref in enumerate(ranked)}
         return {
             "currency": self.comparison.currency,
             "previousTotal": self.comparison.previous.totalAmount,
             "currentTotal": self.comparison.current.totalAmount,
             "delta": self.comparison.delta,
             "changes": [{"changeRef": ref, "category": change.category, "previousAmount": change.previousAmount,
-                         "currentAmount": change.currentAmount, "changeAmount": change.changeAmount}
+                         "currentAmount": change.currentAmount, "changeAmount": change.changeAmount, "priorityRank": ranks[ref]}
                         for ref, change in self.changes.items()],
             "lookups": [{"tool": tool, "changeRef": ref, "outcome": outcome}
                         for (tool, ref), outcome in self.attempts.items()],

@@ -4,7 +4,7 @@ import { isRecord, isUuid } from './crmRecords';
 export type BillingCategory = 'ROAMING_USAGE' | 'DISCOUNT' | 'RECURRING' | 'OTHER';
 export type BillingObjective = 'FULL_COMPARISON' | 'CATEGORY' | 'EVIDENCE_GAPS' | 'HYPOTHETICAL_EXCLUSION';
 export type BillingAnalysis = {
-  objective: BillingObjective; category: BillingCategory | null; mode: 'DETERMINISTIC';
+  objective: BillingObjective; category: BillingCategory | null; mode: 'DETERMINISTIC' | 'AGENTIC';
   status: 'EXPLAINED' | 'PARTIAL' | 'INCONCLUSIVE' | 'NO_INCREASE'; reason: string;
   customerId: string; accountId: string;
   comparison: null | { previous: { invoiceRef: string; totalAmount: string; periodStart: string };
@@ -19,20 +19,20 @@ export type BillingAnalysis = {
   focusChangeRefs: string[]; focusDelta: string | null; priorityChangeRefs: string[];
   hypothetical: null | { kind: 'RECORDED_CURRENT_CATEGORY_EXCLUSION'; category: BillingCategory;
     excludedCurrentAmount: string; hypotheticalCurrentTotal: string; hypotheticalDelta: string; label: string };
-  crmReads: number; modelCalls: 0; correlationId: string;
+  executionPolicy?: 'LARGEST_SUPPORTED_FIRST_V1'; crmReads: number; modelCalls: number; correlationId: string;
 };
 
 const money = (value: unknown): value is string => typeof value === 'string' && /^-?\d+\.\d{2}$/.test(value);
 const categories = ['ROAMING_USAGE', 'DISCOUNT', 'RECURRING', 'OTHER'];
 
-function checked(value: unknown, customer: string, account: string, objective: BillingObjective,
-  category: BillingCategory | null): BillingAnalysis {
+export function checked(value: unknown, customer: string, account: string, objective: BillingObjective,
+  category: BillingCategory | null, mode:'DETERMINISTIC'|'AGENTIC'='DETERMINISTIC'): BillingAnalysis {
   if (isRecord(value) && value.customerId === customer && value.accountId === account &&
       isUuid(value.customerId) && isUuid(value.accountId) && value.objective === objective &&
-      value.category === category && value.mode === 'DETERMINISTIC' &&
+      value.category === category && value.mode === mode &&
       ['EXPLAINED', 'PARTIAL', 'INCONCLUSIVE', 'NO_INCREASE'].includes(String(value.status)) &&
       typeof value.reason === 'string' && typeof value.correlationId === 'string' &&
-      value.modelCalls === 0 && Number.isSafeInteger(value.crmReads) && Number(value.crmReads) <= 8 &&
+      (mode==='DETERMINISTIC'?value.modelCalls===0:Number.isSafeInteger(value.modelCalls)&&Number(value.modelCalls)>=0&&Number(value.modelCalls)<=8) && Number.isSafeInteger(value.crmReads) && Number(value.crmReads) <= 8 &&
       (value.explainedDelta === null || money(value.explainedDelta)) &&
       (value.unexplainedDelta === null || money(value.unexplainedDelta)) &&
       (value.focusDelta === null || money(value.focusDelta)) &&

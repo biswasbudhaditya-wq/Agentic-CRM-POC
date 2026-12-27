@@ -113,6 +113,30 @@ final class BillingQueries {
         return compare(scope.account, finalized(scope.account, 2));
     }
 
+    ComparisonSnapshot comparisonSnapshot(Scope scope) {
+        // Both the comparison and revision are observed in the reader's existing
+        // read-only REPEATABLE READ transaction. No audit or business write.
+        var comparison = comparison(scope);
+        return new ComparisonSnapshot(comparison, revision(scope));
+    }
+
+    String revision(Scope scope) {
+        requireAccount(scope);
+        return jdbc.queryForObject("""
+                SELECT COALESCE((SELECT revision FROM billing_evidence_revisions
+                    WHERE billing_account_id=:account),0)::text
+                """, Map.of("account", scope.account), String.class);
+    }
+
+    void requireRevision(Scope scope, String expected) {
+        if (expected == null) return; // Legacy callers retain their existing contract.
+        if (!expected.matches("(?:0|[1-9][0-9]{0,18})"))
+            throw CrmRequests.invalidRequest("X-Billing-Revision", "Supply a valid comparison revision.");
+        if (!expected.equals(revision(scope)))
+            throw CrmRequests.failure(HttpStatus.CONFLICT, "BILLING_COMPARISON_CHANGED",
+                    "Billing evidence changed. Start a fresh comparison.");
+    }
+
     FollowUp followUp(Scope scope, UUID invoice, UUID component, String category) {
         requireAccount(scope);
         if (!exists("""
@@ -240,6 +264,7 @@ final class BillingQueries {
     record Change(UUID componentId, String category, String label, UUID previousLineId, UUID currentLineId,
             String previousAmount, String currentAmount, String changeAmount) {}
     record Comparison(String currency, Invoice previous, Invoice current, String delta, List<Change> changes) {}
+    record ComparisonSnapshot(Comparison comparison, String revision) {}
     record FollowUp(UUID account, Invoice previous, Invoice current, Change change) {}
     private record StoredInvoice(Invoice invoice, String currency, boolean totalMatches) {}
 }

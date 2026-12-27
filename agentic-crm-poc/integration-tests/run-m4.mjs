@@ -18,6 +18,7 @@ const toolToken = randomBytes(32).toString('hex');
 const trustedToken = randomBytes(32).toString('hex');
 const billingToken = randomBytes(32).toString('hex');
 const billingPassword = randomBytes(32).toString('hex');
+const evaluationPassword = randomBytes(32).toString('hex');
 const env = { ...process.env, CRM_TOOL_TOKEN: toolToken, CRM_TRUSTED_ACTION_TOKEN: trustedToken };
 const databaseSuffix = process.pid + '_' + randomBytes(6).toString('hex');
 const model = 'gemma4:e4b';
@@ -103,11 +104,13 @@ const counts = `SELECT (SELECT count(*) FROM customers), (SELECT count(*) FROM c
   (SELECT count(*) FROM billing_accounts), (SELECT count(*) FROM registration_drafts),
   (SELECT count(*) FROM creation_transactions), (SELECT count(*) FROM audit_events)`;
 
-async function withCore(prefix, action, { billing = false, billingApi = false, onCleanup } = {}) {
+async function withCore(prefix, action, { billing = false, billingApi = false, billingRevisionUpgrade = false, evaluationApi = false, onCleanup } = {}) {
   const db = 'agentic_crm_' + prefix + '_test_' + databaseSuffix;
   const children = [];
   const billingLogin = 'crm_billing_' + databaseSuffix;
+  const evaluationLogin = 'crm_eval_' + databaseSuffix;
   let loginCreated = false;
+  let evaluationLoginCreated = false;
   run(pg('createdb'), [...pgArgs, '--template=template0', db]);
   try {
     const psql = (args) => run(pg('psql'), ['-X', ...pgArgs, '-d', db, '-v', 'ON_ERROR_STOP=1',
@@ -120,12 +123,21 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
     }
     psql(['-1', '-f', 'database/migrations/V003__extend_billing_accounts.sql']);
     psql(['-1', '-f', 'database/migrations/V003_1__number_public_references.sql']);
+    if (billingApi) {
+      const evidenceTables=['billing_invoices','billing_charge_components','billing_invoice_lines','billing_usage_events','billing_discount_applications','billing_order_changes','billing_subscription_snapshots'];
+      const snapshot=()=>JSON.stringify(evidenceTables.map(t=>sql(db,`SELECT coalesce(jsonb_agg(t ORDER BY to_jsonb(t)::text)::text,'[]') FROM ${t} t`)));
+      if(billingRevisionUpgrade)psql(['-1','-f','database/seed/seed_poc2_billing.sql']);
+      const before=snapshot();psql(['-1', '-f', 'database/migrations/V011__billing_evidence_revisions.sql']);
+      assert.equal(snapshot(),before,'Revision migration must preserve every existing billing source row');
+      if(billingRevisionUpgrade)console.log('V011 upgrade over populated billing fixtures preserved all seven source tables.');
+    }
     const port = await localhostPort();
     const application = 'crm_m4_' + prefix + '_' + databaseSuffix;
     const base = 'http://127.0.0.1:' + port;
     const settings = {
       ...env, CRM_API_URL: base, CORE_CRM_BASE_URL: base + '/api', CRM_TEST_DB: db, CRM_TEST_PSQL: pg('psql'),
       CRM_BILLING_READ_TOKEN: '',
+      CRM_EVAL_DB_URL: '', CRM_EVAL_DB_USER: '', CRM_EVAL_DB_PASSWORD: '',
       CRM_DB_URL: 'jdbc:postgresql://127.0.0.1:' + (process.env.PGPORT ?? '5432') + '/' + db +
         '?options=-c%20role%3Dagentic_crm_app&ApplicationName=' + application,
       CRM_DB_USER: sql(db, 'SELECT current_user'), CRM_DB_PASSWORD: process.env.PGPASSWORD ?? '',
@@ -137,6 +149,14 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
         CRM_BILLING_READ_TOKEN: billingToken, CRM_BILLING_DB_USER: billingLogin, CRM_BILLING_DB_PASSWORD: billingPassword,
         CRM_BILLING_DB_URL: settings.CRM_DB_URL.split('?')[0] + '?ApplicationName=' + application + '_billing',
       });
+    }
+    if (evaluationApi) {
+      psql(['-1', '-f', 'database/migrations/V010__create_evaluation_schema.sql',
+        '-f', 'database/migrations/V010_1__evaluation_analytics_archive.sql']);
+      sql(db, `CREATE ROLE ${evaluationLogin} LOGIN IN ROLE agentic_crm_eval_reader PASSWORD '${evaluationPassword}'`);
+      evaluationLoginCreated = true;
+      Object.assign(settings, { CRM_EVAL_DB_USER: evaluationLogin, CRM_EVAL_DB_PASSWORD: evaluationPassword,
+        CRM_EVAL_DB_URL: settings.CRM_DB_URL.split('?')[0] + '?ApplicationName=' + application + '_evaluation' });
     }
     const core = await start(children, java,
       ['-jar', 'crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar', '--server.port=' + port],
@@ -153,6 +173,13 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
       assert.equal(sql(db, `SELECT DISTINCT datname || '|' || usename FROM pg_stat_activity
         WHERE application_name = '${application}_billing'`), `${db}|${billingLogin}`);
     }
+    if (evaluationApi) {
+      const response = await fetch(base + '/api/evaluations', { headers: {
+        Authorization: 'Bearer ' + toolToken, 'X-CSR-Session': 'm14-disposable-binding' }, signal: AbortSignal.timeout(5000) });
+      assert.equal(response.status, 200, await response.text());
+      assert.equal(sql(db, `SELECT DISTINCT datname || '|' || usename FROM pg_stat_activity WHERE application_name='${application}_evaluation'`), `${db}|${evaluationLogin}`);
+      console.log('Evaluation read pool binding and restricted login verified.');
+    }
     console.log(prefix + ' PostgreSQL ' + sql(db, 'SHOW server_version') + ' verified, fixture counts 50|50|50|0|0|0');
     await action({ db, settings, children, psql, core });
   } finally {
@@ -161,14 +188,16 @@ async function withCore(prefix, action, { billing = false, billingApi = false, o
       run(pg('dropdb'), pgArgs.concat(db));
     } finally {
       if (loginCreated) sql('postgres', `DROP ROLE ${billingLogin}`);
+      if (evaluationLoginCreated) sql('postgres', `DROP ROLE ${evaluationLogin}`);
     }
     if (onCleanup) {
-      const [databaseRemoved, loginRemoved] = sql('postgres', `SELECT
+      const [databaseRemoved, loginRemoved, evaluationLoginRemoved] = sql('postgres', `SELECT
         NOT EXISTS (SELECT 1 FROM pg_database WHERE datname = '${db}'),
-        NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${billingLogin}')`).split('|').map((item) => item === 't');
+        NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${billingLogin}'),
+        NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = '${evaluationLogin}')`).split('|').map((item) => item === 't');
       const servicesStopped = children.every((child) => !child.pid || child.exitCode !== null || child.signalCode !== null);
-      onCleanup({ databaseRemoved, loginRemoved, servicesStopped });
-      assert.ok(databaseRemoved && loginRemoved && servicesStopped, 'Disposable resources were not fully cleaned up.');
+      onCleanup({ databaseRemoved, loginRemoved, evaluationLoginRemoved, servicesStopped });
+      assert.ok(databaseRemoved && loginRemoved && evaluationLoginRemoved && servicesStopped, 'Disposable resources were not fully cleaned up.');
     }
   }
 }
@@ -184,7 +213,7 @@ async function startAgent(children, settings, options = {}, entry = []) {
 }
 
 async function startWorkspaceProxy(children, origin, config) {
-  await start(children, process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', new URL(origin).port],
+  return await start(children, process.execPath, ['node_modules/vite/bin/vite.js', 'preview', '--port', new URL(origin).port],
     { ...config, AGENT_PROXY_TARGET: new URL(config.AGENT_TEST_BASE_URL).origin }, 'chatbot-ui', 'Local:');
 }
 
@@ -215,6 +244,290 @@ async function traceSearch(db, origin, agent, record = () => {}) {
 async function main() {
   assert.ok(process.env.JAVA_HOME, 'Set JAVA_HOME to JDK 17 after building Core CRM.');
   assert.equal(process.env.PGHOST ?? '127.0.0.1', '127.0.0.1', 'Use loopback PostgreSQL for M4.');
+  if(process.argv[2]==='--poc3-contextual-human'){
+    assert.ok(process.argv.length===3||process.argv.length===4&&process.argv[3]==='--check');env.CRM_FULFILLMENT_ENABLED='false';
+    let finish;const stopHuman=()=>finish?.();process.on('SIGINT',stopHuman);process.on('SIGTERM',stopHuman);
+    try{await withCore('poc3_contextual_human',async({settings,children,psql})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql','-f','database/migrations/V004__create_product_catalog.sql',
+        '-f','database/seed/seed_poc3_catalog.sql','-f','database/migrations/V005__create_quotes.sql',
+        '-f','database/migrations/V006__create_product_inventory.sql','-f','database/seed/seed_poc3_inventory_test.sql']);
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,CRM_CONTEXTUAL_ASSISTANCE_ENABLED:'true'});
+      await startWorkspaceProxy(children,origin,config);
+      assert.equal((await fetch(origin+'/poc3',{signal:AbortSignal.timeout(5000)})).status,200);
+      console.log('Disposable observed-trial workspace: '+origin+'/poc3');
+      console.log('Observer form: '+root+'docs/poc3/design/contextual-observer.html');
+      if(process.argv[3]==='--check'){console.log('Startup/cleanup check only; zero human observations recorded.');return;}
+      console.log('Use the frozen CA-HUMAN-1 protocol. Export every observation, then press Enter to clean up.');
+      process.stdin.resume();try{await new Promise(resolve=>{finish=resolve;process.stdin.once('data',resolve);});}finally{process.stdin.pause();}
+    },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Observed-trial disposable database/login/services cleaned.');}});}finally{process.off('SIGINT',stopHuman);process.off('SIGTERM',stopHuman);}
+    return;
+  }
+  if(process.argv[2]==='--poc3-voice'){
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_voice',async({db,settings,children,psql})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql']);
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config,agent}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,CRM_VOICE_ENABLED:'true',OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()},['experiments.voice_fixture:app']);
+      await startWorkspaceProxy(children,origin,config);
+      const before=sql(db,counts);
+      await test('voice-gateway',{...config,CRM_TEST_UI_ORIGIN:origin});
+      assert.equal(sql(db,counts),before,'Transcription gateway must not touch business/audit rows');
+      await test('voice-browser',{...config,CRM_TEST_UI_ORIGIN:origin});
+      assert.equal(sql(db,'SELECT count(*) FROM customers'),'50');
+      assert.equal(sql(db,'SELECT count(*) FROM billing_accounts'),'50');
+      const events=agent.log.split('\n').filter(l=>l.includes('"operation": "voice.transcription"')).map(l=>JSON.parse(l.slice(l.indexOf('{'))));
+      assert.ok(events.length>0);for(const e of events)assert.ok(!Object.keys(e).some(k=>/transcript|prompt|audioBytes|customer|account|session|secret/i.test(k)));
+      console.log('Voice API/browser: no audio-triggered CRM dispatch, no customer/account writes; explicit Ask only.');
+    },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Voice disposable database, reader and services cleaned.');}});return;
+  }
+  if(process.argv[2]==='--poc3-contextual-release'){
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_contextual_release',async({db,settings,children,psql})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql','-f','database/migrations/V004__create_product_catalog.sql',
+        '-f','database/seed/seed_poc3_catalog.sql','-f','database/migrations/V005__create_quotes.sql',
+        '-f','database/migrations/V006__create_product_inventory.sql','-f','database/seed/seed_poc3_inventory_test.sql']);
+      psql(['-c',`UPDATE billing_charge_components SET label='<img src=x onerror=window.__caInjected=1>' WHERE billing_account_id='a0000000-0000-4000-8002-000000000031' AND category='ROAMING_USAGE'`]);
+      const snapshot=()=>sql(db,`SELECT json_build_array((SELECT json_agg(t ORDER BY id) FROM customers t),(SELECT json_agg(t ORDER BY id) FROM billing_accounts t),(SELECT json_agg(t ORDER BY id) FROM billing_invoices t),(SELECT json_agg(t ORDER BY id) FROM billing_invoice_lines t),(SELECT json_agg(t ORDER BY id) FROM product_inventory t),(SELECT json_agg(t ORDER BY id) FROM billing_charge_components t),(SELECT count(*) FROM quotes),(SELECT count(*) FROM creation_transactions))`);
+      const before=snapshot();const origin='http://127.0.0.1:'+await localhostPort();
+      const {config,agent}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,CRM_CONTEXTUAL_ASSISTANCE_ENABLED:'true',OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()},['experiments.contextual_release_fixture:app']);
+      const releasePreview=await startWorkspaceProxy(children,origin,config);
+      await test('contextual-release-gateway',{...config,CRM_TEST_UI_ORIGIN:origin});
+      await test('contextual-release-browser',{...config,CRM_TEST_UI_ORIGIN:origin});
+      const events=agent.log.split('\n').filter(l=>l.includes('"operation": "contextual_turn"')).map(l=>JSON.parse(l.slice(l.indexOf('{'))));
+      assert.ok(events.length>0);for(const event of events){assert.ok(!Object.keys(event).some(k=>/message|prompt|customer|account|identity|secret/i.test(k)));assert.equal(event.operation,'contextual_turn');}
+      const disabledOrigin='http://127.0.0.1:'+await localhostPort();
+      await stop(releasePreview.child);
+      const disabled=await startAgent(children,settings,{CRM_UI_ORIGIN:disabledOrigin,CRM_CONTEXTUAL_ASSISTANCE_ENABLED:'false',OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()});
+      await startWorkspaceProxy(children,disabledOrigin,disabled.config);
+      await test('contextual-release-disabled',{...disabled.config,CRM_TEST_UI_ORIGIN:disabledOrigin});
+      await test('contextual-release-disabled-browser',{...disabled.config,CRM_TEST_UI_ORIGIN:disabledOrigin});
+      assert.equal(snapshot(),before);console.log('Release business snapshot unchanged; sanitized processing events and disabled/legacy paths verified.');
+    },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Contextual release disposable database/login/services cleaned.');}});
+    return;
+  }
+  if(process.argv[2]==='--poc3-contextual-investigations'){
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='true';
+    await withCore('poc3_m11_diagnostic',async({db,settings,children,psql})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql',
+        '-f','database/migrations/V004__create_product_catalog.sql','-f','database/seed/seed_poc3_catalog.sql',
+        '-f','database/migrations/V005__create_quotes.sql','-f','database/migrations/V006__create_product_inventory.sql',
+        '-f','database/migrations/V007__create_product_orders.sql','-f','database/migrations/V008__create_synthetic_resources.sql',
+        '-f','database/seed/seed_poc3_resources.sql','-f','database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+        '-f','database/migrations/V009__create_fulfillment_execution.sql','-f','database/migrations/V009_1__enable_fulfillment_effects.sql']);
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const offline=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()});
+      await test('poc3-m11-diagnostic',offline.config);
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()},['experiments.contextual_investigation_fixture:app']);
+      await startWorkspaceProxy(children,origin,config);
+      const tables=['customers','billing_accounts','billing_invoices','billing_invoice_lines','billing_usage_events','billing_discount_applications','billing_subscription_snapshots','billing_order_changes','quotes','product_orders','product_order_items','fulfillment_tasks','fulfillment_attempts','resource_inventory','resource_reservations','product_inventory','service_inventory','synthetic_billing_profiles','order_status_history','order_fallout_events','fulfillment_task_dependencies','order_submission_transactions','quote_order_authorizations'];
+      const snapshot=()=>JSON.stringify(tables.map(t=>[t,sql(db,`SELECT coalesce(json_agg(t ORDER BY row_to_json(t)::text)::text,'[]') FROM ${t} t`)]));
+      const before=snapshot();
+      await test('contextual-investigations-gateway',{...config,CRM_TEST_UI_ORIGIN:origin});
+      await test('contextual-investigations-browser',{...config,CRM_TEST_UI_ORIGIN:origin});
+      assert.equal(snapshot(),before,'contextual investigations must leave all business rows unchanged');
+      console.log('Tasks9/10 business-data snapshot unchanged across billing/orders/tasks/resources/inventory/profiles.');
+    },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Tasks9/10 disposable database, restricted billing login and services cleaned.');}});
+    return;
+  }
+  if(process.argv[2]==='--poc3-contextual-commercial'){
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_contextual_commercial',async({db,settings,children,psql})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql','-f','database/migrations/V004__create_product_catalog.sql','-f','database/seed/seed_poc3_catalog.sql',
+        '-f','database/migrations/V005__create_quotes.sql','-f','database/migrations/V006__create_product_inventory.sql',
+        '-f','database/seed/seed_poc3_inventory_test.sql']);
+      const snapshot=()=>sql(db,`SELECT json_build_array(
+        (SELECT json_agg(t ORDER BY id) FROM billing_invoices t),
+        (SELECT json_agg(t ORDER BY id) FROM billing_invoice_lines t),
+        (SELECT json_agg(t ORDER BY id) FROM product_inventory t),
+        (SELECT json_agg(t ORDER BY id) FROM customers t),
+        (SELECT json_agg(t ORDER BY id) FROM billing_accounts t),
+        (SELECT count(*) FROM quotes))`);
+      const before=snapshot();
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()},['experiments.contextual_commercial_fixture:app']);
+      await startWorkspaceProxy(children,origin,config);
+      await test('contextual-commercial-gateway',{...config,CRM_TEST_UI_ORIGIN:origin});
+      await test('contextual-commercial-browser',{...config,CRM_TEST_UI_ORIGIN:origin});
+      assert.equal(snapshot(),before,'invoice/advice reads must leave business data unchanged');
+      console.log('Tasks7/8 business-data snapshot unchanged; no quote/customer/account/inventory/billing writes.');
+    },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Tasks7/8 disposable services/database cleanup verified.');}});
+    return;
+  }
+  if(process.argv[2]==='--poc3-contextual-customers'){
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_contextual_customers',async({db,settings,children,psql})=>{
+      psql(['-1','-f','database/migrations/V004__create_product_catalog.sql','-f','database/seed/seed_poc3_catalog.sql',
+        '-f','database/migrations/V005__create_quotes.sql','-f','database/migrations/V006__create_product_inventory.sql',
+        '-f','database/seed/seed_poc3_inventory_test.sql']);
+      const inventory=sql(db,'SELECT count(*) FROM product_inventory');
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()},['experiments.contextual_customer_fixture:app']);
+      await startWorkspaceProxy(children,origin,config);
+      const extra={...config,CRM_TEST_UI_ORIGIN:origin};
+      await test('contextual-customers-gateway',extra);await test('contextual-customers-browser',extra);
+      assert.equal(sql(db,'SELECT count(*) FROM product_inventory'),inventory);
+      assert.equal(sql(db,"SELECT count(*) FROM customers WHERE identity_ref IN ('DEMO-CA6GATEWAY','DEMO-CA6BROWSER')"),'2');
+      assert.equal(sql(db,"SELECT count(*) FROM creation_transactions WHERE status='SUCCEEDED'"),'2');
+      console.log('Task6 persisted exactly two explicitly confirmed customers/accounts; inventory unchanged.');
+    },{billing:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.servicesStopped);console.log('Task6 disposable services/database cleanup verified.');}});
+    await withCore('phase4',async({settings})=>{await test('customer-read-smoke',settings);await test('registration-draft-smoke',settings);});
+    await withCore('phase5',async({settings})=>{await test('customer-confirmation-smoke',settings);});
+    return;
+  }
+  if (process.argv[2] === '--poc3-contextual') {
+    assert.equal(process.argv.length,3);
+    env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_contextual',async({db,settings,children,psql})=>{
+      psql(['-1','-c',`INSERT INTO billing_accounts(id,account_ref,customer_id,billing_address_id,account_type,status,is_default)
+        SELECT gen_random_uuid(),'BA-'||lpad((920000+i)::text,6,'0'),b.customer_id,b.billing_address_id,'POSTPAID','ACTIVE',false
+        FROM billing_accounts b CROSS JOIN generate_series(1,21) i WHERE b.account_ref='BA-000001'`]);
+      const before=sql(db,'SELECT (SELECT count(*) FROM customers),(SELECT count(*) FROM customer_addresses),(SELECT count(*) FROM billing_accounts),(SELECT count(*) FROM registration_drafts),(SELECT count(*) FROM creation_transactions)');
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()});
+      await startWorkspaceProxy(children,origin,config);
+      const context={...config,CRM_TEST_UI_ORIGIN:origin};
+      await test('contextual-assistance-gateway',context);
+      await test('contextual-assistance-browser',context);
+      assert.equal(sql(db,'SELECT (SELECT count(*) FROM customers),(SELECT count(*) FROM customer_addresses),(SELECT count(*) FROM billing_accounts),(SELECT count(*) FROM registration_drafts),(SELECT count(*) FROM creation_transactions)'),before);
+      console.log('Contextual foundation: no customer/address/account/draft/transaction mutation. Normal lookup audit remains enabled.');
+    },{onCleanup:(result)=>{assert.ok(result.databaseRemoved&&result.servicesStopped);console.log('Contextual disposable services/database cleanup verified.');}});
+    return;
+  }
+  if (['--poc3-ai-quality-billing','--poc3-ai-quality-billing-v2'].includes(process.argv[2])) {
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_ai_quality_billing',async({settings,psql,children})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql']);
+      const child=spawn('ai-agent/.venv/bin/python3',[process.argv[2].endsWith('-v2')?'ai-agent/experiments/quality_billing_panel_v2.py':'ai-agent/experiments/quality_billing_panel.py'],{
+        cwd:root,env:{...settings,PYTHONPATH:'ai-agent'},stdio:'inherit'});children.push(child);
+      const [code]=await once(child,'exit');assert.equal(code,0,'Frozen quality billing panel execution failed');
+    },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Quality billing panel Core, DB and reader cleaned.');}});return;
+  }
+  if (process.argv[2] === '--poc3-ai-quality') {
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_ai_quality', async ({db,settings,psql,children})=>{
+      psql(['-1','-f','database/seed/seed_poc2_billing.sql','-f','database/migrations/V004__create_product_catalog.sql',
+        '-f','database/seed/seed_poc3_catalog.sql','-f','database/migrations/V005__create_quotes.sql','-f','database/migrations/V006__create_product_inventory.sql']);
+      sql(db,"UPDATE customers SET full_name='Hindol' WHERE customer_ref='CRM-000001'; UPDATE customers SET full_name='Dev Patel' WHERE customer_ref='CRM-000002'");
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,OLLAMA_BASE_URL:'http://127.0.0.1:'+await localhostPort()},['experiments.ai_quality_fixture:app']);
+      await test('ai-quality-gateway',{...config,CRM_TEST_UI_ORIGIN:origin});
+    },{billingApi:true,billingRevisionUpgrade:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('AI quality disposable database, services and reader cleaned.');}});return;
+  }
+  if (process.argv[2] === '--poc3-subscription-journey') {
+    assert.equal(process.argv.length, 3);
+    env.CRM_FULFILLMENT_ENABLED = 'true';
+    await withCore('poc3_subscription_journey', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql',
+        '-f', 'database/migrations/V004__create_product_catalog.sql', '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql', '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/migrations/V007__create_product_orders.sql',
+        '-f', 'database/migrations/V008__create_synthetic_resources.sql', '-f', 'database/seed/seed_poc3_resources.sql',
+        '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+        '-f', 'database/migrations/V009__create_fulfillment_execution.sql', '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql']);
+      sql(db, `REVOKE INSERT ON service_inventory FROM agentic_crm_app;
+        INSERT INTO billing_accounts(id,account_ref,customer_id,billing_address_id,account_type,status,is_default)
+        SELECT gen_random_uuid(),'BA-'||lpad((920000+i)::text,6,'0'),b.customer_id,b.billing_address_id,
+          CASE WHEN i=3 THEN 'PREPAID' ELSE 'POSTPAID' END,CASE WHEN i=2 THEN 'INACTIVE' ELSE 'ACTIVE' END,false
+        FROM billing_accounts b CROSS JOIN generate_series(1,3) i WHERE b.account_ref='BA-000001'`);
+      const before = sql(db, 'SELECT (SELECT count(*) FROM customers),(SELECT count(*) FROM billing_accounts),(SELECT count(*) FROM billing_invoices)');
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, { CRM_UI_ORIGIN: origin,
+        OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() }, ['experiments.contextual_commercial_fixture:app']);
+      await startWorkspaceProxy(children, origin, config);
+      await test('subscription-journey-browser', { ...config, CRM_TEST_UI_ORIGIN: origin });
+      assert.equal(sql(db, 'SELECT (SELECT count(*) FROM customers),(SELECT count(*) FROM billing_accounts),(SELECT count(*) FROM billing_invoices)'), before);
+      assert.equal(sql(db, "SELECT count(*) FROM product_orders WHERE status='COMPLETED'"), '2');
+      assert.equal(sql(db, "SELECT count(*) FROM product_orders WHERE status='HELD'"), '1');
+      assert.equal(sql(db, "SELECT count(*) FROM product_inventory WHERE role='SUBSCRIPTION' AND status='ACTIVE'"), '2');
+      assert.equal(sql(db, 'SELECT count(*) FROM product_orders'), '3');
+      console.log('Subscription journey: two completed subscriptions, one held order, no duplicate order or customer/account/invoice mutation.');
+    }, { billingApi: true, onCleanup: result => {
+      assert.ok(result.databaseRemoved && result.loginRemoved && result.servicesStopped);
+      console.log('Subscription journey owned services, database and reader cleaned up.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-customer-workspace') {
+    assert.equal(process.argv.length, 3);
+    env.CRM_FULFILLMENT_ENABLED = 'false';
+    await withCore('poc3_customer_workspace', async ({ db, settings, psql, children }) => {
+      psql(['-1', '-f', 'database/seed/seed_poc2_billing.sql',
+        '-f', 'database/migrations/V004__create_product_catalog.sql', '-f', 'database/seed/seed_poc3_catalog.sql',
+        '-f', 'database/migrations/V005__create_quotes.sql', '-f', 'database/migrations/V006__create_product_inventory.sql',
+        '-f', 'database/seed/seed_poc3_inventory_test.sql', '-f', 'database/migrations/V007__create_product_orders.sql',
+        '-f', 'database/migrations/V008__create_synthetic_resources.sql', '-f', 'database/seed/seed_poc3_resources.sql',
+        '-f', 'database/migrations/V008_1__numeric_demo_resource_identifiers.sql',
+        '-f', 'database/migrations/V009__create_fulfillment_execution.sql', '-f', 'database/migrations/V009_1__enable_fulfillment_effects.sql']);
+      sql(db, `INSERT INTO billing_accounts(id,account_ref,customer_id,billing_address_id,account_type,status,is_default)
+        SELECT gen_random_uuid(),'BA-'||lpad((910000+i)::text,6,'0'),b.customer_id,b.billing_address_id,
+        CASE WHEN i=21 THEN 'PREPAID' ELSE 'POSTPAID' END,CASE WHEN i=20 THEN 'INACTIVE' ELSE 'ACTIVE' END,false
+        FROM billing_accounts b CROSS JOIN generate_series(1,21) i WHERE b.account_ref='BA-000001'`);
+      async function fixture(path, body) {
+        const response = await fetch(settings.CRM_API_URL + path, { method: body ? 'POST' : 'GET', headers: {
+          Authorization: 'Bearer ' + (body ? trustedToken : toolToken), 'X-CSR-Session': 'cws-disposable-fixture',
+          ...(body ? { 'Content-Type': 'application/json' } : {}), 'Idempotency-Key': randomUUID(),
+        }, body: body ? JSON.stringify(body) : undefined });
+        const result = await response.json(); assert.ok(response.status >= 200 && response.status < 300, JSON.stringify(result)); return result;
+      }
+      const parent = (await fixture('/api/catalog/offerings?offeringRef=MOB-POST&lifecycle=ALL')).items[0];
+      const plan = (await fixture('/api/catalog/offerings?offeringRef=POST-499&lifecycle=ALL')).items[0];
+      const quote = await fixture('/api/quotes', { customerId: 'a0000000-0000-4000-8000-000000000001',
+        accountId: 'a0000000-0000-4000-8002-000000000001', catalogRevision: 'CAT-DEMO-1',
+        configuration: { lines: [{ lineKey: 'L1', parentOfferingId: parent.id, baseOfferingId: plan.id, addons: [] }],
+          familyGroupRef: null, sharedDataAccepted: null, guaranteedLineQuotaRequired: null } });
+      const order = await fixture('/api/product-orders/confirm', { quoteId: quote.id, quoteVersion: quote.version, transactionId: randomUUID() });
+      const before = sql(db, 'SELECT (SELECT count(*) FROM product_inventory),(SELECT count(*) FROM product_orders),(SELECT count(*) FROM billing_invoices),(SELECT count(*) FROM quotes)');
+      const accountBefore = Number(sql(db, 'SELECT count(*) FROM billing_accounts'));
+      const origin = 'http://127.0.0.1:' + await localhostPort();
+      const { config } = await startAgent(children, settings, { CRM_UI_ORIGIN: origin, OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() });
+      await startWorkspaceProxy(children, origin, config);
+      await test('customer-workspace-browser', { ...config, CRM_TEST_UI_ORIGIN: origin, CRM_TEST_CWS_ORDER: order.orderId });
+      assert.equal(sql(db, 'SELECT (SELECT count(*) FROM product_inventory),(SELECT count(*) FROM product_orders),(SELECT count(*) FROM billing_invoices),(SELECT count(*) FROM quotes)'), before);
+      assert.equal(Number(sql(db, 'SELECT count(*) FROM billing_accounts')), accountBefore + 1);
+      assert.equal(sql(db, 'SELECT count(*) FROM customers'), '50');
+      console.log('Customer workspace business assertions passed: one explicitly confirmed account; no subscription/order/invoice/customer creation.');
+    }, { billingApi: true, onCleanup: ({ databaseRemoved, loginRemoved, servicesStopped }) => {
+      assert.ok(databaseRemoved && loginRemoved && servicesStopped); console.log('Customer workspace disposable database, login and services removed.');
+    } });
+    return;
+  }
+  if (process.argv[2] === '--poc3-m14-analytics') {
+    assert.equal(process.argv.length, 3);
+    const roles = ['agentic_crm_eval_writer', 'agentic_crm_eval_reader'];
+    const existing = Object.fromEntries(roles.map((role) => [role, sql('postgres', `SELECT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='${role}')`) === 't']));
+    try {
+      await withCore('poc3_m14_analytics', async ({ db, settings, children }) => {
+        const origin = 'http://127.0.0.1:' + await localhostPort();
+        const { config } = await startAgent(children, settings, { CRM_UI_ORIGIN: origin,
+          OLLAMA_BASE_URL: 'http://127.0.0.1:' + await localhostPort() });
+        await startWorkspaceProxy(children, origin, config);
+        const browserSettings = { ...config, CRM_TEST_UI_ORIGIN: origin };
+        await test('poc3-m14-browser', { ...browserSettings, CRM_TEST_EVAL_EMPTY: '1' });
+        const before = sql(db, counts);
+        const imports = [
+          ['integration-tests/evidence/poc3-m13-panel-2026-12-15T122248689Z.jsonl'],
+          ['integration-tests/evidence/poc3-m13-smoke-2026-12-15T121637674Z.jsonl', '--metadata-only'],
+          ['integration-tests/evidence/poc3-m13-panel-2026-12-15T122038046Z.jsonl', '--metadata-only'],
+          ['integration-tests/evidence/poc3-m13-panel-2026-12-16T033303862Z.jsonl', '--freeze', 'integration-tests/evidence/poc3-m13-eval3-freeze-2026-12-16.json'],
+        ];
+        for (const [artifact, ...extra] of imports) run(process.execPath, ['integration-tests/poc3-m14-import.mjs', '--artifact', artifact,
+          '--database', db, '--confirm-database', db, ...extra]);
+        run(process.execPath, ['integration-tests/poc3-m14-import.mjs', '--artifact', imports.at(-1)[0], '--database', db, '--confirm-database', db,
+          '--freeze', 'integration-tests/evidence/poc3-m13-eval3-freeze-2026-12-16.json']);
+        assert.equal(sql(db, 'SELECT count(*) FROM poc3_eval.analytics_trials'), '1000');
+        await test('poc3-m14-api', config);
+        await test('poc3-m14-browser', browserSettings);
+        assert.equal(sql(db, counts), before, 'Analytics mutated CRM business data.');
+      }, { billingApi: true, evaluationApi: true, onCleanup: ({ databaseRemoved, loginRemoved, servicesStopped }) => {
+        assert.ok(databaseRemoved && loginRemoved && servicesStopped);
+        console.log('M14 disposable database, reader logins and services cleaned up.');
+      } });
+    } finally {
+      for (const role of roles.filter((role) => !existing[role])) sql('postgres', `DROP ROLE IF EXISTS ${role}`);
+    }
+    return;
+  }
   if (['--poc3-m13-smoke', '--poc3-m13-trace', '--poc3-m13-advisory', '--poc3-m13-billing', '--poc3-m13-panel'].includes(process.argv[2])) {
     assert.equal(process.argv.length, 3);
     const mode = process.argv[2].slice('--poc3-m13-'.length);

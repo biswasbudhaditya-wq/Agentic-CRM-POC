@@ -1,0 +1,45 @@
+{
+  "status": "IMPLEMENTED_AUTHOR_VERIFIED_HUMAN_ACCEPTANCE_PENDING",
+  "scope": [
+    "CWS_PACKAGES_4_5_6",
+    "SUB-ENTRY-01",
+    "SUB-ENTRY-02"
+  ],
+  "branch": "poc3-development",
+  "head": "e048c5cbbd2aad5b00426ddadfcf403fd6e32bf2",
+  "published": false,
+  "uiBuild": "PASS",
+  "routeTestGroups": 4,
+  "agentHttpTests": 264,
+  "regressionReport": "subscription-journey-regressions-latest.json",
+  "supplementalRegistration": "subscription-journey-registration.json",
+  "modelQuality": "NOT_SCORED_SCRIPTED_EXTRACTION_ONLY",
+  "humanReview": "PENDING",
+  "sources": {
+    "chatbot-ui/src/NewSubscriptionJourney.tsx": "b9c4b11e8feb4edc5c51230e6008e203ce19b92f96ad79ab48e63dbf8b0f971d",
+    "chatbot-ui/src/TraditionalCrmLive.tsx": "ec088a7c4171a6db78d716fd2077756226e09747f6fecb8a50aa16c2af83eba7",
+    "chatbot-ui/src/OrderWorkspace.tsx": "e6578d0d60ddf86778f92a59efd12a7e46ba7a36d798b96f3a11b57510f69465",
+    "chatbot-ui/src/SubscriptionBrowser.tsx": "52b5d8280c5356a94fc69514c347bfd4fe3892c7b9eff9d56d01f7ac8ff65291",
+    "chatbot-ui/src/ContextualAssistant.tsx": "44e1fe16c2fef0fc2257ccf268ee394260b2fabcbe31ea394d3130c9e9376739",
+    "chatbot-ui/src/AdvisorWizard.tsx": "353b0bd2bf5a7ff1a4a3af91b6106a9fcb3271d6f1d2e5dd1386fc4f161a01ff",
+    "chatbot-ui/src/CommercialWorkspace.tsx": "4552850382761a53e87c891a9392f2a3e606b0bcaa79039813fa31e7d8896793",
+    "chatbot-ui/src/commercialApi.ts": "62fa086dd87f443804112d7b71239ad84f2ce94a4ab67a18a3e3f92709e76584",
+    "chatbot-ui/src/orderApi.ts": "92a25d01e3cfdc56b89dbc6e0d3c6810ac4b44f4ecb043bb4cb508059d09259b",
+    "chatbot-ui/src/customerRoutes.ts": "0ba9075d106ce739addf80963926deaa4bc3301c6c1ad642863eccc69e40620b",
+    "chatbot-ui/src/customerWorkspace.css": "baca632d23b522b71c535969153c61d0a909214028825c66d04f826280f70942",
+    "integration-tests/subscription-journey-browser.mjs": "49b840dc5e73b72ef49c2e0a777610eeb4610845346692d7d5caabac63d217d0",
+    "integration-tests/poc3-m8-order-browser.mjs": "62b58423d5285719be4ef39b80165b0e0fd77815bf66941f0f632496e85c1e90",
+    "integration-tests/poc3-m7-wizard-browser.mjs": "12c4713137d162d8356c6a5bd6eee72e6bca573a1d1baf0b98f601bf9c622fd8",
+    "integration-tests/poc3-m11-browser.mjs": "4aa4e5691384bf7a310673dd99d2e349f733d281bf9099dc9f5b8898dc90c397",
+    "integration-tests/run-m4.mjs": "b9e0beec8330d41fc7333190dc2608c3deef44833f222db40ef3aae64fe20e3b",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "9435a81495cec3c9a74ccdbbd1efdb21929fae72c82d5073f0291430f0904b60"
+  },
+  "liveServicesDataConfigurationChanged": false,
+  "additionalApiSchemaMigrationDependencies": false,
+  "retainedGates": [
+    "seven legacy findings",
+    "general intake/local model quality",
+    "billing priority/revision",
+    "human/business/M14 activation/M15/release"
+  ]
+}

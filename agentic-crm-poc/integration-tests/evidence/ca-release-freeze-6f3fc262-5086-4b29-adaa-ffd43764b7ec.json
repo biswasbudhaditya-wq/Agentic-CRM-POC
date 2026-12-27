@@ -1,0 +1,27 @@
+{
+  "id": "6f3fc262-5086-4b29-adaa-ffd43764b7ec",
+  "protocol": "CA-RELEASE-1",
+  "createdAt": "2026-12-17T04:15:55.050Z",
+  "model": "SCRIPTED_INPUT_ONLY_NOT_LIVE_MODEL_QUALITY",
+  "sourceSha256": {
+    "ai-agent/agent/contextual_assistance.py": "337f97a5f37f5b7dd084207d60ff4048cea8d6920ce7f106497c375fc2a16dae",
+    "ai-agent/agent/contextual_continuity.py": "ca7aec88ac4a4480555da4b992ea99b7ced0058a8192013311a81856f99ae38a",
+    "ai-agent/agent/contextual_commercial.py": "d8c018b81780654b27320acf4a40ce7aba779391b8505dcf4f3a7aa5672f16cd",
+    "ai-agent/agent/contextual_customers.py": "0d7dc2fa7b3ab514cac7611dd205feaea4068de2d7a936d9ded25e83f7f03036",
+    "ai-agent/agent/contextual_investigations.py": "c6bfbba987a82f6ff30f34d485c611f50e9a93292558875137901381fc69df2d",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "ai-agent/agent/billing_investigation.py": "84aed47abab54a762b6bfbe39b9ac376ce9012699fe878d26bd4cd36c5336f04",
+    "ai-agent/agent/order_investigation.py": "da28bdc4e01fb1e2832b8ef9e860fc36e1a110831ed957ec1bb61d0cf726e4f3",
+    "ai-agent/agent/chat.py": "51b844e96a3249f1016edbac352e18421b292caf2dfd2df733db8dbba9f9dd48",
+    "ai-agent/agent/tools.py": "45bfe69219beceb849ad4188268641f9a08de806ba57fdd0d0894ee9285f72df",
+    "ai-agent/agent/main.py": "b80d0a26f7397f85748441230ab535cd82f443af369096b37e67b46c871627f4",
+    "ai-agent/agent/config.py": "66cef94fca9b7090cab225bb722e9b579b0d99e89f851000adb7d314c206f9a3",
+    "ai-agent/experiments/contextual_release_fixture.py": "ca2a055209510c45c1bf6251aba7584837f0dcff68bf25dd350947b23ea2a7fb",
+    "chatbot-ui/src/ContextualAssistant.tsx": "36360dba36cd8034913a0e74247f0c9e3f0e1b29694da5f85476ca317c072174",
+    "chatbot-ui/src/contextualApi.ts": "92039787b90e81a7ce1c046307b09d3f6d4fa5e6aecc42f1d558d018df3ff155",
+    "integration-tests/contextual-assistance/release-panel-v1.json": "cced032a3eb1d37ef8e9b485a1baacb30038dc2b605016575dc5d4de91ec88e5",
+    "docs/poc3/P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md": "157730641d26dc4d945e323dffcc4122c923199c241df5f0da891ba45d84a29b",
+    "integration-tests/contextual-release-gateway.mjs": "3a093bd5c2924cb672739ecdf1126bf91ac0592b9e0dc54662f77563a972cdaf",
+    "integration-tests/run-m4.mjs": "aa3fe819d64e3008234809616a0ca2dfcdeae8a551ac408bb2d84d683cb8b83d"
+  }
+}

@@ -14,7 +14,7 @@ export type OrderDiagnosis = { runId: string; version: number; orderId: string; 
 
 const path = '/api/order-investigations';
 
-function checked(value: unknown): OrderDiagnosis {
+export function checked(value: unknown): OrderDiagnosis {
   if (isRecord(value) && isUuid(value.runId) && isUuid(value.orderId) &&
       Number.isSafeInteger(value.version) && Number(value.version) >= 1 &&
       Number.isSafeInteger(value.orderRevision) && Number(value.orderRevision) >= 1 &&

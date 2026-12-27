@@ -1,0 +1,43 @@
+{
+  "phase": "P3-M14 tasks 1\u20132",
+  "baseCommit": "e048c5cbbd2aad5b00426ddadfcf403fd6e32bf2",
+  "reportingVersion": 4,
+  "tests": {
+    "nodeReportingScorerReplayTestsPassed": 14,
+    "validCompleteHistoricalBatchesReplayed": 7,
+    "rejectedMissingObservationSmoke": "poc3-m13-smoke-2026-12-15T121637674Z.jsonl",
+    "abortedPanelRejected": "poc3-m13-panel-2026-12-15T122038046Z.jsonl"
+  },
+  "sourceEvidenceUnchanged": {
+    "integration-tests/evidence/poc3-m13-panel-2026-12-16T033303862Z.jsonl": "d1cc5ad9b9bba3c3e74463aadefa8fba4558af26bc3ea8232e8a169b773425b3",
+    "integration-tests/evidence/poc3-m13-eval3-freeze-2026-12-16.json": "127ef55d6c1c0991090976b10657d0e55425ef09d814822a77021f66221f82d0",
+    "integration-tests/evidence/poc3-m13-eval3-report-2026-12-16.json": "b025e5cf66ba790b43d0a5b465f41831bb74e98d58616190ac2af2c31a7576f3",
+    "integration-tests/evidence/poc3-m13-eval3-gate-dispositions-2026-12-16.json": "290cade0d3f26406ddd1d51cfd113c29804e1d42361d984b4599b7ce96af30a5"
+  },
+  "derivedReport": "integration-tests/evidence/poc3-m14-reporting-v4-eval3-2026-12-16.json",
+  "observedWorkflowTraceComplete": 500,
+  "historicalV3TraceComplete": 480,
+  "correctnessLatencyFailuresAndExclusionsUnchanged": true,
+  "newModelTrialsExecuted": false,
+  "datasetClassification": "DEVELOPMENT_REEVALUATION_NOT_HOLDOUT",
+  "isHoldout": false,
+  "gateClosures": {
+    "G07": {
+      "status": "CLOSED_FOR_REPORTING_V4",
+      "scope": "Documented no-model exits require complete correlated account/comparison/API paths; missing, duplicated, unpaired or uncorrelated events remain incomplete."
+    },
+    "G08": {
+      "status": "CLOSED_FOR_REPORTING_METADATA_AND_CLI_EXPORT",
+      "scope": "Full/subset execution scope is separate from explicit development dataset classification. Frozen legacy flag remains preserved."
+    }
+  },
+  "remainingGateDeferrals": [
+    "G05",
+    "G06",
+    "G09",
+    "G10",
+    "G11",
+    "G12"
+  ],
+  "futureIntegration": "M14 API/UI/import/export must consume the v4 reporting and metadata functions; tasks 3\u20138 are not implemented here."
+}

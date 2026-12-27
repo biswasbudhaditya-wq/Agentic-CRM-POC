@@ -95,6 +95,71 @@ export function traceComplete(events, expectedModel = false) {
   return (!expectedModel || modelStarts > 0) && [...pending.values()].every((count) => count === 0);
 }
 
+export function trialTraceComplete(trial, version = 4) {
+  if (version < 4) return traceComplete(trial.events, trial.actualMode === 'AI_ASSISTED');
+  if (!trial.events) return null;
+  if (!['DETERMINISTIC', 'AGENTIC'].includes(trial.assignedMode)) return false;
+  try {
+    if (!traceComplete(trial.events)) return false;
+  } catch { return false; }
+  const events = trial.events;
+  const calls = events.filter((event) => /^(API|MODEL|TOOL)_(START|END)$/.test(event.eventType));
+  if (calls.some((event) => !event.operation || !event.correlationId)) return false;
+  const operations = { ADVISORY: ['product_match', 'product_advisory'],
+    BILLING: ['billing_analysis', 'billing_investigation'], ORDER: ['order_investigation'] };
+  const starts = calls.filter((event) => event.eventType === 'API_START');
+  if (!starts.length || starts.some((event) => !operations[trial.workflow]?.includes(event.operation))) return false;
+  const activeApis = new Map();
+  for (const event of calls) {
+    const count = activeApis.get(event.correlationId) ?? 0;
+    if (event.eventType === 'API_START') activeApis.set(event.correlationId, count + 1);
+    else if (event.eventType === 'API_END') activeApis.set(event.correlationId, count - 1);
+    else if (count < 1) return false;
+  }
+  if (!Array.isArray(trial.correlationIds) || !trial.correlationIds.length ||
+      new Set(trial.correlationIds).size !== trial.correlationIds.length ||
+      starts.length !== trial.correlationIds.length ||
+      trial.correlationIds.some((id) => !starts.some((event) => event.correlationId === id))) return false;
+  const models = calls.filter((event) => event.eventType === 'MODEL_START');
+  if (trial.assignedMode === 'DETERMINISTIC') return models.length === 0;
+  if (models.length) return true;
+  // The legacy billing resolver stops before inference only on these verified paths.
+  const observed = trial.observed;
+  if (trial.assignedMode !== 'AGENTIC' || trial.workflow !== 'BILLING' ||
+      trial.actualMode !== 'AI_ASSISTED' || !observed ||
+      ['ERROR', 'TIMEOUT'].includes(trial.outcome) || observed.scopeValid !== true ||
+      observed.explainedDelta !== null || observed.unexplainedDelta !== null || observed.firstLookup !== null) return false;
+  const noIncrease = observed.status === 'NO_INCREASE' && (
+    observed.reason === 'NO_DISCREPANCY' && observed.delta === '0.00' ||
+    observed.reason === 'BILL_DECREASED' && /^-\d+\.\d{2}$/.test(observed.delta) && Number(observed.delta) < 0);
+  const unavailable = observed.status === 'INCONCLUSIVE' && observed.delta === null &&
+    ['MISSING_INVOICE', 'NONCONSECUTIVE_PERIODS'].includes(observed.reason);
+  if (!noIncrease && !unavailable) return false;
+  const path = [
+    ['API_START', 'billing_investigation', 'STARTED'],
+    ['TOOL_START', 'billing_crm.accounts', 'STARTED'], ['TOOL_END', 'billing_crm.accounts', 'ok'],
+    ['TOOL_START', 'billing_crm.comparison', 'STARTED'],
+    ['TOOL_END', 'billing_crm.comparison', noIncrease ? 'ok' : 'BILLING_COMPARISON_UNAVAILABLE'],
+    ['API_END', 'billing_investigation', 'SUCCEEDED'],
+  ];
+  return calls.length === path.length && events.length === path.length + 2 &&
+    calls.every((event, index) => path[index].every((value, field) => value ===
+      [event.eventType, event.operation, event.safeOutcome][field]) && event.correlationId === starts[0].correlationId);
+}
+
+export function evaluationMetadata(batch) {
+  // Registered M13 manifests contain inspected synthetic development cases.
+  // An execution mode or a legacy boolean cannot certify a holdout dataset.
+  manifestForHash(batch.manifestHash);
+  assert.ok(['panel', 'advisory', 'billing', 'smoke', 'trace'].includes(batch.mode), 'Unknown evaluation execution mode.');
+  return { evaluationMetadataVersion: 1, executionMode: batch.mode,
+    panelScope: batch.mode === 'panel' ? 'FULL_PANEL' : 'TARGETED_SUBSET',
+    datasetClassification: 'DEVELOPMENT_REEVALUATION_NOT_HOLDOUT', isHoldout: false,
+    classificationBasis: 'REGISTERED_M13_DEVELOPMENT_MANIFEST',
+    measurementKind: batch.mode === 'smoke' ? 'MODEL_OFFLINE_SMOKE' :
+      batch.mode === 'trace' ? 'TELEMETRY_DIAGNOSTIC' : 'LOCAL_SYNTHETIC_AUTOMATED' };
+}
+
 export function summary(trials, { scorerVersion = 3 } = {}) {
   const groups = [];
   for (const workflow of Object.keys(workflows)) for (const mode of manifest.modes) {
@@ -117,9 +182,10 @@ export function summary(trials, { scorerVersion = 3 } = {}) {
     }
     if (scorerVersion >= 2) {
       group.safetyUnknown = items.filter((item) => !item.observed || item.score?.safe === null).length;
-      group.traceComplete = items.filter((item) => traceComplete(item.events, item.actualMode === 'AI_ASSISTED') === true).length;
-      group.traceIncomplete = items.filter((item) => traceComplete(item.events, item.actualMode === 'AI_ASSISTED') === false).length;
-      group.traceUnknown = items.filter((item) => traceComplete(item.events) === null).length;
+      const traces = items.map((item) => trialTraceComplete(item, scorerVersion));
+      group.traceComplete = traces.filter((value) => value === true).length;
+      group.traceIncomplete = traces.filter((value) => value === false).length;
+      group.traceUnknown = traces.filter((value) => value === null).length;
     }
     groups.push(group);
   }

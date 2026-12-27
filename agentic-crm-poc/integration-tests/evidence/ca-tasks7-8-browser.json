@@ -1,0 +1,15 @@
+{
+  "status": "PASS",
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_EXTRACTION_NOT_LIVE_MODEL_ACCURACY",
+  "cases": [
+    "invoice and exact missing period",
+    "single compact needs review without page navigation",
+    "eligible exact gross prices",
+    "budget correction retains data/OTT",
+    "honest no-match",
+    "zero quote/order POST",
+    "desktop/390px and keyboard focus"
+  ],
+  "runtimeExceptions": []
+}

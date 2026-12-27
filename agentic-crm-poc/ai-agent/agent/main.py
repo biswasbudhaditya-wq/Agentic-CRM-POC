@@ -1,4 +1,6 @@
 import re
+import json
+from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
@@ -10,9 +12,13 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from .billing_crm import BillingCrmClient, BillingRejected, BillingUnavailable, InvalidBillingResponse
 from .billing_investigation import BillingInvestigations, InvestigationError
+from .voice_http import install_voice_routes
 from .billing_rules import BillingRules, BillingRuleError
+from .evaluation_client import EvaluationClient, EvaluationReadError, export_csv
 from .chat import ChatService
 from .config import Settings
+from .contextual_assistance import ContextualAssistance, ContextualError
+from .contextual_customers import RegistrationCapability
 from .interaction_telemetry import record as record_interaction
 from .crm_client import AccountOutcomeUnknown, ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
 from .ollama_client import ModelInvalidResponse, ModelUnavailable, OllamaClient
@@ -44,6 +50,34 @@ class ChatRequest(BaseModel):
 class ReviewedDraftRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     version: int = Field(ge=1, le=2147483647)
+
+
+class ContextualStart(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    message: str = Field(min_length=1,max_length=4000)
+    context_version: int = Field(alias="contextVersion",ge=0)
+    client_request_id: str = Field(alias="clientRequestId",min_length=36,max_length=36)
+
+    @field_validator("message")
+    @classmethod
+    def safe_message(cls,value):
+        if not value.strip() or any((ord(c)<32 and c not in "\n\t\r") or 0xD800<=ord(c)<=0xDFFF for c in value):
+            raise ValueError("Supply a nonblank message without control characters.")
+        return value.strip()
+
+
+class ContextualTurn(ContextualStart):
+    expected_run_version: int = Field(alias="expectedRunVersion",ge=1)
+
+
+class ContextualAction(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    context_version: int = Field(alias="contextVersion",ge=0)
+    expected_run_version: int = Field(alias="expectedRunVersion",ge=1)
+    client_request_id: str = Field(alias="clientRequestId",min_length=36,max_length=36)
+    action_id: str = Field(alias="actionId",min_length=36,max_length=36)
+    choice_id: str | None = Field(default=None,alias="choiceId",min_length=36,max_length=36)
+    needs: dict | None = None
 
 
 class InvestigationRequest(ChatRequest):
@@ -194,34 +228,74 @@ def _correlation_id(candidate: str | None) -> str:
 
 
 def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
-    app = FastAPI(title="Agentic Telecom CRM Agent", version="0.1.0")
+    @asynccontextmanager
+    async def lifespan(application):
+        try:
+            if isinstance(model, OllamaClient) and model._managed: model.begin_prepare()
+            yield
+        finally:
+            application.state.contextual.close()
+    app = FastAPI(title="Agentic Telecom CRM Agent", version="0.1.0", lifespan=lifespan)
     settings = Settings.from_environment()
     app.state.settings = settings
     sessions = SessionStore(settings.session_ttl_seconds)
     crm = CrmClient(settings.core_crm_base_url, settings.tool_token)
     trusted_crm = TrustedCrmClient(settings.core_crm_base_url, settings.trusted_action_token)
     if model is None:
-        model = OllamaClient(settings.ollama_base_url, settings.ollama_model)
+        model = OllamaClient(settings.ollama_base_url, settings.ollama_model, manage_readiness=True)
     chat = ChatService(crm, model)
     billing_crm = BillingCrmClient(settings.core_crm_base_url, settings.billing_read_token)
     billing = BillingInvestigations(billing_crm, model,
-                                    choose_follow_up=choose_billing_follow_up)
+                                    choose_follow_up=choose_billing_follow_up, prioritize_first=True)
     billing_rules = BillingRules(billing_crm)
     advisor = ProductAdvisor(crm, model)
     order_investigations = OrderInvestigations(crm, model)
+    evaluations = EvaluationClient(settings.core_crm_base_url, settings.tool_token)
+    contextual = ContextualAssistance(crm, lambda session,trace: revoke_pending_order_review(session,trace),RegistrationCapability(crm,model,lambda session,trace: revoke_pending_order_review(session,trace)),billing=billing_crm,advisor=advisor,model=model,enabled=settings.contextual_assistance_enabled)
+    app.state.contextual = contextual
 
     @app.middleware("http")
     async def set_correlation_id(request: Request, call_next):
         started = monotonic()
         request.state.correlation_id = _correlation_id(request.headers.get(CORRELATION_HEADER))
         record_interaction(request.url.path, request.method, request.state.correlation_id, started, None)
+        if request.url.path.startswith("/api/contextual-assistance/"):
+            chunks=[];size=0
+            async for chunk in request.stream():
+                size+=len(chunk)
+                if size>32768:
+                    record_interaction(request.url.path,request.method,request.state.correlation_id,started,413)
+                    return JSONResponse(status_code=413,content={"code":"REQUEST_TOO_LARGE","message":"Assistance requests must not exceed 32 KiB.","correlationId":request.state.correlation_id},headers={"Cache-Control":"no-store",CORRELATION_HEADER:request.state.correlation_id})
+                chunks.append(chunk)
+            request._body=b"".join(chunks)
+            if request._body:
+                def distinct_object(pairs):
+                    result={}
+                    for key,value in pairs:
+                        if key in result:raise ValueError("Duplicate JSON field")
+                        result[key]=value
+                    return result
+                try:
+                    def invalid_constant(value):raise ValueError("Non-finite JSON number")
+                    decoded=json.loads(request._body,object_pairs_hook=distinct_object,parse_constant=invalid_constant)
+                    if not isinstance(decoded,dict):raise ValueError("Expected object")
+                    pending=[(decoded,0)];nodes=0
+                    while pending:
+                        item,depth=pending.pop();nodes+=1
+                        if depth>32 or nodes>4096:raise ValueError("JSON structure limit")
+                        if isinstance(item,str) and any((ord(c)<32 and c not in "\n\r\t") or 0xD800<=ord(c)<=0xDFFF for c in item):raise ValueError("Invalid text")
+                        if isinstance(item,dict):pending.extend((v,depth+1) for pair in item.items() for v in pair)
+                        elif isinstance(item,list):pending.extend((v,depth+1) for v in item)
+                except (ValueError,UnicodeDecodeError,RecursionError):
+                    record_interaction(request.url.path,request.method,request.state.correlation_id,started,400)
+                    return JSONResponse(status_code=400,content={"code":"INVALID_REQUEST","message":"Supply one valid JSON object without duplicate fields.","correlationId":request.state.correlation_id},headers={"Cache-Control":"no-store",CORRELATION_HEADER:request.state.correlation_id})
         try:
             response = await call_next(request)
         except Exception:
             record_interaction(request.url.path, request.method, request.state.correlation_id, started, 500)
             raise
         response.headers[CORRELATION_HEADER] = request.state.correlation_id
-        if request.url.path.startswith(("/api/billing-investigations", "/api/billing/invoices", "/api/billing-analyses",
+        if request.url.path.startswith(("/api/voice/", "/api/contextual-assistance/", "/api/evaluations", "/api/billing-investigations", "/api/billing/invoices", "/api/billing-analyses",
                                         "/api/manual/", "/api/workspace",
                                         "/api/catalog/", "/api/product-matches", "/api/product-advisories",
                                         "/api/quote-preview", "/api/quotes", "/api/product-orders",
@@ -238,7 +312,9 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
     @app.exception_handler(AdvisorError)
     @app.exception_handler(OrderInvestigationError)
     @app.exception_handler(BillingRuleError)
-    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError | OrderInvestigationError | BillingRuleError):
+    @app.exception_handler(EvaluationReadError)
+    @app.exception_handler(ContextualError)
+    async def handle_agent_error(request: Request, error: AgentError | InvestigationError | AdvisorError | OrderInvestigationError | BillingRuleError | EvaluationReadError | ContextualError):
         return JSONResponse(status_code=error.status, content={
             "code": error.code,
             "message": error.message,
@@ -331,6 +407,8 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
         except ValueError:
             raise AgentError(400, "INVALID_REQUEST", "Supply a valid UUID.") from None
 
+    install_voice_routes(app,settings,require_session,require_ui_origin)
+
     def read_owned_record(request: Request, raw_id: str, record_type: str) -> JSONResponse:
         session = require_session(request)
         record_id = resource_uuid(raw_id)
@@ -365,6 +443,38 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             revoke_pending_order_review(session, request.state.correlation_id)
         status, payload = chat.turn(session, body.message, request.state.correlation_id)
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    def contextual_body(body):
+        result=body.model_dump(by_alias=True,exclude_none=True)
+        for key in ("clientRequestId","actionId","choiceId"):
+            if key in result: result[key]=str(resource_uuid(result[key]))
+        return result
+
+    @app.get("/api/contextual-assistance/status",summary="Read contextual capability availability")
+    def contextual_status(request: Request):
+        require_session(request)
+        return {"enabled":contextual.enabled,"contractVersion":"CA-CONTRACT-6"}
+
+    @app.post("/api/contextual-assistance/runs", summary="Start or recover a bounded contextual request")
+    def start_contextual(body: ContextualStart,request: Request):
+        require_ui_origin(request)
+        value,created=contextual.start(require_session(request),contextual_body(body),request.state.correlation_id)
+        request.state.assigned_mode="CONTEXTUAL";request.state.actual_mode="DETERMINISTIC"
+        return JSONResponse(status_code=201 if created else 200,content=value)
+
+    @app.get("/api/contextual-assistance/runs/{run_id}", summary="Read a session-owned contextual run")
+    def read_contextual(run_id: str,request: Request):
+        return contextual.get(require_session(request),str(resource_uuid(run_id)),request.state.correlation_id)
+
+    @app.post("/api/contextual-assistance/runs/{run_id}/turns", summary="Clarify a versioned contextual request")
+    def turn_contextual(run_id: str,body: ContextualTurn,request: Request):
+        require_ui_origin(request)
+        return contextual.update(require_session(request),str(resource_uuid(run_id)),contextual_body(body),request.state.correlation_id)
+
+    @app.post("/api/contextual-assistance/runs/{run_id}/actions", summary="Apply an offered scope or cancellation action")
+    def action_contextual(run_id: str,body: ContextualAction,request: Request):
+        require_ui_origin(request)
+        return contextual.update(require_session(request),str(resource_uuid(run_id)),contextual_body(body),request.state.correlation_id,action=True)
 
     @app.get("/api/customers/{id}", summary="Select a customer from the current search")
     def select_customer(id: str, request: Request) -> JSONResponse:
@@ -1055,6 +1165,52 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                     session.active_draft_version = None
                     session.selection_epoch += 1
         return JSONResponse(status_code=status, content=payload, headers={"Cache-Control": "no-store"})
+
+    def evaluation_read(request, suffix, *, exporting=False):
+        session = require_session(request)
+        if request.headers.get("origin") is not None or request.headers.get("sec-fetch-site") == "cross-site":
+            require_ui_origin(request)
+        items = list(request.query_params.multi_items())
+        allowed = {"reportingVersion", "workflow", "assignedMode", "actualMode", "scenario", "outcome",
+                   "modelDigest", "catalogRevision", "from", "to", "limit", "offset"}
+        if exporting:
+            allowed.add("format")
+        if len({key for key, _ in items}) != len(items) or any(key not in allowed or not value for key, value in items):
+            raise AgentError(400, "INVALID_REQUEST", "Supply supported evaluation parameters once.")
+        query = dict(items)
+        format_ = query.pop("format", "json")
+        if format_ not in {"json", "csv"}:
+            raise AgentError(400, "INVALID_REQUEST", "Choose JSON or CSV export.")
+        result = evaluations.read(suffix, query, session.reference, request.state.correlation_id)
+        require_session(request)  # An expired session must not receive a late archive response.
+        if exporting:
+            from fastapi.responses import Response
+            import json
+            body = export_csv(result) if format_ == "csv" else json.dumps(result, allow_nan=False)
+            return Response(body, media_type="text/csv" if format_ == "csv" else "application/json",
+                headers={"Cache-Control": "no-store", "Content-Disposition":
+                    'attachment; filename="evaluation-' + suffix.split('/')[1] + '.' + format_ + '"'})
+        return result
+
+    @app.get("/api/evaluations")
+    def evaluation_batches(request: Request):
+        return evaluation_read(request, "")
+
+    @app.get("/api/evaluations/{batch_id}/export")
+    def evaluation_export(request: Request, batch_id: str):
+        return evaluation_read(request, "/" + str(resource_uuid(batch_id)) + "/export", exporting=True)
+
+    @app.get("/api/evaluations/{batch_id}/trials/{run_id}")
+    def evaluation_trial(request: Request, batch_id: str, run_id: str):
+        return evaluation_read(request, "/" + str(resource_uuid(batch_id)) + "/trials/" + str(resource_uuid(run_id)))
+
+    @app.get("/api/evaluations/{batch_id}/trials")
+    def evaluation_trials(request: Request, batch_id: str):
+        return evaluation_read(request, "/" + str(resource_uuid(batch_id)) + "/trials")
+
+    @app.get("/api/evaluations/{batch_id}")
+    def evaluation_summary(request: Request, batch_id: str):
+        return evaluation_read(request, "/" + str(resource_uuid(batch_id)))
 
     return app
 

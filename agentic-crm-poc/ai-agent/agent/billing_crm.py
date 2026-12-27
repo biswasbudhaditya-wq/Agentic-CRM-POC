@@ -178,6 +178,7 @@ class Change(BillingPayload):
 
 
 class Comparison(BillingPayload):
+    revision: str | None = Field(default=None, exclude=True)
     currency: Literal["INR"]
     previous: Invoice
     current: Invoice
@@ -196,6 +197,11 @@ class Comparison(BillingPayload):
                 or sum((Decimal(change.changeAmount) for change in self.changes), Decimal(0)) != delta):
             raise ValueError("Invalid billing comparison.")
         return self
+
+
+class ComparisonSnapshot(BillingPayload):
+    comparison: Comparison
+    revision: Annotated[str, StringConstraints(pattern=r"^(0|[1-9][0-9]{0,18})$")]
 
 
 class UsageEvent(BillingPayload):
@@ -275,7 +281,9 @@ class BillingCrmClient:
         return self._read(f"/billing/customers/{_id(customer)}/accounts", Accounts, **context)
 
     def comparison(self, customer, account, **context):
-        return self._read(_account(customer, account) + "/comparison", Comparison, **context)
+        snapshot = self._read(_account(customer, account) + "/comparison-snapshot", ComparisonSnapshot, **context)
+        snapshot.comparison.revision = snapshot.revision
+        return snapshot.comparison
 
     def latest_invoice(self, customer, account, **context):
         return self._read(_account(customer, account) + "/invoices/latest", LatestInvoice, **context)
@@ -311,7 +319,7 @@ class BillingCrmClient:
             raise InvalidBillingResponse
         return result
 
-    def _read(self, path, schema, *, session, trace, step, timeout=CRM_TIMEOUT):
+    def _read(self, path, schema, *, session, trace, step, timeout=CRM_TIMEOUT, revision=None):
         if not self._token:
             raise BillingUnavailable
         if timeout <= 0:
@@ -320,6 +328,7 @@ class BillingCrmClient:
         request = Request(self._base_url + path, method="GET", headers={
             "Accept": "application/json", "Authorization": f"Bearer {self._token}",
             "X-CSR-Session": session, **trace_headers,
+            **({"X-Billing-Revision": revision} if revision is not None else {}),
         })
         try:
             status, payload = read_json(self._opener, request, min(timeout, CRM_TIMEOUT), expected_headers=trace_headers)

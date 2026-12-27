@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-17",
+  "scope": "contextual assistance tasks 7\u20138",
+  "status": "IMPLEMENTED_AUTHOR_VERIFIED",
+  "agentTests": 188,
+  "frozenExperimentTests": 20,
+  "integration": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES_BROWSER",
+  "modelQuality": "NOT_VERIFIED_BY_SCRIPTED_INTEGRATION",
+  "ownerAcceptance": "PENDING",
+  "independentReview": "PENDING",
+  "generalRoutingQuality": "FAILED_RETAINED",
+  "liveServicesChanged": false,
+  "businessMigrationRequired": false,
+  "sourceSha256": {
+    "ai-agent/agent/contextual_commercial.py": "61f26d68df6cd3d6026bdf2b8e45ef90a991de49f0743fa9bd86be03c5626680",
+    "ai-agent/agent/contextual_assistance.py": "1271f7803e9b13b7a63936a419ff7fd411c993129518820733cedc0632714c08",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "ai-agent/agent/main.py": "f2ff3e741a8b5aa4eed3d812ddd870dea081ad586328426dd4d927965db2ae47",
+    "ai-agent/tests/test_contextual_commercial.py": "bcf43bc7a64a9c5faf86ac48e04d572f3fec2723340112c66a4cad5cb0237483",
+    "chatbot-ui/src/ContextualAssistant.tsx": "2d84e618cdcd61a16ef40951dcab022b8030008adc58407adf4a26a15dfa3df6",
+    "chatbot-ui/src/ContextualNeedsReview.tsx": "196c9b156b58eef676abc36542567cd167a3630f62183901f7ffcaea9c81b942",
+    "chatbot-ui/src/contextualApi.ts": "ccbd0e20f00f3952517f1ebb1cf55fb4e83ffc699aea68266d74afd43d0236ec",
+    "docs/poc3/contextual-assistance-v4.openapi.json": "ccfc7c5181ece3dcbe7f2e6715a1dcee52f806e0a66a84ce16ff4539b7a2b4de"
+  }
+}

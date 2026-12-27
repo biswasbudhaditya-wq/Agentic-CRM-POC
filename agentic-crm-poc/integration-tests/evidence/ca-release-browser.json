@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_NOT_LIVE_MODEL_QUALITY",
+  "cases": [
+    "two-step retained invoice/product review",
+    "no inferred budget/data",
+    "single exact needs confirmation",
+    "other plan/version check",
+    "make it correction without retyping other needs",
+    "that charge re-read",
+    "zero quote/order POST",
+    "no Advisor navigation",
+    "desktop/390px"
+  ],
+  "runtimeExceptions": []
+}

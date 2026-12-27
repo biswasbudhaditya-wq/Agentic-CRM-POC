@@ -1,0 +1,4 @@
+{"mode":"--poc3-contextual-investigations","status":"STARTED","startedAt":"2026-12-17T10:11:43.736Z"}
+{"mode":"--poc3-contextual-investigations","status":"PASS","startedAt":"2026-12-17T10:11:43.736Z","exitCode":0,"completedAt":"2026-12-17T10:12:04.933Z"}
+{"mode":"--poc2-m4-intake","status":"STARTED","startedAt":"2026-12-17T10:12:04.933Z"}
+{"mode":"--poc2-m4-intake","status":"PASS","startedAt":"2026-12-17T10:12:04.933Z","exitCode":0,"completedAt":"2026-12-17T10:12:07.357Z"}

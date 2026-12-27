@@ -1,0 +1,64 @@
+{
+  "date": "2026-12-17",
+  "branch": "poc3-development",
+  "head": "e048c5cbbd2aad5b00426ddadfcf403fd6e32bf2",
+  "scope": "contextual tasks 11\u201314 implementation/automated handoff",
+  "status": "LOCAL_RESTRICTED_CANDIDATE_NOT_ACCEPTED_RELEASE",
+  "unitTests": 264,
+  "frozenParserTests": 20,
+  "functionalPanel": {
+    "passed": 13,
+    "total": 13,
+    "disabledCase": "PASS"
+  },
+  "regressionModes": 7,
+  "modelGate": {
+    "status": "FAILED_GATE",
+    "exactCases": {
+      "passed": 8,
+      "total": 10
+    },
+    "fields": {
+      "passed": 48,
+      "total": 60
+    },
+    "freezeId": "617832b3-4f2f-4264-82a2-0435e7b8d3ab"
+  },
+  "humanStudy": {
+    "status": "OWNER_DEFERRED",
+    "n": 0,
+    "packReady": true,
+    "startupCleanupCheck": "PASS"
+  },
+  "independentReview": "PENDING_OWNER_DEFERRED",
+  "ownerAcceptance": "PENDING",
+  "traceability": "76 group mappings; exact authored variants REVIEW_PENDING",
+  "subscriptionEntries": {
+    "SUB-ENTRY-01": "QUEUED_NOT_IMPLEMENTED",
+    "SUB-ENTRY-02": "QUEUED_NOT_IMPLEMENTED"
+  },
+  "liveServicesChanged": false,
+  "liveDataChanged": false,
+  "newDependencies": false,
+  "businessMigrationRequired": false,
+  "gitPublication": "NOT_REQUESTED_NOT_DONE",
+  "functionalFreezeId": "dfd536f1-c6ce-49a5-a95d-92013718390d",
+  "sourceSha256": {
+    "ai-agent/agent/contextual_assistance.py": "c08d24675526aa96e0e7ee63d002261821a6d9b0a7da79afe24637c19805bcf4",
+    "ai-agent/agent/contextual_continuity.py": "cde9df2578bfd74997b159c31e522721f5a689fb5d834eeac3e9f5fdee51c8cd",
+    "ai-agent/agent/contextual_commercial.py": "9864cffe5e01ab79cd251120268bf272b5cf5a19aa7c500366717fabe05f3015",
+    "ai-agent/agent/contextual_investigations.py": "c6bfbba987a82f6ff30f34d485c611f50e9a93292558875137901381fc69df2d",
+    "ai-agent/agent/contextual_customers.py": "0d7dc2fa7b3ab514cac7611dd205feaea4068de2d7a936d9ded25e83f7f03036",
+    "ai-agent/agent/config.py": "66cef94fca9b7090cab225bb722e9b579b0d99e89f851000adb7d314c206f9a3",
+    "ai-agent/agent/main.py": "b80d0a26f7397f85748441230ab535cd82f443af369096b37e67b46c871627f4",
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "chatbot-ui/src/ContextualAssistant.tsx": "9f86df7f5c8c8ff4ea6dac1d8f753e093ce295733687d78ccc1581d729b4402c",
+    "chatbot-ui/src/contextualApi.ts": "92039787b90e81a7ce1c046307b09d3f6d4fa5e6aecc42f1d558d018df3ff155",
+    "docs/poc3/contextual-assistance-v6.openapi.json": "a2bc5ca963ca056c90e222a99f113753682e6d5f7513b7cfa167a463bbd6b44f",
+    "docs/poc3/P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md": "4b4248e0a6db7b65ca2ecdf2afe8eb6e95a802dc70a1f91c77919d791cf86669",
+    "docs/poc3/design/contextual-observer.html": "0cd88393abc4b9311c44d0b4fb1bf1223d308f34f78fe399b7010b8cf7a04af9",
+    "integration-tests/contextual-usability-report.mjs": "d54b2dd7607232ef5f66d08c56f76879318259aaa1c0925babe24e6459f72a90",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "9435a81495cec3c9a74ccdbbd1efdb21929fae72c82d5073f0291430f0904b60"
+  }
+}

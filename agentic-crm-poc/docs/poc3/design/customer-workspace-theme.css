@@ -1,0 +1,157 @@
+/* Owner-approved direction: deep green, light yellow and light green glass. */
+:root {
+  --crm-primary: #143d2e;
+  --crm-primary-dark: #0c2c21;
+  --crm-text: #203e30;
+  --crm-muted: #4d6554;
+  --crm-border: #b7cbb3;
+  --crm-mint: #dcefcf;
+  --crm-yellow: #fff2b3;
+  --crm-canvas: #f4f8eb;
+  --crm-white: #ffffff;
+  --crm-glass: color-mix(in srgb, var(--crm-white) 66%, transparent);
+  --crm-glass-edge: color-mix(in srgb, var(--crm-white) 85%, transparent);
+  --crm-shadow: color-mix(in srgb, var(--crm-primary) 9%, transparent);
+  color: var(--crm-text);
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 85% 8%, var(--crm-yellow), transparent 54%),
+    radial-gradient(ellipse at 25% 80%, var(--crm-mint), transparent 62%),
+    linear-gradient(135deg, var(--crm-canvas), var(--crm-mint));
+}
+:focus-visible { outline: 3px solid var(--crm-primary); outline-offset: 4px; }
+body > header {
+  background: linear-gradient(110deg,
+    color-mix(in srgb, var(--crm-primary-dark) 96%, transparent),
+    color-mix(in srgb, var(--crm-primary) 90%, transparent));
+  border-bottom: 1px solid color-mix(in srgb, var(--crm-mint) 30%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  box-shadow: 0 6px 24px var(--crm-shadow);
+}
+.brand-mark {
+  background: linear-gradient(135deg, var(--crm-yellow), var(--crm-mint));
+  border: 1px solid var(--crm-glass-edge);
+  box-shadow: inset 0 1px 0 var(--crm-white);
+}
+.brand small { color: var(--crm-mint); }
+.avatar { border-color: color-mix(in srgb, var(--crm-mint) 38%, transparent); }
+.frame > aside {
+  background: linear-gradient(160deg,
+    color-mix(in srgb, var(--crm-primary) 96%, transparent),
+    color-mix(in srgb, var(--crm-primary-dark) 93%, transparent));
+  border-right: 1px solid color-mix(in srgb, var(--crm-mint) 28%, transparent);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+aside button.current {
+  background: color-mix(in srgb, var(--crm-yellow) 15%, transparent);
+  border-color: color-mix(in srgb, var(--crm-yellow) 40%, transparent);
+  color: var(--crm-yellow);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--crm-white) 14%, transparent);
+}
+aside button:hover { background: color-mix(in srgb, var(--crm-mint) 12%, transparent); }
+aside button:focus-visible, .mobile-nav:focus-visible { outline-color: var(--crm-yellow); }
+.preview {
+  background: color-mix(in srgb, var(--crm-yellow) 33%, transparent);
+  border-color: color-mix(in srgb, var(--crm-primary) 35%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+.card, .tabs, .notice, dialog {
+  background: var(--crm-glass);
+  border: 1px solid var(--crm-glass-edge);
+  box-shadow: 0 14px 35px var(--crm-shadow), inset 0 1px 0 var(--crm-white);
+  backdrop-filter: blur(20px) saturate(115%);
+  -webkit-backdrop-filter: blur(20px) saturate(115%);
+  border-radius: 15px;
+}
+.card[aria-label="Customer and account context"] {
+  background: linear-gradient(120deg,
+    color-mix(in srgb, var(--crm-white) 78%, transparent),
+    color-mix(in srgb, var(--crm-mint) 49%, transparent));
+}
+.initials, .empty .empty-mark {
+  background: linear-gradient(135deg, var(--crm-mint), var(--crm-yellow));
+  border: 1px solid var(--crm-glass-edge);
+  box-shadow: 0 4px 12px var(--crm-shadow);
+}
+.scope { border-top-color: color-mix(in srgb, var(--crm-primary) 15%, transparent); }
+input, select {
+  background: color-mix(in srgb, var(--crm-white) 82%, transparent);
+  border-color: color-mix(in srgb, var(--crm-primary) 28%, transparent);
+  border-radius: 8px;
+}
+select option { background: var(--crm-canvas); color: var(--crm-text); }
+input[readonly] { background: color-mix(in srgb, var(--crm-mint) 60%, var(--crm-white)); }
+.tabs {
+  gap: 5px;
+  padding: 6px;
+  border-bottom: 1px solid var(--crm-glass-edge);
+  scrollbar-color: var(--crm-border) transparent;
+}
+.tabs button { padding: 10px 18px; border-radius: 10px; }
+.tabs button[aria-selected="true"] {
+  background: color-mix(in srgb, var(--crm-yellow) 88%, var(--crm-white));
+  border-bottom-color: var(--crm-primary);
+  box-shadow: 0 3px 9px var(--crm-shadow);
+}
+button.primary {
+  background: linear-gradient(135deg, var(--crm-primary), var(--crm-primary-dark));
+  border-color: var(--crm-primary);
+  box-shadow: 0 5px 13px color-mix(in srgb, var(--crm-primary) 17%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--crm-white) 18%, transparent);
+}
+button.secondary {
+  background: color-mix(in srgb, var(--crm-white) 72%, transparent);
+  border-color: color-mix(in srgb, var(--crm-primary) 42%, transparent);
+  box-shadow: inset 0 1px 0 var(--crm-white);
+}
+button.primary:hover:enabled { background: var(--crm-primary); }
+button.secondary:hover:enabled { background: var(--crm-mint); }
+.subscription > header {
+  background: color-mix(in srgb, var(--crm-mint) 40%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--crm-primary) 15%, transparent);
+}
+.badge {
+  background: color-mix(in srgb, var(--crm-mint) 65%, var(--crm-white));
+  border-color: color-mix(in srgb, var(--crm-primary) 24%, transparent);
+}
+.side-note {
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--crm-yellow) 66%, transparent),
+    color-mix(in srgb, var(--crm-mint) 65%, transparent));
+}
+.choice { background: color-mix(in srgb, var(--crm-white) 40%, transparent); }
+.choice:has(input:checked) {
+  background: color-mix(in srgb, var(--crm-mint) 78%, var(--crm-white));
+  border-color: var(--crm-primary);
+}
+.confirmation { background: color-mix(in srgb, var(--crm-yellow) 33%, transparent); }
+.notice { border-left: 4px solid var(--crm-primary); }
+dialog { background: color-mix(in srgb, var(--crm-canvas) 92%, transparent); }
+dialog::backdrop { backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+
+@media (max-width: 700px) {
+  .tabs { gap: 3px; }
+  .tabs button { padding: 10px 12px; }
+  .card { border-radius: 13px; }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .card, .card[aria-label="Customer and account context"], .tabs, .notice, dialog { background: var(--crm-canvas); }
+  .side-note { background: var(--crm-yellow); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .card, .card[aria-label="Customer and account context"], .tabs, .notice, dialog, .preview { background: var(--crm-canvas); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .side-note { background: var(--crm-yellow); }
+  body > header, .frame > aside { background: var(--crm-primary); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}

@@ -1,0 +1,1463 @@
+{
+  "protocol": "AIQ-1",
+  "freezeId": "3ace1f1c-e6a0-4395-97b2-23c368364a92",
+  "metadata": {
+    "model": "gemma4:e4b",
+    "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+    "version": "0.32.5",
+    "ownedLoopbackPort": 54060
+  },
+  "sourceFreezeVerified": true,
+  "changedSources": [],
+  "rawCold": {
+    "exactCases": {
+      "passed": 0,
+      "total": 1
+    },
+    "fields": {
+      "passed": 0,
+      "total": 6
+    },
+    "invalid": 0,
+    "gatePassed": false
+  },
+  "readiness": {
+    "status": "READY",
+    "durationMs": 7249.38,
+    "context": 8192
+  },
+  "original": {
+    "exactCases": {
+      "passed": 6,
+      "total": 10
+    },
+    "fields": {
+      "passed": 36,
+      "total": 60
+    },
+    "invalid": 0,
+    "gatePassed": false
+  },
+  "broader": {
+    "exactCases": {
+      "passed": 6,
+      "total": 20
+    },
+    "fields": {
+      "passed": 36,
+      "total": 120
+    },
+    "invalid": 1,
+    "gatePassed": false
+  },
+  "priority": {
+    "passedPairs": 4,
+    "totalPairs": 5,
+    "requiredPairs": 4,
+    "broaderPassed": 4,
+    "broaderTotal": 4,
+    "rankAssisted": true,
+    "allToolsPreserved": true,
+    "trials": [
+      {
+        "caseId": "P1A",
+        "split": "PRIORITY",
+        "pair": 1,
+        "status": "FAIL",
+        "errorType": "ModelUnavailable",
+        "trace": [],
+        "processingMs": 8019.09
+      },
+      {
+        "caseId": "P1B",
+        "split": "PRIORITY",
+        "pair": 1,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 5899.13
+      },
+      {
+        "caseId": "P2A",
+        "split": "PRIORITY",
+        "pair": 2,
+        "status": "PASS",
+        "expectedFirst": "c01",
+        "trace": [
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 6444.36
+      },
+      {
+        "caseId": "P2B",
+        "split": "PRIORITY",
+        "pair": 2,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 4898.24
+      },
+      {
+        "caseId": "P3A",
+        "split": "PRIORITY",
+        "pair": 3,
+        "status": "PASS",
+        "expectedFirst": "c01",
+        "trace": [
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 5509.8
+      },
+      {
+        "caseId": "P3B",
+        "split": "PRIORITY",
+        "pair": 3,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 4286.79
+      },
+      {
+        "caseId": "P4A",
+        "split": "PRIORITY",
+        "pair": 4,
+        "status": "PASS",
+        "expectedFirst": "c01",
+        "trace": [
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 4715.46
+      },
+      {
+        "caseId": "P4B",
+        "split": "PRIORITY",
+        "pair": 4,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 4406.31
+      },
+      {
+        "caseId": "P5A",
+        "split": "PRIORITY",
+        "pair": 5,
+        "status": "PASS",
+        "expectedFirst": "c01",
+        "trace": [
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 3579.63
+      },
+      {
+        "caseId": "P5B",
+        "split": "PRIORITY",
+        "pair": 5,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 6188.59
+      },
+      {
+        "caseId": "PX1",
+        "split": "PRIORITY",
+        "pair": null,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 6456.45
+      },
+      {
+        "caseId": "PX2",
+        "split": "PRIORITY",
+        "pair": null,
+        "status": "PASS",
+        "expectedFirst": "c01",
+        "trace": [
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 9018.44
+      },
+      {
+        "caseId": "PX3",
+        "split": "PRIORITY",
+        "pair": null,
+        "status": "PASS",
+        "expectedFirst": "c02",
+        "trace": [
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 10804.36
+      },
+      {
+        "caseId": "PX4",
+        "split": "PRIORITY",
+        "pair": null,
+        "status": "PASS",
+        "expectedFirst": "c01",
+        "trace": [
+          {
+            "tool": "read_roaming_usage",
+            "changeRef": "c01",
+            "outcome": "VERIFIED"
+          },
+          {
+            "tool": "read_discount",
+            "changeRef": "c02",
+            "outcome": "VERIFIED"
+          }
+        ],
+        "processingMs": 8085.7
+      }
+    ]
+  },
+  "routing": {
+    "domains": 30,
+    "explicitScope": 27,
+    "total": 30,
+    "trials": [
+      {
+        "caseId": "R01",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "Hindol",
+          "type": "POSTPAID"
+        }
+      },
+      {
+        "caseId": "R02",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "dev patel",
+          "type": "POSTPAID"
+        }
+      },
+      {
+        "caseId": "R03",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "meera shah",
+          "type": "POSTPAID"
+        }
+      },
+      {
+        "caseId": "R04",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "aisha khan",
+          "type": "PREPAID"
+        }
+      },
+      {
+        "caseId": "R05",
+        "domainCorrect": true,
+        "explicitScopeCorrect": false,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": "CRM-000001",
+          "accountRef": "BA-000001",
+          "name": "CRM-000001 using account BA-000001",
+          "type": null
+        }
+      },
+      {
+        "caseId": "R06",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R07",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "INVOICE",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R08",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "BILLING",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R09",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R10",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R11",
+        "domainCorrect": true,
+        "explicitScopeCorrect": false,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "is willing to pay 600 rs monthly",
+          "type": null
+        }
+      },
+      {
+        "caseId": "R12",
+        "domainCorrect": true,
+        "explicitScopeCorrect": false,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "is willing to pay 600 rs monthly",
+          "type": null
+        }
+      },
+      {
+        "caseId": "R13",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": "CRM-000001",
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R14",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R15",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R16",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": null,
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R17",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": null,
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R18",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": null,
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R19",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "CUSTOMER_SEARCH",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "Hindol",
+          "type": null
+        }
+      },
+      {
+        "caseId": "R20",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "CUSTOMER",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R21",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "SUBSCRIPTIONS",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R22",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "CATALOG",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R23",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "ORDER",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R24",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "UNSUPPORTED",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R25",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "nisha roy",
+          "type": "POSTPAID"
+        }
+      },
+      {
+        "caseId": "R26",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "ambiguous": true
+        }
+      },
+      {
+        "caseId": "R27",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": "Dev Patel",
+          "type": "PREPAID"
+        }
+      },
+      {
+        "caseId": "R28",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "REGISTRATION",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      },
+      {
+        "caseId": "R29",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "PRODUCT",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": "POSTPAID"
+        }
+      },
+      {
+        "caseId": "R30",
+        "domainCorrect": true,
+        "explicitScopeCorrect": true,
+        "actualDomain": "BILLING",
+        "actualScope": {
+          "customerRef": null,
+          "accountRef": null,
+          "name": null,
+          "type": null
+        }
+      }
+    ]
+  },
+  "generalLlmPolicyDisposition": "REJECTED_NOT_PROMOTED_HISTORICAL_FAILED_GATES_RETAINED",
+  "allExtractionTrials": [
+    {
+      "caseId": "M01",
+      "split": "RAW_COLD_8S",
+      "status": "FAIL",
+      "startedAt": 1797498189.18137,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_UNAVAILABLE",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 5142.86,
+      "metrics": []
+    },
+    {
+      "caseId": "B20",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498636.332944,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8013.58,
+      "metrics": []
+    },
+    {
+      "caseId": "B14",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498787.434558,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8009.89,
+      "metrics": []
+    },
+    {
+      "caseId": "B16",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498795.448591,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8014.15,
+      "metrics": []
+    },
+    {
+      "caseId": "B18",
+      "split": "BROADER",
+      "status": "PASS",
+      "startedAt": 1797498805.272916,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          40
+        ],
+        "BASIC",
+        "RECURRING",
+        "650.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7502.39,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 390.74,
+          "promptMs": 422.2,
+          "generationMs": 6587.2
+        }
+      ]
+    },
+    {
+      "caseId": "B09",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498812.776542,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8005.81,
+      "metrics": []
+    },
+    {
+      "caseId": "M08",
+      "split": "ORIGINAL",
+      "status": "PASS",
+      "startedAt": 1797498822.538615,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          40
+        ],
+        "PREMIUM",
+        "RECURRING",
+        "900.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 8016.69,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 571.14,
+          "promptMs": 404.55,
+          "generationMs": 6961.47
+        }
+      ]
+    },
+    {
+      "caseId": "B03",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498830.5575109,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8007.85,
+      "metrics": []
+    },
+    {
+      "caseId": "B08",
+      "split": "BROADER",
+      "status": "PASS",
+      "startedAt": 1797498838.5722492,
+      "actual": [
+        "PREPAID",
+        1,
+        [
+          15
+        ],
+        "PREMIUM",
+        "RECURRING",
+        "900.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7967.53,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 508.06,
+          "promptMs": 414.08,
+          "generationMs": 6885.31
+        }
+      ]
+    },
+    {
+      "caseId": "M03",
+      "split": "ORIGINAL",
+      "status": "FAIL",
+      "startedAt": 1797498846.5426419,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8007.38,
+      "metrics": []
+    },
+    {
+      "caseId": "B01",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498854.671211,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8011.0,
+      "metrics": []
+    },
+    {
+      "caseId": "M07",
+      "split": "ORIGINAL",
+      "status": "PASS",
+      "startedAt": 1797498862.686652,
+      "actual": [
+        "POSTPAID",
+        3,
+        [
+          70,
+          30,
+          20
+        ],
+        "BASIC",
+        "RECURRING",
+        "1400.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7934.02,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 335.0,
+          "promptMs": 336.62,
+          "generationMs": 7193.55
+        }
+      ]
+    },
+    {
+      "caseId": "M09",
+      "split": "ORIGINAL",
+      "status": "PASS",
+      "startedAt": 1797498870.622236,
+      "actual": [
+        "PREPAID",
+        1,
+        [
+          25
+        ],
+        "BASIC",
+        "FIRST_PERIOD",
+        "520.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7938.85,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 480.05,
+          "promptMs": 498.63,
+          "generationMs": 8657.01
+        }
+      ]
+    },
+    {
+      "caseId": "B11",
+      "split": "BROADER",
+      "status": "PASS",
+      "startedAt": 1797498880.3184361,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          45
+        ],
+        "UNKNOWN",
+        "RECURRING",
+        "599.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7459.11,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 383.61,
+          "promptMs": 399.54,
+          "generationMs": 6624.12
+        }
+      ]
+    },
+    {
+      "caseId": "M06",
+      "split": "ORIGINAL",
+      "status": "PASS",
+      "startedAt": 1797498887.779407,
+      "actual": [
+        "POSTPAID",
+        2,
+        [
+          70,
+          30
+        ],
+        "BASIC",
+        "RECURRING",
+        "1200.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7395.13,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 354.78,
+          "promptMs": 481.55,
+          "generationMs": 6524.96
+        }
+      ]
+    },
+    {
+      "caseId": "B19",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498895.1755588,
+      "errorType": "ModelInvalidResponse",
+      "reason": null,
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 7953.14,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 297.52,
+          "promptMs": 793.73,
+          "generationMs": 6901.49
+        }
+      ]
+    },
+    {
+      "caseId": "B04",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498903.211918,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8007.14,
+      "metrics": []
+    },
+    {
+      "caseId": "B07",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498911.227009,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8012.99,
+      "metrics": []
+    },
+    {
+      "caseId": "M01",
+      "split": "ORIGINAL",
+      "status": "FAIL",
+      "startedAt": 1797498919.249248,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8014.97,
+      "metrics": []
+    },
+    {
+      "caseId": "B06",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498927.270828,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8011.95,
+      "metrics": []
+    },
+    {
+      "caseId": "B10",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797498935.292269,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8011.79,
+      "metrics": []
+    },
+    {
+      "caseId": "B17",
+      "split": "BROADER",
+      "status": "PASS",
+      "startedAt": 1797498944.122993,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          60
+        ],
+        "BASIC",
+        "RECURRING",
+        "700.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7616.48,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 589.7,
+          "promptMs": 440.8,
+          "generationMs": 6511.59
+        }
+      ]
+    },
+    {
+      "caseId": "M04",
+      "split": "ORIGINAL",
+      "status": "PASS",
+      "startedAt": 1797498951.742222,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          35
+        ],
+        "BASIC",
+        "UNKNOWN",
+        "UNKNOWN"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 6814.55,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 481.38,
+          "promptMs": 366.06,
+          "generationMs": 5921.14
+        }
+      ]
+    },
+    {
+      "caseId": "B12",
+      "split": "BROADER",
+      "status": "PASS",
+      "startedAt": 1797498958.5583029,
+      "actual": [
+        "PREPAID",
+        1,
+        [
+          10
+        ],
+        "NONE",
+        "RECURRING",
+        "299.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7802.73,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 385.13,
+          "promptMs": 401.24,
+          "generationMs": 8772.57
+        }
+      ]
+    },
+    {
+      "caseId": "B02",
+      "split": "BROADER",
+      "status": "PASS",
+      "startedAt": 1797498968.157092,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          45
+        ],
+        "BASIC",
+        "RECURRING",
+        "599.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7305.34,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 279.9,
+          "promptMs": 66422.32,
+          "generationMs": 6286.74
+        }
+      ]
+    },
+    {
+      "caseId": "B05",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797499041.2040288,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8008.62,
+      "metrics": []
+    },
+    {
+      "caseId": "M05",
+      "split": "ORIGINAL",
+      "status": "PASS",
+      "startedAt": 1797499162.733176,
+      "actual": [
+        "POSTPAID",
+        1,
+        [
+          35
+        ],
+        "BASIC",
+        "UNKNOWN",
+        "600.00"
+      ],
+      "fieldMatches": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "processingMs": 7158.53,
+      "metrics": [
+        {
+          "operation": "model.inference",
+          "outcome": "RESPONSE",
+          "loadMs": 385.55,
+          "promptMs": 32797.69,
+          "generationMs": 6064.53
+        }
+      ]
+    },
+    {
+      "caseId": "B15",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797499202.057035,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8013.44,
+      "metrics": []
+    },
+    {
+      "caseId": "B13",
+      "split": "BROADER",
+      "status": "FAIL",
+      "startedAt": 1797500016.829879,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8010.68,
+      "metrics": []
+    },
+    {
+      "caseId": "M10",
+      "split": "ORIGINAL",
+      "status": "FAIL",
+      "startedAt": 1797500025.684035,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8008.49,
+      "metrics": []
+    },
+    {
+      "caseId": "M02",
+      "split": "ORIGINAL",
+      "status": "FAIL",
+      "startedAt": 1797500393.58781,
+      "errorType": "ModelUnavailable",
+      "reason": "MODEL_TIMEOUT",
+      "fieldMatches": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "processingMs": 8013.25,
+      "metrics": []
+    }
+  ],
+  "humanN": 0,
+  "ownedServerCleaned": true
+}

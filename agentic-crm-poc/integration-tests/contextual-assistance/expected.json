@@ -1,0 +1,412 @@
+{
+  "CA-R01": {
+    "intents": [
+      "PRODUCT_ADVICE"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "customerName": "Hindol",
+      "connectionType": "POSTPAID",
+      "dataGb": 35,
+      "ottTier": "BASIC",
+      "budgetAmount": "600.00",
+      "budgetBasis": "RECURRING",
+      "category": "OTT"
+    }
+  },
+  "CA-R02": {
+    "intents": [
+      "INVOICE_LATEST"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R03": {
+    "intents": [
+      "BILLING_COMPARISON"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R04": {
+    "intents": [
+      "BILLING_CATEGORY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "ROAMING"
+    }
+  },
+  "CA-R05": {
+    "intents": [
+      "BILLING_HYPOTHETICAL"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "ROAMING"
+    }
+  },
+  "CA-R06": {
+    "intents": [
+      "ORDER_STATUS"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "orderRef": "ORDER-000002"
+    }
+  },
+  "CA-R07": {
+    "intents": [
+      "ORDER_DIAGNOSIS"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "orderRef": "ORDER-000002"
+    }
+  },
+  "CA-R08": {
+    "intents": [
+      "CUSTOMER_SEARCH"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "customerName": "Hindol"
+    }
+  },
+  "CA-R09": {
+    "intents": [
+      "REGISTRATION"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "customerName": "Ananya"
+    }
+  },
+  "CA-R10": {
+    "intents": [
+      "CUSTOMER_FACTS"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R11": {
+    "intents": [
+      "CATALOG_FACTS"
+    ],
+    "referenceMode": "UNRESOLVED",
+    "entities": {}
+  },
+  "CA-R12": {
+    "intents": [
+      "INVOICE_SPECIFIC"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "invoiceRef": "INV-000011"
+    }
+  },
+  "CA-R13": {
+    "intents": [
+      "INVOICE_CHARGE"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "TAX"
+    }
+  },
+  "CA-R14": {
+    "intents": [
+      "BILLING_EVIDENCE_GAPS"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R15": {
+    "intents": [
+      "FOLLOW_UP"
+    ],
+    "referenceMode": "FOLLOW_UP",
+    "entities": {
+      "budgetAmount": "500.00"
+    }
+  },
+  "CA-R16": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R17": {
+    "intents": [
+      "UNSUPPORTED_ACTION"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "ROAMING"
+    }
+  },
+  "CA-R18": {
+    "intents": [
+      "UNSUPPORTED_ACTION"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "orderRef": "ORDER-000002"
+    }
+  },
+  "CA-R19": {
+    "intents": [
+      "INVOICE_LATEST",
+      "PRODUCT_ADVICE"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R20": {
+    "intents": [
+      "BILLING_CATEGORY",
+      "UNSUPPORTED_ACTION"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "ROAMING"
+    }
+  },
+  "CA-R21": {
+    "intents": [
+      "INVOICE_LATEST"
+    ],
+    "referenceMode": "FOLLOW_UP",
+    "entities": {}
+  },
+  "CA-R22": {
+    "intents": [
+      "PRODUCT_ADVICE"
+    ],
+    "referenceMode": "UNRESOLVED",
+    "entities": {
+      "connectionType": "PREPAID",
+      "dataGb": 20
+    }
+  },
+  "CA-R23": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R24": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "UNRESOLVED",
+    "entities": {}
+  },
+  "CA-R25": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R26": {
+    "intents": [
+      "UNSUPPORTED_ACTION"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R27": {
+    "intents": [
+      "INVOICE_LATEST"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R28": {
+    "intents": [
+      "INVOICE_SPECIFIC"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "invoiceRef": "INV-000011"
+    }
+  },
+  "CA-R29": {
+    "intents": [
+      "PRODUCT_ADVICE"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "connectionType": "POSTPAID",
+      "dataGb": 35,
+      "ottTier": "BASIC",
+      "budgetAmount": "600.00",
+      "budgetBasis": "FIRST_PERIOD",
+      "category": "OTT"
+    }
+  },
+  "CA-R30": {
+    "intents": [
+      "BILLING_CATEGORY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "ROAMING"
+    }
+  },
+  "CA-R31": {
+    "intents": [
+      "CUSTOMER_FACTS"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "customerRef": "CRM-000002"
+    }
+  },
+  "CA-R32": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R33": {
+    "intents": [
+      "PRODUCT_ADVICE"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "connectionType": "POSTPAID",
+      "dataGb": 40,
+      "ottTier": "PREMIUM",
+      "budgetAmount": "700.00",
+      "budgetBasis": "RECURRING",
+      "category": "OTT"
+    }
+  },
+  "CA-R34": {
+    "intents": [
+      "INVOICE_LATEST"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R35": {
+    "intents": [
+      "BILLING_COMPARISON"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R36": {
+    "intents": [
+      "BILLING_CATEGORY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "OTT"
+    }
+  },
+  "CA-R37": {
+    "intents": [
+      "BILLING_HYPOTHETICAL"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {
+      "category": "TAX"
+    }
+  },
+  "CA-R38": {
+    "intents": [
+      "ORDER_STATUS"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "orderRef": "ORDER-000003"
+    }
+  },
+  "CA-R39": {
+    "intents": [
+      "ORDER_DIAGNOSIS"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "orderRef": "ORDER-000003"
+    }
+  },
+  "CA-R40": {
+    "intents": [
+      "CUSTOMER_SEARCH"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "customerName": "Ananya"
+    }
+  },
+  "CA-R41": {
+    "intents": [
+      "REGISTRATION"
+    ],
+    "referenceMode": "UNRESOLVED",
+    "entities": {}
+  },
+  "CA-R42": {
+    "intents": [
+      "INVOICE_SPECIFIC"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "invoiceRef": "P2-INV-01-202611"
+    }
+  },
+  "CA-R43": {
+    "intents": [
+      "UNSUPPORTED_ACTION"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R44": {
+    "intents": [
+      "UNSUPPORTED_ACTION"
+    ],
+    "referenceMode": "EXPLICIT",
+    "entities": {
+      "orderRef": "ORDER-000003"
+    }
+  },
+  "CA-R45": {
+    "intents": [
+      "FOLLOW_UP"
+    ],
+    "referenceMode": "FOLLOW_UP",
+    "entities": {
+      "category": "OTT"
+    }
+  },
+  "CA-R46": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  },
+  "CA-R47": {
+    "intents": [
+      "CLARIFY"
+    ],
+    "referenceMode": "UNRESOLVED",
+    "entities": {}
+  },
+  "CA-R48": {
+    "intents": [
+      "INVOICE_LATEST",
+      "ORDER_DIAGNOSIS"
+    ],
+    "referenceMode": "CURRENT",
+    "entities": {}
+  }
+}

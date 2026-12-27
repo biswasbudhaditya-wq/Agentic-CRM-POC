@@ -1,0 +1,33 @@
+{
+  "result": "PASS",
+  "scope": "CUSTOMER_WORKSPACE_TASKS_1_3",
+  "runtimeExceptions": [],
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "OFFLINE",
+  "cases": [
+    "five customer tabs",
+    "no redundant selection POST or context change on tabs",
+    "real subscription detail/agreed prices",
+    "delayed stale read suppressed after scope switch",
+    "shared account pagination",
+    "out-of-page selected account on refresh",
+    "guarded account change",
+    "guarded Back Stay/Discard",
+    "order list/detail",
+    "direct-link scope guard",
+    "real billing invoice/rules",
+    "explicit account creation reused",
+    "keyboard manual activation",
+    "390px",
+    "200% CSS zoom (native browser zoom not claimed)",
+    "reduced transparency",
+    "glass theme across all eight global PoC 3 pages",
+    "legacy URL",
+    "expired-session clearing"
+  ],
+  "pending": [
+    "tasks 4-5 New subscription journey and shell-level order recovery",
+    "full task 6 end-phase acceptance",
+    "independent human review"
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "version": "CA-SYNTH-1",
+  "syntheticOnly": true,
+  "customers": [
+    {
+      "customerRef": "CRM-000001",
+      "fullName": "Hindol Sen"
+    },
+    {
+      "customerRef": "CRM-000002",
+      "fullName": "Hindol Das"
+    }
+  ],
+  "accounts": [
+    {
+      "accountRef": "BA-000001",
+      "customerRef": "CRM-000001",
+      "type": "POSTPAID"
+    },
+    {
+      "accountRef": "BA-000002",
+      "customerRef": "CRM-000001",
+      "type": "PREPAID"
+    },
+    {
+      "accountRef": "BA-000003",
+      "customerRef": "CRM-000002",
+      "type": "POSTPAID"
+    }
+  ],
+  "needs": {
+    "connectionType": "POSTPAID",
+    "dataGb": 35,
+    "ottTier": "BASIC",
+    "grossMonthlyBudget": "600.00",
+    "currency": "INR"
+  },
+  "invoice": {
+    "invoiceRef": "INV-000011",
+    "accountRef": "BA-000001",
+    "period": "2026-11",
+    "total": "590.00",
+    "previousTotal": "500.00",
+    "delta": "90.00",
+    "increase": "100.00",
+    "offset": "-10.00",
+    "revision": "r1"
+  },
+  "product": {
+    "offeringRef": "PREVIEW-PLAN-499",
+    "baseNet": "499.00",
+    "tax": "89.82",
+    "grossRecurring": "588.82",
+    "dataGb": 40,
+    "ottTier": "BASIC",
+    "catalogRevision": "CA-MOCK-1"
+  },
+  "order": {
+    "orderRef": "ORDER-000002",
+    "accountRef": "BA-000001",
+    "status": "HELD",
+    "blocker": "SIM_UNAVAILABLE",
+    "revision": 2
+  },
+  "disclaimer": "Static contract-shaped values only. Not imported into CRM or asserted as live catalog availability."
+}

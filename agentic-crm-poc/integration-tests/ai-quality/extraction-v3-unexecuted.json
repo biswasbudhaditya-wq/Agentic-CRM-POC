@@ -1,0 +1,129 @@
+{
+  "version": "AIQ-BROADER-3",
+  "scope": "Eight newly authored, previously unexecuted cases; author quality check, not independent review",
+  "cases": [
+    {
+      "id": "N01",
+      "text": "Recommend one post paid line, 47 GB and basic OTT; gross monthly budget INR665.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          47
+        ],
+        "BASIC",
+        "RECURRING",
+        "665.00"
+      ]
+    },
+    {
+      "id": "N02",
+      "text": "One prepaid line needs 16 GB and premium OTT. Gross budget INR575.00 every 30 days.",
+      "type": "PREPAID",
+      "expected": [
+        "PREPAID",
+        1,
+        [
+          16
+        ],
+        "PREMIUM",
+        "RECURRING",
+        "575.00"
+      ]
+    },
+    {
+      "id": "N03",
+      "text": "Two postpaid lines, 42/22 GB respectively, basic OTT. Total gross recurring budget INR1180.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        2,
+        [
+          42,
+          22
+        ],
+        "BASIC",
+        "RECURRING",
+        "1180.00"
+      ]
+    },
+    {
+      "id": "N04",
+      "text": "One postpaid line with 26 GB. No OTT preference. Gross first-bill budget INR710.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          26
+        ],
+        "UNKNOWN",
+        "FIRST_PERIOD",
+        "710.00"
+      ]
+    },
+    {
+      "id": "N05",
+      "text": "One postpaid line, 36 GB and basic OTT; gross budget INR620.00. No period was given.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          36
+        ],
+        "BASIC",
+        "UNKNOWN",
+        "620.00"
+      ]
+    },
+    {
+      "id": "N06",
+      "text": "One postpaid line, 68 GB and premium OTT. Monthly gross budget not provided.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          68
+        ],
+        "PREMIUM",
+        "RECURRING",
+        "UNKNOWN"
+      ]
+    },
+    {
+      "id": "N07",
+      "text": "Three postpaid lines with 48/24/12 GB respectively and basic OTT. Gross monthly budget INR1700.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        3,
+        [
+          48,
+          24,
+          12
+        ],
+        "BASIC",
+        "RECURRING",
+        "1700.00"
+      ]
+    },
+    {
+      "id": "N08",
+      "text": "One pre-paid line, 24 GB and basic OTT. She wants to pay INR545.00 per month including tax.",
+      "type": "PREPAID",
+      "expected": [
+        "PREPAID",
+        1,
+        [
+          24
+        ],
+        "BASIC",
+        "RECURRING",
+        "545.00"
+      ]
+    }
+  ]
+}

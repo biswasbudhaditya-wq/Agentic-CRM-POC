@@ -150,6 +150,30 @@ Price preview accepts `{customerId,accountId,catalogRevision,configuration}` and
 
 The browser gateway exposes session-scoped `POST /api/product-matches`, `POST /api/quote-preview`, `POST /api/quotes`, and `GET /api/quotes/{quoteId}`. It supplies customer/account IDs and current revision server-side, checks `contextVersion`, uses a trusted token only for quote creation, and records the active quote summary in workspace context. The additional quote preview and GET gateway routes serve UI-10 before M7. `/poc3/match` and `/poc3/quotes/:id` are structured deterministic screens; M7 AI Product Advisor is separate. [Core CRM OpenAPI](../core-crm.openapi.yaml) gives the implemented wire shapes.
 
+### P3-M14 implemented evaluation archive reads
+
+UI-16 is `/poc3/analytics`. Core and gateway expose five GET routes below. Core requires the ordinary service token and `X-CSR-Session`; the trusted write token is forbidden. Gateway requires the demo session cookie and rejects a foreign Origin/cross-site request. Responses are `Cache-Control: no-store`, carry `X-Correlation-Id`, and need no selected customer. These routes are absent from every model tool registry. FastAPI has no evaluation database connection.
+
+| Route | Response / bounds |
+|---|---|
+| `/api/evaluations` | `{items: EvaluationBatch[], nextOffset}`; `limit` default 20/max 50, nonnegative `offset` max 10000 |
+| `/api/evaluations/{id}` | `{batch,filters,groups,scenarios,latencyDistribution,measurements}` |
+| `/api/evaluations/{id}/trials` | `{items,total,nextOffset}`; default 25/max 100; no event payloads |
+| `/api/evaluations/{id}/trials/{run}` | Trial in the selected batch and filters, plus sanitized event sequence |
+| `/api/evaluations/{id}/export` | Core JSON `{summary,trials,exportVersion:1}`; gateway `format=json|csv` attachment; all filtered rows, independently of page offset/limit; rejects more than 500 rows with 422 |
+
+Batch reads accept one each of `reportingVersion` (default 4), `workflow` (ADVISORY/BILLING/ORDER), `assignedMode` (DETERMINISTIC/AGENTIC), `actualMode` (DETERMINISTIC/AI_ASSISTED/MANUAL_FALLBACK/DETERMINISTIC_FALLBACK/UNKNOWN), `scenario` (`ADV|BIL|ORD-NN`), `outcome` (CORRECT/INCORRECT/ERROR/TIMEOUT), `modelDigest` (64 lowercase hex or UNKNOWN), `catalogRevision` (bounded identifier or UNKNOWN), UTC ISO `from`/`to` dates inclusive, `limit` and `offset`. Duplicate, blank, unsupported and malformed parameters return 400. Date filters exclude unknown timestamps. Model/catalog filters describe batch provenance, not guessed per-row versions. Historical catalog revision remains null because the source artifact did not explicitly record it. `scenarios` lists the selected batch's full scenario register, allowing filters to be changed after a zero-result selection.
+
+Metadata includes batch/status, original artifact/manifest/freeze/source fingerprints, model digest/name when verified, fixture/evaluation version, imported time, actual trial time when present, execution scope and `DEVELOPMENT_REEVALUATION_NOT_HOLDOUT`, expected/started/terminal counts, reporting policy, limitations and deferred gates. COMPLETED batches require offline independent replay before ingestion. INCOMPLETE/INVALID batches require explicit metadata-only import and contain no scored rows; scheduled starts remain visible in their metadata. A batch/version is immutable; conflicting reimport fails atomically. There is no browser upload or write API.
+
+Every group includes started, formal correct/denominator/nullable percentage, raw correct, provisional flag, confirmed safety violations and unknown safety separately, fallbacks, failed/error/timeout/partial/inconclusive counts, complete/incomplete/unknown trace counts, latency n, nearest-rank p50/p95 and maximum. All known failed-outcome latency remains included. Billing AI has formal n=0 and null percentage; its raw 70/75 is explicitly provisional. Legacy timeout safety remains unknown. Empty selections have no group, percentile or distribution records. Histogram bins are `<10`, `[10,100)`, `[100,1000)`, `[1000,5000)`, `>=5000` milliseconds. Human handling time, navigation reduction, cost per interaction and ROI remain null with an unavailable reason.
+
+Trial detail contains run/scenario/ordinal, assigned/actual path, outcome/reason/status, formal inclusion, safety/fallback/trace flags, elapsed time, nullable timestamps and events limited to IDs, sequence, fixed operation/outcome, duration and request correlation. No raw prompts, customer/account identifiers, identity references or secrets are projected. CSV includes BATCH/GROUP/DISTRIBUTION/TRIAL record types, source/model/fixture provenance, filters, explicit provisional flags, missing-human-metric labels and formula escaping. JSON includes the same summary and every matching sanitized trial row; event detail is read separately.
+
+Core uses a separate `CRM_EVAL_DB_URL/USER/PASSWORD` login inheriting `agentic_crm_eval_reader`, with SELECT-only archive access, no CRM customer/account reads or archive writes, and a bounded read-only repeatable-read transaction. Missing configuration/schema, dependency failure or excessive reader grants returns `503 EVALUATION_UNAVAILABLE`; invalid upstream responses become gateway 502. Absent batch/version/trial returns `404 EVALUATION_NOT_FOUND`. A legacy Core instance may leave all three evaluation settings blank and continue serving existing routes.
+
+See [Core OpenAPI](../core-crm.openapi.yaml), [M14 handoff](P3_M14_VERIFICATION.md) and additive V010_1. Live installation is separately approved; these reads do not apply migrations or import files automatically.
+
 ## 6. AI tool contracts and controls
 | Capability | Tool | Args (exact keys) | Operation |
 |---|---|---|---|
@@ -178,3 +202,73 @@ Extend versioned OpenAPI and Markdown together; validate schema, authorized/fore
 ### M6 operational inventory read slice
 
 The implemented Core CRM `GET /api/customers/{customerId}/accounts/{accountId}/subscriptions` and `GET .../{subscriptionId}` require the ordinary service token and owning account scope; a foreign account or subscription returns 404. The list defaults to 20, caps at 50, sorts by public `productRef` then UUID, and returns an opaque customer/account-bound `nextCursor`. Each parent has `productRef`, status, version, offering/catalog revision, effective interval, account reference, nullable family fields, agreed prices, nullable active `basePlan`, and `products[]` including historical terminated assignments. Each child has its own public reference, role, offering/catalog revision, effective interval and immutable agreed prices. The FastAPI `/api/manual/customers/{customer_id}/accounts/{account_id}/subscriptions` and detail route additionally require the currently selected customer and a session-offered account. They make no model call. This is an operational V006 read; PoC 2 billing subscription snapshots remain separate. Resource links are deferred until resource inventory exists.
+
+
+## Customer workspace client navigation — tasks 1–3
+
+Customer tabs now use `/poc3/customers/:customerRef`, with `/accounts`, `/subscriptions`, `/subscriptions/:id`, `/orders[/id]`, `/billing[/id]` and `/quotes/:id` child routes. Legacy `/poc3/accounts`, `/poc3/subscriptions`, `/poc3/orders[/id]`, `/poc3/billing[/id]` and `/poc3/quotes/:id` remain valid compatibility entries. These are client routes only; HTTP APIs and authorization are unchanged. Optional `account=BA-...` is validated route intent, never permission or automatic selection. A mismatched customer requires permitted search; a mismatched account requires explicit selection from that customer's offered pages. Tab changes do not POST workspace selection. Opening subscription detail uses the existing scoped GET and does not POST an unsupported SUBSCRIPTION selection kind. `/subscriptions/new` remains reserved for task 4. See [implementation handoff](P3_CUSTOMER_WORKSPACE_TASKS_1_3_VERIFICATION.md).
+
+## Contextual assistance proposed gateway contracts — tasks 1–2
+
+[CA-CONTRACT-1 OpenAPI](contextual-assistance.openapi.json) and [design semantics](P3_CONTEXTUAL_ASSISTANCE_DESIGN.md#5-proposed-additive-gateway-api) specify additive contextual run/read/turn/action paths, closed typed cards and versioned inline choices. These paths are design artifacts only; they are not registered in FastAPI. Existing `/api/chat`, domain interfaces and Core CRM OpenAPI remain unchanged. No model-proposed action can commit a customer/order or mutate invoice/resource state.
+
+### Contextual assistance tasks 3–5 implemented — 17 December 2026
+
+[CA-CONTRACT-2](contextual-assistance-v2.openapi.json) implements the additive run/read/turn/action foundation with bounded asynchronous scope reads, opaque choices, exact replay and cancellation. It publishes scope-choice/limitation cards only; product/invoice/billing/order answers and needs matching remain tasks 6–10. [Verification](P3_CONTEXTUAL_ASSISTANCE_TASKS_3_5_VERIFICATION.md). Existing `/api/chat` and Core APIs are unchanged. Future domain adapters must use the prepared verified scope, not re-resolve conflicting identity text from the preserved original request.
+
+### Contextual customer integration — task 6, 17 December 2026
+
+[CA-CONTRACT-3](contextual-assistance-v3.openapi.json) adds actual customer/account/subscription and registration-reference cards/actions using the existing Core DTOs. Registration inference is isolated to prepare/update/status draft tools. Duplicate review, explicit confirmation and original transaction recovery use the unchanged trusted endpoints and UI. OPEN_REGISTRATION is UI-only; posting it cannot retry a draft save. [Verification](P3_CONTEXTUAL_ASSISTANCE_TASK_6_VERIFICATION.md). No Core API or migration changed.
+
+
+## Contextual assistance tasks 7–8 — 17 December 2026
+
+CA-CONTRACT-4 adds INVOICE_LIST, INVOICE_DETAIL, CATALOG_FACTS, PRODUCT_NEEDS and PRODUCT_RESULTS cards; MORE_INVOICES, READ_INVOICE, MORE_CATALOG, RESOLVE_ADVISORY and CONFIRM_NEEDS actions. Only a current offered CONFIRM_NEEDS accepts the full needs object. Existing BillingCrmClient invoice DTOs/read credential and ProductAdvisor methods/versions are reused. No new Core route/migration, trusted write or general-intake model tool.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_7_8_VERIFICATION.md) · [CA-CONTRACT-4](contextual-assistance-v4.openapi.json).
+
+
+## Contextual assistance tasks 9–10 — 17 December 2026
+
+CA-CONTRACT-5 adds BILLING_ANALYSIS, ORDER_LIST, ORDER_ASSISTANCE and version-bound billing/fallback/order actions. Existing restricted billing APIs, exact evidence validators and order revision snapshots are reused. Contextual wrappers enforce shared scope/cancellation/read/model limits; order-client per-call timeout is optional with unchanged legacy defaults. AI billing is full-comparison-only and provisional; unsupported pairs/modes require explicit alternatives. No new Core API/schema/credential or trusted business-write endpoint.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_9_10_VERIFICATION.md) · [CA-CONTRACT-5](contextual-assistance-v5.openapi.json).
+
+
+## Contextual assistance tasks 11–14 — 17 December 2026
+
+CA-CONTRACT-6 adds activeMessage, nullable plan (two steps/30 server seconds/16 total reads), PARTIAL/MIXED runtime states, versioned topic/history/charge/candidate actions and session-required GET /api/contextual-assistance/status. Ingress: 32 KiB/32 depth/4096 nodes, no duplicate keys/nonfinite numbers/control/surrogate text; output: 256 KiB with explicit failed limit/stale-action invalidation. Optional CRM_CONTEXTUAL_ASSISTANCE_ENABLED defaults true and guards contextual dispatch only; existing trusted and legacy interfaces are preserved.
+
+[Verification/handoff and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_11_14_VERIFICATION.md) · [Trial/review protocol](P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md) · [CA-CONTRACT-6](contextual-assistance-v6.openapi.json).
+
+
+## Subscription entry handoff — 17 December 2026
+
+Customer-workspace tasks 4–6 add client routes and UI composition using the existing contracts, with no new HTTP request/response schema. A Contextual Assistance recommended candidate hands off only `runId`, advisory `version`, `contextVersion` and `candidateRef` in React memory. The UI rereads `GET /api/product-advisories/{runId}`, checks current RECOMMENDED state/version/scope and resolves the candidate, then uses `/api/quote-preview`. Explicit `/api/quotes` includes the original advisory run/version binding; exact reviewed `/api/product-orders/confirm`, `/api/order-transactions/{id}`, scoped `/api/orders/{id}` and existing customer/account subscription reads retain their established authority/replay semantics. No new model tool or contextual business action is registered; CA-CONTRACT-6 and Core OpenAPI wire shapes are unchanged. [Verification and recovery limits](P3_CUSTOMER_WORKSPACE_TASKS_4_6_VERIFICATION.md).
+
+## AI quality correction — 17 December 2026
+
+The additive billing read contract provides `GET /api/billing/customers/{customerId}/accounts/{accountId}/comparison-snapshot` with `{comparison:<unchanged legacy comparison>,revision:<nonnegative decimal string>}`. Both values come from the same read-only REPEATABLE READ transaction. Existing `/comparison` remains unchanged. The four evidence operations accept optional `X-Billing-Revision`; a stale token returns409 `BILLING_COMPARISON_CHANGED`, malformed token400. Omitted tokens retain the old API for compatibility, without a revision-safety claim. Updated gateway clients require the new snapshot and bind every follow-up, with no silent old-API fallback. Final mismatch/unavailable revalidation suppresses mixed findings.
+
+The billing engine applies `LARGEST_SUPPORTED_FIRST_V1` to its first evidence read; subsequent supported choices may use AI. Results expose `executionPolicy`/actual model count; contextual analysis exposes `executionPolicy`/`modelCalls`. This does not promote the failed general-intake model policy or establish AI priority success. [CA-CONTRACT-7](contextual-assistance-v7.openapi.json) adds the `REVISION_BOUND_AI_CANDIDATE` label while retaining provisional/independent-review status; [Core OpenAPI](../core-crm.openapi.yaml) defines snapshot/header fields. `MODEL_LOADING`, `MODEL_READINESS_UNAVAILABLE`, `MODEL_TIMEOUT` and invalid extraction retain explicit unconfirmed/manual fallback; preparation is a separate operation, never a user-message retry. See [quality verification](P3_AI_QUALITY_VERIFICATION.md).
+
+## Customer lookup clarification correction — 19 December 2026
+
+Customer lookup behavior correction (19 December 2026): contextual run creation and `/turns` now extract the same identity from short standalone names, exact CRM references and supported `Find/Search/Locate/Look up` phrases. Customer clarification preserves the existing objective. Conflicting references and unrecognized prose request clarification without a customer search. Selection remains an offered, versioned action. CA-CONTRACT-7 wire shapes are unchanged. [Verification](P3_CUSTOMER_SEARCH_CORRECTION.md).
+
+## Registration readiness recovery — CA-CONTRACT-8 (20 December 2026)
+
+
+[CA-CONTRACT-8](contextual-assistance-v8.openapi.json) adds `RETRY_REGISTRATION_PREPARATION` to the existing run-action response. Requests retain the existing action ID/version/context/request-ID schema. This action is offered only for `MODEL_LOADING` before draft-write dispatch, and is bound to the original request, mode and session snapshot. Replays retain existing receipt semantics. A registration worker may publish a `LIMITATION` / `MODEL_LOADING` progress card while state is `RUNNING`; other pending result cards remain withheld. Loading timeout is `NEEDS_DETAILS`, not a failed registration. Error codes retain readiness/timeout/invalid-model/invalid-proposal causes. The response correlation ID follows the processing turn across GET polling; HTTP GET headers remain transport-specific. [Verification and safeguards](P3_REGISTRATION_READINESS_VERIFICATION.md).
+
+## Voice input — VOICE-CONTRACT-1
+
+[Voice OpenAPI](../voice/voice-v1.openapi.json) adds session/origin-bound availability, bounded binary WAV transcription and owned cancellation to the gateway only. Fixed English/CONTEXTUAL composer, canonical PCM16 mono16000Hz,0.25–30seconds/960044bytes,5second upload/20second recognition, one active transcription per gateway process, no queue. Current-context/UUID headers and metadata-only replay protection; revalidate before publication. Returned text is untrusted/unconfirmed, at most4000characters. No business/assistant dispatch, audio/transcript logs or schema migration. Browser GET availability permits authenticated same-origin requests without Origin; explicit foreign/cross-site denied. POST retains the existing Origin policy. All responses no-store. Flag`CRM_VOICE_ENABLED=false`default; missing/invalid pinned local manifest leaves typing available. [Design](../voice/VOICE_INPUT_DESIGN.md), [verification](../voice/VOICE_INPUT_VERIFICATION.md).
+
+## Product preparation recovery — CA-CONTRACT-9 (21 December 2026)
+
+Product-readiness follow-up — CA-CONTRACT-9 (21 December 2026): [additive contract](contextual-assistance-v9.openapi.json) retains V1–V8 and adds `RETRY_PRODUCT_PREPARATION` to owned run actions. It is offered only for the current unconfirmed `MODEL_LOADING` advisory and binds the original message plus advisory ID/version. Existing context/run/action/receipt validation remains mandatory. Preparation waits at most 12 seconds within existing active/turn budgets, without holding session locks, and may publish `LIMITATION` / `MODEL_LOADING` progress. No automatic inference replay, match, quote or order occurs. Explicit needs—including `within`, `up to`, `not more than`, `no more than` and `at most` budget ceilings—remain unconfirmed fallback data; malformed/ambiguous ranges and non-INR budgets are not guessed. Follow-up fallback retains the extracted fields. Direct Advisor message/answer calls use the same bounded managed-model preparation; frontend transport allows 35 seconds for the existing 30-second server budget. [Verification and deployment](P3_PRODUCT_READINESS_VERIFICATION.md).
+
+## General catalog lookup correction — CA-CONTRACT-10 (23 December 2026)
+
+[CA-CONTRACT-10](contextual-assistance-v10.openapi.json) preserves V9 paths/request/response schemas and documents corrected catalog routing/continuity. General definitions need a valid session but no customer/account or model. Normalize canonical family, primary/member and individual references; match explicit product names against published names. Named searches allow two compared products and four pages of twenty active definitions, pinning catalog revision and UTC effective date. Return at most twenty matches; incomplete search uses CATALOG_SEARCH_LIMIT rather than no-match. Existing generic pagination retains its explicit action and date/revision binding. Family facts/charges come from related published metadata, without personal eligibility, gross quotation or business actions. Explicit catalog follow-ups may leave customer/objective clarification while preserving session commercial/draft state; activeMessage is latest and originalMessage remains history. [Verification and limits](P3_CATALOG_LOOKUP_VERIFICATION.md).

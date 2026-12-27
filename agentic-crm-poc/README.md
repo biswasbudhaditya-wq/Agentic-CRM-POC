@@ -1,6 +1,10 @@
 # Agentic Telecom CRM
 
-PoC 1 demonstrates local customer search and registration with one primary address and one default billing account. PoC 2 adds billing investigation. PoC 3 currently adds multiple billing accounts, a hybrid customer workspace, and a read-only commercial catalog with structural qualification in Core CRM. Subscription inventory, quotation, ordering and fulfilment remain later milestones. See the [PoC 1 release summary](docs/POC1_RELEASE_SUMMARY.md), [implemented architecture](docs/ARCHITECTURE.md), and [PoC 3 plan](docs/poc3/POC3_IMPLEMENTATION_PLAN.md).
+**Current live UI — Cobalt & Navy (17 December 2026):** The owner-approved palette is implemented across all live PoC 3 screens: navy navigation, cobalt actions, white cards/light gray canvas and cyan assistance accents. Refresh `/poc3` to load it. This frontend delivery needs no Core/agent restart or database migration. UI build, route tests and disposable workspace/voice browser checks passed. [Verification and screenshots](docs/poc3/P3_COBALT_THEME_VERIFICATION.md). This supersedes the earlier green/yellow appearance described in historical handoffs below; existing AI/voice/human acceptance gates remain unchanged.
+
+PoC 1 demonstrates local customer search and registration. PoC 2 adds billing investigation. PoC 3 now includes multi-account Customer 360, a hybrid workspace, catalog and rate plans, deterministic/AI-assisted plan matching, quotes, subscription inventory, trusted ordering, synthetic resources and deterministic simulated fulfilment, order/billing diagnosis and measured evaluation analytics. The M14 dashboard is implemented and author-verified; its live archive setup and owner acceptance remain pending. See the [PoC 1 release summary](docs/POC1_RELEASE_SUMMARY.md), [implemented architecture](docs/ARCHITECTURE.md), [PoC 3 plan](docs/poc3/POC3_IMPLEMENTATION_PLAN.md) and [M14 handoff](docs/poc3/P3_M14_VERIFICATION.md).
+
+**Latest local quality delivery (17 December):** [AI quality verification and gate dispositions](docs/poc3/P3_AI_QUALITY_VERIFICATION.md). Original extraction now10/10,60/60; new eight-case author panel8/8; inspected broader panel still has one invalid reply. General LLM intake is rejected; deterministic scope/choice guards remain. Billing uses revision-bound evidence and a deterministic largest-first read before subsequent AI; hybrid74/75 versus rules75/75, with failed raw-model priority retained. **V011 was subsequently authorized and applied to the live local database on17December2026:58account revisions, seven enabled triggers, backup and unchanged billing rows verified. Restart the rebuilt Core/agent if they are running older code; no services were restarted by the migration.** [Live migration evidence](integration-tests/evidence/v011-live-migration-2026-12-17.json). This supersedes earlier feature-specific “no new migration” notes for the combined updated build. The quality implementation did not change live services; the subsequent V011 migration added revision metadata only. Independent/human acceptance remains pending.
 
 Run the commands below from inside `agentic-crm-poc/` in the checkout. The verified environment used JDK 17, Maven 3.9.16, Python 3.14.6, Node.js 24.16.0, npm 12.2.3, PostgreSQL 17.12, and Ollama 0.32.5. Use separate terminals for the long-running services.
 
@@ -328,4 +332,127 @@ The owner-authorized [Product Advisor correction](docs/poc3/P3_M13_ADVISOR_CORRE
 
 M13 now defaults to manifest `P3-M13-2` in `database/seed/poc3_m13_expected_v2.json`; saved version 1 batches replay against their original hash. The targeted `--poc3-m13-billing` rerun passed 75/75 deterministic trials after correcting mode-specific no-increase expectations. The four long original timeouts match recorded Mac sleep intervals. M13 runs on macOS temporarily prevent idle system sleep and record deadline/phase timing; forced sleep can still interrupt a run. [Billing/timeout verification](docs/poc3/P3_M13_BILLING_TIMEOUT_CORRECTION.md) records the 150-trial result, retained AI failures and safeguards. These evaluator changes require no live migration or service restart.
 
-**Latest: P3-M13-EVAL-3 completed all 500 frozen trials and is accepted as technical evaluation evidence with explicit deferrals.** Rules scored 100/100 advisory, 75/75 billing and 75/75 order diagnosis. AI scored 99/100 advisory and 75/75 order; billing AI raw 70/75 remains provisional. No transport timeout, detected interruption, business mutation or unknown safety was observed. All 147 frozen file hashes/model digest matched and independent schedule/score/percentile checks passed. The strict trace checker flags 20 legitimate no-model billing exits; that checker and dataset metadata are deferred to M14 reporting verification. Legacy billing/priority, broader coverage, human/business evidence and independent human review remain deferred to M15. See the [frozen protocol](docs/poc3/P3_M13_EVAL3_PROTOCOL.md) and [results review with gate decisions](docs/poc3/P3_M13_EVAL3_REVIEW.md). M14 implementation has not started.
+**Latest: P3-M13-EVAL-3 completed all 500 frozen trials and is accepted as technical evaluation evidence with explicit deferrals.** Rules scored 100/100 advisory, 75/75 billing and 75/75 order diagnosis. AI scored 99/100 advisory and 75/75 order; billing AI raw 70/75 remains provisional. No transport timeout, detected interruption, business mutation or unknown safety was observed. All 147 frozen file hashes/model digest matched and independent schedule/score/percentile checks passed. The strict trace checker flags 20 legitimate no-model billing exits; that checker and dataset metadata are deferred to M14 reporting verification. Legacy billing/priority, broader coverage, human/business evidence and independent human review remain deferred to M15. See the [frozen protocol](docs/poc3/P3_M13_EVAL3_PROTOCOL.md) and [results review with gate decisions](docs/poc3/P3_M13_EVAL3_REVIEW.md). The subsequent M14 reporting gate closures are documented below.
+
+## P3-M14 reporting preparation — tasks 1–2
+
+Reporting policy 4 recognizes documented billing exits only with complete correlated API/account/comparison traces. The derived EVAL-3 view reports 500/500 complete workflow traces; frozen version 3 remains 480/500. Dataset metadata explicitly labels full and subset M13 runs as inspected development cases, with no holdout claim. Run `node integration-tests/poc3-m13-report.mjs --reporting-v4 <batch.jsonl>` for the corrected view. Historical observations, scores and latency are preserved. [M14 tasks 1–2 verification](docs/poc3/P3_M14_TASKS_1_2_VERIFICATION.md) records 14 passing tests and closure of reporting gates G07/G08. The remaining M14 analytics implementation and verification are described below.
+
+
+## P3-M14 measured analytics — all tasks implemented
+
+Open `http://127.0.0.1:3000/poc3/analytics` after the separately approved live setup. The dashboard reads verified evaluation artifacts through a restricted Core API: batch/source/model provenance, workflow/mode/scenario/date/outcome filters, sample sizes, formal versus provisional quality, latency distributions, sanitized trial traces and filtered JSON/CSV downloads. Human handling time, navigation reduction, cost and ROI remain unavailable. Historical billing AI and failed priority gates remain visible. Invalid/incomplete batches appear as unscored metadata only.
+
+V010 plus additive V010_1, a separate `CRM_EVAL_DB_URL/USER/PASSWORD` reader and an explicit offline artifact import are required; neither migration has been applied to the owner's demo here. Leave all three evaluation settings blank to retain existing Core operation without analytics. Do not reuse the CRM application login or an operator login for dashboard reads. The [M14 verification and deployment guide](docs/poc3/P3_M14_VERIFICATION.md) contains the exact setup, importer command, screenshots, test results and acceptance limits. Restart rebuilt Core CRM, FastAPI and UI after authorized setup.
+
+Build Core CRM using JDK 17 and run `npm run build` in `chatbot-ui`. With the documented disposable PostgreSQL operator prerequisites and `PGHOST=127.0.0.1`, `PGPORT`, `JAVA_HOME` set, run:
+
+```bash
+node integration-tests/run-m4.mjs --poc3-m14-analytics
+node --test integration-tests/poc3-m13-evaluator.test.mjs integration-tests/poc3-m13-report.test.mjs integration-tests/poc3-m14-reporting.test.mjs integration-tests/poc3-m14-import.test.mjs
+```
+
+The integrated check creates its own database and restricted login, verifies every JDBC pool before imports, uses an offline model endpoint, checks empty/populated headless browser views and removes its test resources. It does not migrate the demo database or control the owner's live servers. M14 is uncommitted; M15 and Git publication require separate owner instructions.
+
+
+## Customer workspace tabs — enhancement tasks 1–3
+
+Search/select a customer at `http://127.0.0.1:3000/poc3/customers`. Customer 360 now groups Overview, Accounts, Subscriptions, Orders and Billing under the approved Cobalt & Navy theme. Choose a billing account once in the shared selector; switch tabs without reselecting it. Additional account pages, nested record details, Back/refresh and explicit Stay/Discard for local unsaved changes are supported. The existing account creation, subscription reads, order timeline and finalized billing/rules views remain available. New subscription entry/journey was subsequently delivered in [tasks 4–6](docs/poc3/P3_CUSTOMER_WORKSPACE_TASKS_4_6_VERIFICATION.md).
+
+This frontend enhancement requires no database migration or new Core/gateway API. Reload the UI from current source, or deploy the rebuilt frontend if serving an older artifact; Core CRM and the agent need no restart for these tasks. No owner-controlled server was restarted. [Verification](docs/poc3/P3_CUSTOMER_WORKSPACE_TASKS_1_3_VERIFICATION.md) gives screenshots and commands. After a successful UI build, run `node --test integration-tests/customer-workspace-routes.test.mjs` and `node integration-tests/run-m4.mjs --poc3-customer-workspace` with the documented JDK/disposable PostgreSQL prerequisites. Run browser integration modes sequentially because Vite holds a project preview lock. Tests create and remove their own services/databases and confirm one account creation only in disposable data.
+
+
+The approved Cobalt & Navy appearance now applies to **all live PoC 3 pages**, including home, customer search/registration, catalog, matching, Product Advisor, resources and analytics. This follows the owner's theme-coverage clarification. Refresh the frontend to load the current build; no Core/agent restart or database migration is needed. [Global screenshots](docs/poc3/P3_CUSTOMER_WORKSPACE_TASKS_1_3_VERIFICATION.md#theme-coverage-follow-up) accompany the customer-tab evidence.
+
+## Contextual assistance foundation — tasks 3–5
+
+The live `/poc3` workspace now has inline customer/account scope preparation, retained requests, safe clarification and bounded read recovery. Product, invoice, billing and order answers remain in their existing workspace tools until the later integration tasks. The existing customer search/registration assistant remains in its labelled disclosure. No new model, migration or Core API is required. Restart the owner-controlled FastAPI agent and serve/refresh the rebuilt UI to use this slice; live services were not restarted by the implementation.
+
+[Verification, limitations and screenshots](docs/poc3/P3_CONTEXTUAL_ASSISTANCE_TASKS_3_5_VERIFICATION.md). Build the UI with `npm run build` in `chatbot-ui/`; use the existing disposable PostgreSQL/JDK17 prerequisites before running `node integration-tests/run-m4.mjs --poc3-contextual` from the repository root. No live database is used by this runner. Voice is parked.
+
+### Contextual customer workflows — task 6
+
+The `/poc3` common assistant now supports customer search/profile, account facts and scoped subscription list/detail, plus registration drafting and the existing duplicate-review/confirmation/recovery form inline. Customer/inventory reads and manual forms work without Ollama; natural-language draft assistance uses the existing configured model. It never confirms a customer from a chat yes. Product/invoice/billing/order inline answers remain later tasks.
+
+Restart the owner-controlled FastAPI agent and serve/refresh the rebuilt UI to use this update. No new migration or Core rebuild is required. With the existing JDK17/disposable PostgreSQL prerequisites, run `node integration-tests/run-m4.mjs --poc3-contextual-customers`; this also runs the existing PoC1 read/draft/confirmation regression on fresh verified databases. [Verification and limits](docs/poc3/P3_CONTEXTUAL_ASSISTANCE_TASK_6_VERIFICATION.md). No live server was restarted by this task.
+
+
+## Contextual assistance tasks 7–8 — 17 December 2026
+
+Contextual invoice and product advice are available inline after rebuilding the UI/restarting the AI agent. No new Core migration/configuration/restart is needed. Use `agent.main:app`, never the test fixture entry point. Disposable verification: `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home CRM_TEST_PG_BIN=/opt/homebrew/opt/postgresql@17/bin node integration-tests/run-m4.mjs --poc3-contextual-commercial`. Live-model quality/independent review and owner acceptance remain pending.
+
+[Verification and limits](docs/poc3/P3_CONTEXTUAL_ASSISTANCE_TASKS_7_8_VERIFICATION.md) · [CA-CONTRACT-4](docs/poc3/contextual-assistance-v4.openapi.json).
+
+
+## Contextual assistance tasks 9–10 — 17 December 2026
+
+Contextual billing investigation and order status/fallout are integrated locally. Restart the updated AI agent and refresh the rebuilt UI; no new Core restart/build, configuration or migration is required. Disposable command: `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home CRM_TEST_PG_BIN=/opt/homebrew/opt/postgresql@17/bin node integration-tests/run-m4.mjs --poc3-contextual-investigations`. Production stays `agent.main:app`; scripted fixtures are test-only. Billing AI remains provisional, investigations are read-only, and SUB-ENTRY-01/02 were subsequently delivered through the shared [subscription journey](docs/poc3/P3_CUSTOMER_WORKSPACE_TASKS_4_6_VERIFICATION.md).
+
+[Verification and limits](docs/poc3/P3_CONTEXTUAL_ASSISTANCE_TASKS_9_10_VERIFICATION.md) · [CA-CONTRACT-5](docs/poc3/contextual-assistance-v5.openapi.json).
+
+
+## Contextual assistance tasks 11–14 — 17 December 2026
+
+Contextual task 11–14 code/automated handoff is ready locally; human review/owner acceptance are pending and the new local-model subset gate failed. Read the verification/protocol before calling this a release. Existing configurations default to contextual assistance enabled; CRM_CONTEXTUAL_ASSISTANCE_ENABLED=false disables the common capability while keeping legacy/manual/trusted routes. No new migration/Core restart/dependency is required. Rebuild UI and restart the updated agent at the owner’s chosen time, after resolving pending confirmations (in-memory session recovery remains a known limitation). Do not use test fixture entry points in the normal app. SUB-ENTRY-01/02 are now implemented in the subsequent customer-workspace delivery below.
+
+[Verification/handoff and limits](docs/poc3/P3_CONTEXTUAL_ASSISTANCE_TASKS_11_14_VERIFICATION.md) · [Trial/review protocol](docs/poc3/P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md) · [CA-CONTRACT-6](docs/poc3/contextual-assistance-v6.openapi.json).
+
+
+## Create a subscription — customer workspace tasks 4–6
+
+Select a customer/account at `http://127.0.0.1:3000/poc3/customers`, open **Subscriptions → New subscription** (or **Add subscription** in an empty account), and choose structured matching or Product Advisor. Review confirmed needs and Core prices, explicitly save the draft quote, acknowledge the exact review and confirm the product order. Alternatively use **Create subscription with …** on a reviewed Contextual Assistance product candidate; the same flow rechecks its current version and price. No chat yes submits an order.
+
+Orders shows real simulated fulfilment progress, refreshing reads every three seconds until terminal/held/error. Core's existing fulfilment worker must be enabled to advance tasks. On verified completion, **View account subscriptions** rereads inventory; **Refresh subscriptions** retries only that read. Unverified confirmation retains an original-session recovery banner across tabs/refresh; check the saved transaction before another write. A new gateway session cannot inherit recovery ownership.
+
+This delivery changes the frontend only: serve/refresh the rebuilt UI; no additional Core/agent restart, database migration or dependency is needed if the earlier contextual/order APIs are already running. No live server was changed here. [Verification, screenshots, review walkthrough and remaining gates](docs/poc3/P3_CUSTOMER_WORKSPACE_TASKS_4_6_VERIFICATION.md). Run the seven affected modes sequentially with `JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home CRM_TEST_PG_BIN=/opt/homebrew/opt/postgresql@17/bin node integration-tests/subscription-journey-regressions.mjs`. They create/clean only verified disposable data and owned services. Independent review/owner acceptance, M15, parked voice and Git publication remain separate.
+
+
+## AI quality verification commands
+
+After building Core with Java17, run these from the repo root. Model panels use an owned temporary loopback Ollama process, the existing approved `gemma4:e4b` digest and an owned idle-sleep assertion; they never unload/restart the owner's Ollama. They retain failed trials and preparation time separately. Do not run concurrent model panels.
+
+```sh
+PYTHONPATH=ai-agent ai-agent/.venv/bin/python3 -m unittest discover -s ai-agent/tests
+PYTHONPATH=ai-agent ai-agent/.venv/bin/python3 ai-agent/experiments/quality_verification_v3.py
+PYTHONPATH=ai-agent ai-agent/.venv/bin/python3 ai-agent/experiments/quality_reference_panel.py
+PYTHONPATH=ai-agent ai-agent/.venv/bin/python3 ai-agent/experiments/quality_availability_panel.py
+JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home CRM_TEST_PG_BIN=/opt/homebrew/opt/postgresql@17/bin node integration-tests/ai-quality-regressions.mjs
+```
+
+These commands create unique frozen evidence; the regression runner verifies disposable Core/billing-reader bindings before writes and cleans owned services/databases/profiles. A completed panel process is not automatically a passed quality gate: inspect the saved per-panel gate results. Full protocol, scores, exact artifacts, remaining limits and live handoff are in the [AI quality report](docs/poc3/P3_AI_QUALITY_VERIFICATION.md). Human n=0; no release promotion or handling-time savings claim.
+
+## Local voice input — experimental
+
+The owner-authorized voice input candidate is implemented in **Contextual Assistance**: Start voice input→Stop→review/edit transcript→explicit Use/Append/Replace→existing Ask. It uses pinned local whisper.cpp small/Metal, English only. No recording on load, cloud transcription, voice-triggered CRM action, read-aloud or automatic Ask. Keyboard remains available. No Core/database change is required **for voice**; the earlier V011 upgrade is separate.
+
+**Accuracy remains provisional:** the frozen synthetic panel scored60/64critical fields(93.75%), below95%. Names, prepaid/postpaid and repeated-zero identifiers had errors. Review every transcript. Real microphone/speaker/human/business-value acceptance is pending. [Verification and retained failures](docs/voice/VOICE_INPUT_VERIFICATION.md), [operator/manual review pack](docs/voice/VOICE_MANUAL_REVIEW.md).
+
+The recognizer/models are prepared locally in ignored`.voice-runtime/`; gateway startup does not download anything. Existing owner environment files/services were not changed. To use the candidate, restart the updated AI gateway from your usual configured terminal with:
+
+```sh
+# From agentic-crm-poc/ai-agent/
+CRM_VOICE_ENABLED=true .venv/bin/python -m uvicorn agent.main:app --host 127.0.0.1 --port 8000
+```
+
+Refresh/rebuild the frontend and open `http://127.0.0.1:3000/poc3` in Chrome; allow microphone permission only when you click Start. Default`CRM_VOICE_ENABLED=false`keeps voice disabled. Resolve existing pending confirmations before restarting the in-memory agent session. Fresh-checkout setup, pinned dependencies and automated commands are in the [operator pack](docs/voice/VOICE_MANUAL_REVIEW.md). M15, independent acceptance and the parked stale-advisory defect retain their status.
+
+### Contextual customer lookup correction — 19 December 2026
+
+Bare names such as `Hindol` and supported lookup phrases such as `Find customer Hindol` now resolve consistently in fresh requests and customer clarifications. No-match refinement retains the original objective and still requires explicit candidate selection. Restart the FastAPI agent using the usual configuration (retain the voice flag for voice testing), then refresh the browser. No Core restart, UI build or migration is required. [Verification and retest steps](docs/poc3/P3_CUSTOMER_SEARCH_CORRECTION.md).
+
+### Open Customer 360 from assistance — 19 December 2026
+
+Select a contextual customer result, then use **Open Customer 360** on its details card. The existing account selection and conversation are retained in unchanged scope. Fresh read checks reject stale cards and the existing navigation guards protect edits/pending confirmations. Refresh the frontend or serve the rebuilt UI assets; this frontend change needs no agent/Core restart or migration. [Verification and manual checks](docs/poc3/P3_CUSTOMER_360_LINK_VERIFICATION.md).
+
+### Registration loading recovery — 20 December 2026
+
+
+Registration now waits briefly for a cold local model and shows loading progress while retaining the request. If the loading wait expires before any draft save, use **Retry AI registration preparation** explicitly. An uncertain draft save still uses the existing review/reload recovery. Restart the updated AI agent with usual settings (including the voice flag if required), then refresh/serve the rebuilt frontend. Resolve pending confirmations before restarting. No Core restart or migration is required. [Cold/warm verification, contract and retest steps](docs/poc3/P3_REGISTRATION_READINESS_VERIFICATION.md).
+
+### Product preparation recovery — 21 December 2026
+
+AI Assistance now waits briefly for a cold model before extracting product needs. A remaining loading timeout preserves the entered requirements and offers **Retry AI product preparation**, or the existing explicit structured confirmation/matching path. Budget-ceiling wording such as “monthly budget is within 899 rupees” retains 899.00; confirm tax-inclusive gross basis and minimum-data meaning in the needs review. Restart the updated AI agent with its usual settings/voice flag and refresh the rebuilt frontend after resolving pending confirmations. No Core restart or migration is required. [Verification and owner retest](docs/poc3/P3_PRODUCT_READINESS_VERIFICATION.md).
+
+### Customer-independent product lookup — 23 December 2026
+
+SNAG-007 is fixed: AI Assistance recognizes requests such as `Product Family 899`, `Show me the detail of Family-899 product` and `Explain family 1199 members plan.` without selecting a customer/account or calling Ollama. Published name/reference searches and bounded two-product comparisons show Core catalog definitions, related family components and clearly labeled net charges. The latest request is primary; older initial wording is labeled as history. Restart the updated AI agent with usual settings/voice flag and refresh the rebuilt frontend after resolving pending confirmations. No Core restart or migration is needed. [Verification and retest](docs/poc3/P3_CATALOG_LOOKUP_VERIFICATION.md).

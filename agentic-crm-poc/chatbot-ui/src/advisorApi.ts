@@ -9,7 +9,7 @@ export type AdvisorResult = { runId: string; version: number; contextVersion: nu
   evidence: { catalogRevision: string | null; needsVersion: number };
   executionMode: 'AI_ASSISTED' | 'DETERMINISTIC' | 'MANUAL_FALLBACK'; correlationId: string };
 
-function valid(value: unknown): value is AdvisorResult {
+export function isAdvisorResult(value: unknown): value is AdvisorResult {
   return isRecord(value) && isUuid(value.runId) && Number.isSafeInteger(value.version) &&
     Number.isSafeInteger(value.contextVersion) &&
     ['NEEDS_CLARIFICATION', 'READY_TO_MATCH', 'RECOMMENDED', 'NO_MATCH', 'PARTIAL', 'INCONCLUSIVE'].includes(String(value.status)) &&
@@ -32,7 +32,7 @@ async function request(path: string, method: 'GET' | 'POST', body?: object, sign
     response = await fetch('/api/product-advisories' + path, { method, credentials: 'same-origin', cache: 'no-store',
       headers: { Accept: 'application/json', ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
-      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
+      signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(35000)]) : AbortSignal.timeout(35000) });
     value = await response.json();
   } catch { throw new AgentRequestError('The Advisor request did not complete.', 0); }
   if (!response.ok) {
@@ -41,7 +41,7 @@ async function request(path: string, method: 'GET' | 'POST', body?: object, sign
       response.status, typeof error.code === 'string' ? error.code : undefined,
       response.headers.get('X-Correlation-Id') ?? undefined);
   }
-  if (!valid(value)) throw new AgentRequestError('The Advisor returned invalid data.', 502);
+  if (!isAdvisorResult(value)) throw new AgentRequestError('The Advisor returned invalid data.', 502);
   return value;
 }
 

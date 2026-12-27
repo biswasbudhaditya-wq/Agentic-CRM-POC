@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "model": "SCRIPTED_EXTRACTION_NOT_LIVE_QUALITY",
+  "ownerCases": [
+    {
+      "expected": "NO_MATCH",
+      "actual": "NO_MATCH"
+    },
+    {
+      "expected": "RECOMMENDED",
+      "actual": "RECOMMENDED"
+    }
+  ],
+  "checks": [
+    "legacy comparison wire unchanged",
+    "same-ID ABA revision rejection",
+    "evidence-only mutation rejection",
+    "fresh revision succeeds",
+    "invalid revision denied",
+    "reader/app privilege boundaries",
+    "concurrent old snapshot then post-commit rejection",
+    "all seven table triggers; transaction rollback preserves revision",
+    "tax/budget pay/spaced type/lowercase name",
+    "499 gross no match;599 gross recommendation",
+    "no quote/order/business dispatch"
+  ]
+}

@@ -64,7 +64,7 @@ class BillingClientTests(unittest.TestCase):
             ("search", ({"name": "A & B"},), "/billing/customers?name=A+%26+B", CustomerSearch,
              {"items": [CUSTOMER], "hasMore": False}),
             ("accounts", (customer,), account_path.rsplit("/", 1)[0], Accounts, {"items": [ACCOUNT]}),
-            ("comparison", (customer, account), account_path + "/comparison", Comparison, COMPARISON),
+            ("comparison", (customer, account), account_path + "/comparison-snapshot", Comparison, {"comparison": COMPARISON, "revision": "7"}),
             ("latest_invoice", (customer, account), account_path + "/invoices/latest", LatestInvoice, {"currency": "INR", "invoice": AFTER}),
             ("usage", (customer, account, invoice, change), change_path + "/usage", Usage, {"current": [], "previous": []}),
             ("discount", (customer, account, invoice, change), change_path + "/discount", Discount,
@@ -78,7 +78,7 @@ class BillingClientTests(unittest.TestCase):
             with self.subTest(method=method), patch.object(self.client._opener, "open", return_value=Reply(body)) as send:
                 result = getattr(self.client, method)(*args, **CONTEXT, timeout=10)
                 self.assertIsInstance(result, schema)
-                self.assertEqual(result.model_dump(), body)
+                self.assertEqual(result.model_dump(), body["comparison"] if method == "comparison" else body)
                 request = send.call_args.args[0]
                 self.assertEqual(request.full_url, "http://127.0.0.1:8080/api" + path)
                 self.assertEqual(request.get_method(), "GET")

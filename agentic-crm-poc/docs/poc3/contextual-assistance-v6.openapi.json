@@ -1,0 +1,4299 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Contextual assistance proposed additive gateway contract",
+    "version": "CA-CONTRACT-6",
+    "description": "Runtime tasks 1\u201314 implementation candidate: prior scoped capabilities plus bounded two-step plans, versioned follow-ups/topic/history choices, result-size/input-depth limits, sanitized turn telemetry and optional disable switch. Human trials/review and live-model gates remain separately reported, not inferred from implementation.",
+    "x-implementedCardKinds": [
+      "LIMITATION",
+      "CUSTOMER_CHOICES",
+      "ACCOUNT_CHOICES",
+      "CUSTOMER_DETAIL",
+      "ACCOUNT_LIST",
+      "SUBSCRIPTION_LIST",
+      "SUBSCRIPTION_DETAIL",
+      "REGISTRATION_REFERENCE",
+      "INVOICE_DETAIL",
+      "INVOICE_LIST",
+      "CATALOG_FACTS",
+      "PRODUCT_NEEDS",
+      "PRODUCT_RESULTS",
+      "BILLING_ANALYSIS",
+      "ORDER_LIST",
+      "ORDER_ASSISTANCE"
+    ],
+    "x-implementedActionKinds": [
+      "CHOOSE_CAPABILITY",
+      "RESOLVE_CONFLICT",
+      "MORE_ACCOUNTS",
+      "SELECT_CUSTOMER",
+      "SELECT_ACCOUNT",
+      "RETRY_READ",
+      "CANCEL_ASSISTANCE",
+      "RESOLVE_DRAFT",
+      "OPEN_REGISTRATION",
+      "MORE_CUSTOMER_ACCOUNTS",
+      "MORE_SUBSCRIPTIONS",
+      "READ_SUBSCRIPTION",
+      "MORE_INVOICES",
+      "READ_INVOICE",
+      "MORE_CATALOG",
+      "RESOLVE_ADVISORY",
+      "CONFIRM_NEEDS",
+      "RUN_BILLING",
+      "RUN_BILLING_AI",
+      "USE_SUPPORTED_COMPARISON",
+      "READ_LATEST_INVOICE_FACTS",
+      "READ_ORDER",
+      "MORE_ORDERS",
+      "DIAGNOSE_ORDER",
+      "RESOLVE_TOPIC",
+      "REVISIT_TASK",
+      "READ_REFERENCED_CHARGE",
+      "READ_PRODUCT_OPTION"
+    ],
+    "x-limits": {
+      "requestBytes": 32768,
+      "activeWorkerSeconds": 30,
+      "coreReadSeconds": 3,
+      "coreReadsPerTurn": 8,
+      "turnsPerRun": 8,
+      "receiptsPerRun": 24,
+      "runsPerSession": 32,
+      "workerThreads": 2,
+      "runningPlusQueued": 4,
+      "idleSeconds": 900
+    },
+    "x-registration-policy": {
+      "modelSeconds": 8,
+      "coreSeconds": 3,
+      "modelTools": [
+        "prepare_customer_creation",
+        "update_customer_draft",
+        "get_draft_status"
+      ],
+      "confirmation": "Existing separate trusted endpoints only",
+      "uncertainDraftWrite": "No automatic retry",
+      "businessCustomerCreation": "Never from model/contextual action"
+    },
+    "x-ui-only-actions": [
+      "OPEN_REGISTRATION"
+    ],
+    "x-commercial-policy": {
+      "invoiceOperations": [
+        "invoice_page",
+        "invoice_detail"
+      ],
+      "modelTools": [
+        "submit_needs"
+      ],
+      "coreMatchAfter": "explicit complete versioned needs confirmation only",
+      "quotePersistence": "separate existing explicit quote action, never contextual tool",
+      "unsupported": [
+        "payment status",
+        "amount due",
+        "refund/credit status",
+        "tax split not recorded in invoice",
+        "exact data quotas",
+        "specific OTT brands/counts",
+        "non-demo roaming"
+      ],
+      "legacyQualityGates": "unchanged; general intake experiment not promoted; no live-model accuracy claim"
+    },
+    "x-investigation-policy": {
+      "billingObjectives": [
+        "FULL_COMPARISON",
+        "CATEGORY",
+        "EVIDENCE_GAPS",
+        "HYPOTHETICAL_EXCLUSION"
+      ],
+      "supportedPair": "latest finalized consecutive invoices only; other pair requires an explicit change of objective",
+      "billingAI": "full comparison only, provisional legacy priority/revision gates retained; final contextual comparison recheck required",
+      "order": "owned account-scoped choices and revision-bound existing rules/AI; no retry/cancel/allocation/activation",
+      "budget": "shared 8 reads/30s per turn, at most 8s per contextual model call; original legacy endpoints retain defaults",
+      "subscriptionEntryPoints": "queued separately; read-only order assistance does not implement order capture"
+    },
+    "x-continuity-policy": {
+      "maxSteps": 2,
+      "totalPlanReads": 16,
+      "totalPlanActiveSeconds": 30,
+      "perTurnReads": 8,
+      "perTurnSeconds": 30,
+      "turns": 8,
+      "historyObjectives": 6,
+      "outputBytes": 262144,
+      "jsonDepth": 32,
+      "jsonNodes": 4096,
+      "trustedWrites": "No general confirmation/order/business recovery action",
+      "modelGate": "Reported separately; no promotion of failed intake experiment",
+      "disableEnvironment": "CRM_CONTEXTUAL_ASSISTANCE_ENABLED=false; existing paths unchanged"
+    }
+  },
+  "paths": {
+    "/api/contextual-assistance/runs": {
+      "post": {
+        "summary": "Start or recover a contextual request by clientRequestId",
+        "security": [
+          {
+            "demoSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current run; start returns 201 when first created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "New run",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartRequest"
+              }
+            }
+          }
+        },
+        "description": "Returns RUNNING immediately while an owned bounded worker prepares scope. Poll GET; offered Stop action cancels new reads/publication. No domain business execution."
+      }
+    },
+    "/api/contextual-assistance/runs/{runId}": {
+      "get": {
+        "summary": "Read own contextual run",
+        "security": [
+          {
+            "demoSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current run; start returns 201 when first created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/contextual-assistance/runs/{runId}/turns": {
+      "post": {
+        "summary": "Clarify or correct own run",
+        "security": [
+          {
+            "demoSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current run; start returns 201 when first created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TurnRequest"
+              }
+            }
+          }
+        },
+        "description": "Returns RUNNING immediately while an owned bounded worker prepares scope. Poll GET; offered Stop action cancels new reads/publication. No domain business execution."
+      }
+    },
+    "/api/contextual-assistance/runs/{runId}/actions": {
+      "post": {
+        "summary": "Apply a scoped inline non-business action",
+        "security": [
+          {
+            "demoSession": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current run; start returns 201 when first created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Run"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "504": {
+            "description": "Explicit scoped error; see design semantics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ActionRequest"
+              }
+            }
+          }
+        },
+        "description": "Returns RUNNING immediately while an owned bounded worker prepares scope. Poll GET; offered Stop action cancels new reads/publication. No domain business execution."
+      }
+    },
+    "/api/contextual-assistance/status": {
+      "get": {
+        "summary": "Read capability availability under the existing CSR session",
+        "responses": {
+          "200": {
+            "description": "Availability; no dispatch",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "enabled",
+                    "contractVersion"
+                  ],
+                  "properties": {
+                    "enabled": {
+                      "type": "boolean"
+                    },
+                    "contractVersion": {
+                      "const": "CA-CONTRACT-6"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Session required"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "demoSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "crm_session"
+      }
+    },
+    "schemas": {
+      "StartRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "contextVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "clientRequestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "message",
+          "contextVersion",
+          "clientRequestId"
+        ]
+      },
+      "TurnRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "contextVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRunVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "clientRequestId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "message",
+          "contextVersion",
+          "expectedRunVersion",
+          "clientRequestId"
+        ]
+      },
+      "ActionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "choiceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contextVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expectedRunVersion": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "clientRequestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "needs": {
+            "$ref": "#/components/schemas/ContextualConfirmedNeeds"
+          }
+        },
+        "required": [
+          "actionId",
+          "contextVersion",
+          "expectedRunVersion",
+          "clientRequestId"
+        ],
+        "description": "needs is permitted only for a server-offered CONFIRM_NEEDS action. Full fields are reviewed/validated against the current owned advisory version; partial patches and generic assent never confirm."
+      },
+      "Scope": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "contextVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "customerRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "accountRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "contextVersion",
+          "customerRef",
+          "accountRef"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "correlationId"
+        ]
+      },
+      "Money": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "currency": {
+            "type": "string",
+            "enum": [
+              "INR"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          }
+        },
+        "required": [
+          "currency",
+          "amount"
+        ]
+      },
+      "Action": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "actionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "label": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "SELECT_CUSTOMER",
+              "SELECT_ACCOUNT",
+              "REVIEW_NEEDS",
+              "CONFIRM_NEEDS",
+              "RETRY_READ",
+              "OPEN_DETAILS",
+              "CANCEL_ASSISTANCE",
+              "CHOOSE_FALLBACK",
+              "CHOOSE_CAPABILITY",
+              "RESOLVE_CONFLICT",
+              "MORE_ACCOUNTS",
+              "RESOLVE_DRAFT",
+              "OPEN_REGISTRATION",
+              "MORE_CUSTOMER_ACCOUNTS",
+              "MORE_SUBSCRIPTIONS",
+              "READ_SUBSCRIPTION",
+              "MORE_INVOICES",
+              "READ_INVOICE",
+              "MORE_CATALOG",
+              "RESOLVE_ADVISORY",
+              "RUN_BILLING",
+              "RUN_BILLING_AI",
+              "USE_SUPPORTED_COMPARISON",
+              "READ_LATEST_INVOICE_FACTS",
+              "READ_ORDER",
+              "MORE_ORDERS",
+              "DIAGNOSE_ORDER",
+              "RESOLVE_TOPIC",
+              "REVISIT_TASK",
+              "READ_REFERENCED_CHARGE",
+              "READ_PRODUCT_OPTION"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "choices": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "choiceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "choiceId",
+                "label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "actionId",
+          "label",
+          "kind",
+          "expiresAt",
+          "choices"
+        ]
+      },
+      "Card": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CustomerChoicesCard"
+          },
+          {
+            "$ref": "#/components/schemas/AccountChoicesCard"
+          },
+          {
+            "$ref": "#/components/schemas/NeedsReviewCard"
+          },
+          {
+            "$ref": "#/components/schemas/InvoiceCard"
+          },
+          {
+            "$ref": "#/components/schemas/InvoiceChargeCard"
+          },
+          {
+            "$ref": "#/components/schemas/ProductMatchesCard"
+          },
+          {
+            "$ref": "#/components/schemas/BillingFindingsCard"
+          },
+          {
+            "$ref": "#/components/schemas/HypotheticalCard"
+          },
+          {
+            "$ref": "#/components/schemas/OrderStatusCard"
+          },
+          {
+            "$ref": "#/components/schemas/OrderFindingsCard"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerFactsCard"
+          },
+          {
+            "$ref": "#/components/schemas/RegistrationReferenceCard"
+          },
+          {
+            "$ref": "#/components/schemas/LimitationCard"
+          },
+          {
+            "$ref": "#/components/schemas/ErrorCard"
+          },
+          {
+            "$ref": "#/components/schemas/CustomerDetailCard"
+          },
+          {
+            "$ref": "#/components/schemas/AccountListCard"
+          },
+          {
+            "$ref": "#/components/schemas/SubscriptionListCard"
+          },
+          {
+            "$ref": "#/components/schemas/SubscriptionDetailCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeInvoiceDetailCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeInvoiceListCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeCatalogFactsCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeProductNeedsCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeProductResultsCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeBillingAnalysisCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeOrderListCard"
+          },
+          {
+            "$ref": "#/components/schemas/RuntimeOrderAssistanceCard"
+          }
+        ]
+      },
+      "Run": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "INTERPRETING",
+              "NEEDS_SCOPE",
+              "NEEDS_DETAILS",
+              "NEEDS_REVIEW",
+              "RUNNING",
+              "COMPLETED",
+              "PARTIAL",
+              "FAILED",
+              "CANCELLED",
+              "EXPIRED"
+            ]
+          },
+          "assignedMode": {
+            "type": "string",
+            "enum": [
+              "CONTEXTUAL"
+            ]
+          },
+          "actualMode": {
+            "type": "string",
+            "enum": [
+              "NOT_EXECUTED",
+              "DETERMINISTIC",
+              "AI_ASSISTED",
+              "MIXED",
+              "MANUAL_FALLBACK"
+            ]
+          },
+          "cards": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/Card"
+            }
+          },
+          "actions": {
+            "type": "array",
+            "maxItems": 10,
+            "items": {
+              "$ref": "#/components/schemas/Action"
+            }
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalMessage": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "activeMessage": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkedPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "scope",
+          "state",
+          "assignedMode",
+          "actualMode",
+          "cards",
+          "actions",
+          "expiresAt",
+          "correlationId",
+          "originalMessage",
+          "activeMessage",
+          "plan"
+        ]
+      },
+      "CustomerChoicesCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "CUSTOMER_CHOICES"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "label"
+                  ]
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "items",
+              "hasMore"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "AccountChoicesCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ACCOUNT_CHOICES"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "label"
+                  ]
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "items",
+              "hasMore"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "NeedsReviewCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "NEEDS_REVIEW"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "needsVersion": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "connectionType": {
+                "type": "string",
+                "enum": [
+                  "POSTPAID",
+                  "PREPAID",
+                  "UNSPECIFIED"
+                ]
+              },
+              "lineCount": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "budget": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "budgetBasis": {
+                "type": "string",
+                "enum": [
+                  "RECURRING",
+                  "FIRST_PERIOD",
+                  "UNSPECIFIED"
+                ]
+              },
+              "taxBasis": {
+                "type": "string",
+                "enum": [
+                  "GROSS",
+                  "UNCONFIRMED"
+                ]
+              },
+              "confirmed": {
+                "type": "boolean"
+              },
+              "lines": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 4,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "lineKey",
+                    "dataGb",
+                    "dataInterpretation",
+                    "ottTier",
+                    "roamingRequired"
+                  ],
+                  "properties": {
+                    "lineKey": {
+                      "type": "string",
+                      "pattern": "^L[1-4]$"
+                    },
+                    "dataGb": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 1000
+                    },
+                    "dataInterpretation": {
+                      "type": "string",
+                      "enum": [
+                        "MINIMUM",
+                        "EXACT",
+                        "UNCONFIRMED"
+                      ]
+                    },
+                    "ottTier": {
+                      "type": "string",
+                      "enum": [
+                        "NONE",
+                        "BASIC",
+                        "PREMIUM",
+                        "UNSPECIFIED"
+                      ]
+                    },
+                    "roamingRequired": {
+                      "type": "string",
+                      "enum": [
+                        "YES",
+                        "NO",
+                        "UNCONFIRMED"
+                      ]
+                    }
+                  }
+                }
+              },
+              "sharedDataAccepted": {
+                "type": "string",
+                "enum": [
+                  "YES",
+                  "NO",
+                  "UNCONFIRMED"
+                ]
+              },
+              "guaranteedLineQuota": {
+                "type": "string",
+                "enum": [
+                  "YES",
+                  "NO",
+                  "UNCONFIRMED"
+                ]
+              }
+            },
+            "required": [
+              "needsVersion",
+              "connectionType",
+              "lineCount",
+              "budget",
+              "budgetBasis",
+              "taxBasis",
+              "confirmed",
+              "lines",
+              "sharedDataAccepted",
+              "guaranteedLineQuota"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "InvoiceCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "INVOICE"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "invoiceRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "periodStart": {
+                "type": "string",
+                "format": "date"
+              },
+              "periodEndExclusive": {
+                "type": "string",
+                "format": "date"
+              },
+              "total": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "lines": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "amount": {
+                      "$ref": "#/components/schemas/Money"
+                    }
+                  },
+                  "required": [
+                    "label",
+                    "amount"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "invoiceRef",
+              "periodStart",
+              "periodEndExclusive",
+              "total",
+              "lines"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "InvoiceChargeCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "INVOICE_CHARGE"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "invoiceRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "chargeRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "amount": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "explanation": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "invoiceRef",
+              "chargeRef",
+              "amount",
+              "explanation"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "ProductMatchesCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "PRODUCT_MATCHES"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "catalogRevision": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "complete": {
+                "type": "boolean"
+              },
+              "items": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "offeringRef": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "grossRecurring": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "grossFirstPeriod": {
+                      "$ref": "#/components/schemas/Money"
+                    },
+                    "dataGbMinimum": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "ottTier": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "reasons": {
+                      "type": "array",
+                      "maxItems": 40,
+                      "items": {
+                        "type": "string",
+                        "maxLength": 4000
+                      }
+                    }
+                  },
+                  "required": [
+                    "offeringRef",
+                    "grossRecurring",
+                    "grossFirstPeriod",
+                    "dataGbMinimum",
+                    "ottTier",
+                    "reasons"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "catalogRevision",
+              "complete",
+              "items"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "BillingFindingsCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "BILLING_FINDINGS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "comparisonRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "previous": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "current": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "delta": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "residual": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "findings": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "string",
+                  "maxLength": 4000
+                }
+              }
+            },
+            "required": [
+              "comparisonRef",
+              "previous",
+              "current",
+              "delta",
+              "residual",
+              "findings"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "HypotheticalCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "HYPOTHETICAL"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "invoiceRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "actual": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "hypothetical": {
+                "$ref": "#/components/schemas/Money"
+              },
+              "excludedCategory": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "isHypothetical": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "invoiceRef",
+              "actual",
+              "hypothetical",
+              "excludedCategory",
+              "isHypothetical"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "OrderStatusCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ORDER_STATUS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "orderRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "tasks": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "label"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "orderRef",
+              "state",
+              "tasks"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "OrderFindingsCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ORDER_FINDINGS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "orderRef": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "state": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "blockers": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "label"
+                  ]
+                }
+              },
+              "suggestedNextStep": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "orderRef",
+              "state",
+              "blockers",
+              "suggestedNextStep"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "CustomerFactsCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "CUSTOMER_FACTS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 40,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "maxLength": 4000
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 4000
+                    }
+                  },
+                  "required": [
+                    "reference",
+                    "label"
+                  ]
+                }
+              },
+              "hasMore": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "items",
+              "hasMore"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RegistrationReferenceCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "REGISTRATION_REFERENCE"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "draft": {
+                "$ref": "../core-crm.openapi.yaml#/components/schemas/Draft"
+              }
+            },
+            "required": [
+              "draft"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "LimitationCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "LIMITATION"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "nextStep": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "required": [
+              "code",
+              "nextStep"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "ErrorCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ERROR"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "code": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "retryableRead": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "code",
+              "retryableRead"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "CustomerDetailCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "CUSTOMER_DETAIL"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "customer": {
+                "$ref": "../core-crm.openapi.yaml#/components/schemas/CustomerDetail"
+              }
+            },
+            "required": [
+              "customer"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "AccountListCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ACCOUNT_LIST"
+          },
+          "data": {
+            "$ref": "../core-crm.openapi.yaml#/components/schemas/AccountPage"
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "SubscriptionListCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "SUBSCRIPTION_LIST"
+          },
+          "data": {
+            "$ref": "../core-crm.openapi.yaml#/components/schemas/SubscriptionPage"
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "SubscriptionDetailCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "SUBSCRIPTION_DETAIL"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "subscription": {
+                "$ref": "../core-crm.openapi.yaml#/components/schemas/OperationalSubscription"
+              }
+            },
+            "required": [
+              "subscription"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "AdvisorResult": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "contextVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "NEEDS_CLARIFICATION",
+              "READY_TO_MATCH",
+              "RECOMMENDED",
+              "NO_MATCH",
+              "PARTIAL",
+              "INCONCLUSIVE"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "needs": {
+            "type": "object",
+            "description": "Partial unconfirmed needs or the validated complete snapshot; see CommercialNeeds for confirmed representation."
+          },
+          "question": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidates": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "$ref": "../core-crm.openapi.yaml#/components/schemas/CommercialCandidate"
+            }
+          },
+          "recommendedCandidateRef": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reasonCodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "evidence": {
+            "type": "object",
+            "required": [
+              "catalogRevision",
+              "needsVersion",
+              "candidates"
+            ],
+            "properties": {
+              "catalogRevision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "needsVersion": {
+                "type": "integer"
+              },
+              "candidates": {
+                "type": "object"
+              }
+            }
+          },
+          "executionMode": {
+            "type": "string",
+            "enum": [
+              "AI_ASSISTED",
+              "DETERMINISTIC",
+              "MANUAL_FALLBACK"
+            ]
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "contextVersion",
+          "status",
+          "reason",
+          "needs",
+          "question",
+          "candidates",
+          "recommendedCandidateRef",
+          "reasonCodes",
+          "evidence",
+          "executionMode",
+          "correlationId"
+        ]
+      },
+      "RuntimeInvoiceDetailCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "INVOICE_DETAIL"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "invoice": {
+                "$ref": "../core-crm.openapi.yaml#/components/schemas/FinalizedBillingInvoiceDetail"
+              },
+              "chargeAnswers": {
+                "type": "array",
+                "maxItems": 5,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "label",
+                    "amount",
+                    "currency",
+                    "lineIds",
+                    "note"
+                  ],
+                  "properties": {
+                    "label": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+                    },
+                    "currency": {
+                      "const": "INR"
+                    },
+                    "lineIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "note": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "required": [
+              "invoice",
+              "chargeAnswers"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RuntimeInvoiceListCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "INVOICE_LIST"
+          },
+          "data": {
+            "$ref": "../core-crm.openapi.yaml#/components/schemas/FinalizedBillingInvoicePage"
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RuntimeCatalogFactsCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "CATALOG_FACTS"
+          },
+          "data": {
+            "$ref": "../core-crm.openapi.yaml#/components/schemas/CatalogOfferingPage"
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RuntimeProductNeedsCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "PRODUCT_NEEDS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "advisory": {
+                "$ref": "#/components/schemas/AdvisorResult"
+              },
+              "catalogRevision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "highlightCandidateRef": {
+                "type": "string",
+                "description": "An offered candidate in the current exact advisory/version/catalog; not order authorization."
+              }
+            },
+            "required": [
+              "advisory",
+              "catalogRevision"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RuntimeProductResultsCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "PRODUCT_RESULTS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "advisory": {
+                "$ref": "#/components/schemas/AdvisorResult"
+              },
+              "catalogRevision": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "highlightCandidateRef": {
+                "type": "string",
+                "description": "An offered candidate in the current exact advisory/version/catalog; not order authorization."
+              }
+            },
+            "required": [
+              "advisory",
+              "catalogRevision"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "ContextualConfirmedNeeds": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "connectionType",
+          "budget",
+          "lines",
+          "allowSharedData",
+          "guaranteedLineQuotaRequired"
+        ],
+        "properties": {
+          "version": {
+            "type": "integer",
+            "description": "Optional input ignored; server assigns next owned advisory version."
+          },
+          "connectionType": {
+            "type": "string",
+            "enum": [
+              "PREPAID",
+              "POSTPAID"
+            ]
+          },
+          "budget": {
+            "$ref": "../core-crm.openapi.yaml#/components/schemas/CommercialBudget"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 4,
+            "items": {
+              "$ref": "../core-crm.openapi.yaml#/components/schemas/CommercialNeedLine"
+            }
+          },
+          "allowSharedData": {
+            "type": "boolean"
+          },
+          "guaranteedLineQuotaRequired": {
+            "type": "boolean"
+          }
+        }
+      },
+      "ContextualBillingFinding": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "changeRef": {
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "CONFIRMED",
+              "UNVERIFIED"
+            ]
+          },
+          "causeCode": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+          },
+          "evidenceRefs": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "changeRef",
+          "state",
+          "causeCode",
+          "amount",
+          "evidenceRefs"
+        ]
+      },
+      "ContextualBillingGap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "changeRef": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "ROAMING_USAGE",
+              "DISCOUNT",
+              "RECURRING",
+              "OTHER"
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+          },
+          "requiredSources": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcome": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "changeRef",
+          "category",
+          "amount",
+          "requiredSources",
+          "outcome"
+        ]
+      },
+      "ContextualBillingAnalysis": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "objective": {
+            "enum": [
+              "FULL_COMPARISON",
+              "CATEGORY",
+              "EVIDENCE_GAPS",
+              "HYPOTHETICAL_EXCLUSION"
+            ]
+          },
+          "category": {
+            "anyOf": [
+              {
+                "enum": [
+                  "ROAMING_USAGE",
+                  "DISCOUNT",
+                  "RECURRING",
+                  "OTHER"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "mode": {
+            "enum": [
+              "DETERMINISTIC",
+              "AGENTIC"
+            ]
+          },
+          "status": {
+            "enum": [
+              "EXPLAINED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "NO_INCREASE"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "comparison": {
+            "anyOf": [
+              {
+                "$ref": "../core-crm.openapi.yaml#/components/schemas/BillingComparison"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "explainedDelta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "unexplainedDelta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/ContextualBillingFinding"
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "ref": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                },
+                "displayRef": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "ref",
+                "type",
+                "displayRef",
+                "summary"
+              ]
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "$ref": "#/components/schemas/ContextualBillingGap"
+            }
+          },
+          "focusChangeRefs": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "string"
+            }
+          },
+          "focusDelta": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "priorityChangeRefs": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "type": "string"
+            }
+          },
+          "hypothetical": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "RECORDED_CURRENT_CATEGORY_EXCLUSION"
+                  },
+                  "category": {
+                    "enum": [
+                      "ROAMING_USAGE",
+                      "DISCOUNT",
+                      "RECURRING",
+                      "OTHER"
+                    ]
+                  },
+                  "excludedCurrentAmount": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+                  },
+                  "hypotheticalCurrentTotal": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+                  },
+                  "hypotheticalDelta": {
+                    "type": "string",
+                    "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+                  },
+                  "label": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "category",
+                  "excludedCurrentAmount",
+                  "hypotheticalCurrentTotal",
+                  "hypotheticalDelta",
+                  "label"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "crmReads": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "modelCalls": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "objective",
+          "category",
+          "mode",
+          "status",
+          "reason",
+          "customerId",
+          "accountId",
+          "comparison",
+          "explainedDelta",
+          "unexplainedDelta",
+          "findings",
+          "evidence",
+          "gaps",
+          "focusChangeRefs",
+          "focusDelta",
+          "priorityChangeRefs",
+          "hypothetical",
+          "crmReads",
+          "modelCalls",
+          "correlationId"
+        ]
+      },
+      "ContextualRecordedCharges": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "invoiceRef": {
+            "type": "string"
+          },
+          "category": {
+            "enum": [
+              "ROAMING_USAGE",
+              "DISCOUNT",
+              "RECURRING",
+              "OTHER"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "maxItems": 400,
+            "items": {
+              "$ref": "../core-crm.openapi.yaml#/components/schemas/FinalizedBillingInvoiceLine"
+            }
+          },
+          "recordedTotal": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^-?(0|[1-9][0-9]*)\\.[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "invoiceRef",
+          "category",
+          "lines",
+          "recordedTotal",
+          "note"
+        ]
+      },
+      "ContextualOrderSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderRef": {
+            "type": "string",
+            "pattern": "^(ORD|ORDER)-[0-9]{6,}$"
+          },
+          "status": {
+            "enum": [
+              "ACKNOWLEDGED",
+              "IN_PROGRESS",
+              "HELD",
+              "FAILED",
+              "COMPLETED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "quoteId",
+          "orderRef",
+          "status",
+          "version",
+          "submittedAt"
+        ]
+      },
+      "ContextualOrderRecord": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quoteId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderRef": {
+            "type": "string",
+            "pattern": "^(ORD|ORDER)-[0-9]{6,}$"
+          },
+          "status": {
+            "enum": [
+              "ACKNOWLEDGED",
+              "IN_PROGRESS",
+              "HELD",
+              "FAILED",
+              "COMPLETED"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "submittedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "customerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "accountId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tasks": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "taskKey": {
+                  "type": "string"
+                },
+                "taskType": {
+                  "type": "string"
+                },
+                "lineKey": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "state": {
+                  "enum": [
+                    "PENDING",
+                    "RUNNING",
+                    "SUCCEEDED",
+                    "BLOCKED",
+                    "FAILED",
+                    "SKIPPED"
+                  ]
+                },
+                "prerequisites": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "taskKey",
+                "taskType",
+                "lineKey",
+                "state",
+                "prerequisites"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "quoteId",
+          "orderRef",
+          "status",
+          "version",
+          "submittedAt",
+          "customerId",
+          "accountId",
+          "tasks"
+        ]
+      },
+      "ContextualOrderDiagnosis": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderRef": {
+            "type": "string"
+          },
+          "orderRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "mode": {
+            "enum": [
+              "DETERMINISTIC",
+              "AGENTIC"
+            ]
+          },
+          "executionMode": {
+            "enum": [
+              "AI_ASSISTED",
+              "DETERMINISTIC",
+              "DETERMINISTIC_FALLBACK"
+            ]
+          },
+          "status": {
+            "enum": [
+              "EXPLAINED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "NO_BLOCKER"
+            ]
+          },
+          "findings": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "taskKey": {
+                  "type": "string"
+                },
+                "reasonCode": {
+                  "type": "string"
+                },
+                "evidenceRef": {
+                  "type": "string"
+                },
+                "verified": {
+                  "type": "boolean"
+                },
+                "impact": {
+                  "type": "string"
+                },
+                "downstreamWaiting": {
+                  "type": "array",
+                  "maxItems": 32,
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "taskKey",
+                "reasonCode",
+                "evidenceRef",
+                "verified",
+                "impact",
+                "downstreamWaiting"
+              ]
+            }
+          },
+          "suggestedAction": {
+            "enum": [
+              "REFER_RESOURCE_TEAM",
+              "REFER_ORDER_SUPPORT",
+              "REFER_TECHNICAL_SUPPORT",
+              "NONE"
+            ]
+          },
+          "evidenceComplete": {
+            "type": "boolean"
+          },
+          "modelCalls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "crmReads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "correlationId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "runId",
+          "version",
+          "orderId",
+          "orderRef",
+          "orderRevision",
+          "mode",
+          "executionMode",
+          "status",
+          "findings",
+          "suggestedAction",
+          "evidenceComplete",
+          "modelCalls",
+          "crmReads",
+          "correlationId"
+        ]
+      },
+      "RuntimeBillingAnalysisCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "BILLING_ANALYSIS"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "analysis": {
+                "$ref": "#/components/schemas/ContextualBillingAnalysis"
+              },
+              "quality": {
+                "enum": [
+                  "PROVISIONAL_LEGACY_LIMITS",
+                  "DETERMINISTIC_VALIDATED_EVIDENCE"
+                ]
+              },
+              "currentCharges": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ContextualRecordedCharges"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "analysis",
+              "quality",
+              "currentCharges"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RuntimeOrderListCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ORDER_LIST"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "items": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "$ref": "#/components/schemas/ContextualOrderSummary"
+                }
+              },
+              "nextCursor": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "items",
+              "nextCursor"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "RuntimeOrderAssistanceCard": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "cardId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "scope": {
+            "$ref": "#/components/schemas/Scope"
+          },
+          "sourceReferences": {
+            "type": "array",
+            "maxItems": 40,
+            "items": {
+              "type": "string"
+            }
+          },
+          "sourceRevision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "VERIFIED",
+              "REVIEW_REQUIRED",
+              "PARTIAL",
+              "INCONCLUSIVE",
+              "UNAVAILABLE"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "ORDER_ASSISTANCE"
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "order": {
+                "$ref": "#/components/schemas/ContextualOrderRecord"
+              },
+              "diagnosis": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ContextualOrderDiagnosis"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "order",
+              "diagnosis"
+            ]
+          }
+        },
+        "required": [
+          "cardId",
+          "title",
+          "summary",
+          "scope",
+          "sourceReferences",
+          "sourceRevision",
+          "status",
+          "kind",
+          "data"
+        ]
+      },
+      "LinkedPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "maxSteps",
+          "activeSecondsLimit",
+          "readLimit",
+          "steps",
+          "totalReads",
+          "activeMs",
+          "atomic"
+        ],
+        "properties": {
+          "maxSteps": {
+            "const": 2
+          },
+          "activeSecondsLimit": {
+            "const": 30
+          },
+          "readLimit": {
+            "const": 16
+          },
+          "atomic": {
+            "const": false
+          },
+          "totalReads": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activeMs": {
+            "type": "number",
+            "minimum": 0
+          },
+          "steps": {
+            "type": "array",
+            "maxItems": 2,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "step",
+                "domain",
+                "objective",
+                "status",
+                "completedAt",
+                "actualMode"
+              ],
+              "properties": {
+                "step": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2
+                },
+                "domain": {
+                  "type": "string"
+                },
+                "objective": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "status": {
+                  "enum": [
+                    "NOT_STARTED",
+                    "RUNNING",
+                    "NEEDS_INPUT",
+                    "NEEDS_REVIEW",
+                    "COMPLETED",
+                    "UNSUPPORTED",
+                    "FAILED"
+                  ]
+                },
+                "completedAt": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "format": "date-time"
+                },
+                "actualMode": {
+                  "enum": [
+                    "DETERMINISTIC",
+                    "AI_ASSISTED",
+                    "MIXED",
+                    "NOT_EXECUTED"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

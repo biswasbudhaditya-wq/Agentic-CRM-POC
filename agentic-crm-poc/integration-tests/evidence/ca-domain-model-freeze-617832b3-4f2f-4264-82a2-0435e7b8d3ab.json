@@ -1,0 +1,16 @@
+{
+  "id": "617832b3-4f2f-4264-82a2-0435e7b8d3ab",
+  "panelSha256": "e6dc9cc091fc5fbe3cd75a4842758a071b54c70110171bd2b703d412ec742914",
+  "promptSha256": "bea99393370b8cd79bd48203834ee42e04b1101184471bfae75482dd1e6baf0e",
+  "toolsSha256": "4c693675937c326af345f2eff0e9c09afb503a8a7b28d6250805610d387b93ec",
+  "promptVersion": "P3-ADVISOR-EXTRACT-3",
+  "model": "gemma4:e4b",
+  "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+  "warmupPerformed": false,
+  "initialWarmState": "UNKNOWN",
+  "gate": {
+    "exactCasesMinimum": 0.9,
+    "fieldAccuracyMinimum": 0.95,
+    "invalidToolsMaximum": 0
+  }
+}

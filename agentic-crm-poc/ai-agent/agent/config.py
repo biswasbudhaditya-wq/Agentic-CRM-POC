@@ -13,9 +13,12 @@ class Settings:
     session_ttl_seconds: int
     ollama_model: str
     billing_read_token: str = field(default="", repr=False)
+    contextual_assistance_enabled: bool = True
 
     @classmethod
     def from_environment(cls) -> "Settings":
+        contextual_enabled=environ.get("CRM_CONTEXTUAL_ASSISTANCE_ENABLED","true").lower()
+        if contextual_enabled not in {"true","false"}:raise ValueError("CRM_CONTEXTUAL_ASSISTANCE_ENABLED must be true or false.")
         ui_origin = _base_url("CRM_UI_ORIGIN", "http://127.0.0.1:3000")
         if urlsplit(ui_origin).path:
             raise ValueError("CRM_UI_ORIGIN must contain only a scheme, host, and optional port.")
@@ -40,6 +43,7 @@ class Settings:
             session_ttl_seconds=ttl,
             ollama_model=environ.get("OLLAMA_MODEL", "gemma4:e4b").strip() or "gemma4:e4b",
             billing_read_token=billing,
+            contextual_assistance_enabled=contextual_enabled=="true",
         )
 
 

@@ -1,0 +1,122 @@
+{
+  "status": "APPLIED_AND_VERIFIED",
+  "verifiedAt": "2026-12-17T10:37:53.987962+00:00",
+  "authorizedBy": "Owner explicitly requested live V011",
+  "migration": "database/migrations/V011__billing_evidence_revisions.sql",
+  "migrationSha256": "0485386a673e737ea32e143241a31fe573489a72dc30893f5f111f5cc99c0e30",
+  "backup": "/private/tmp/agentic_crm_poc_pre_v011_20261217_mbha1ue4.dump",
+  "backupBytes": 304372,
+  "backupSha256": "1b2236c0fd653c6a0e9e01f41c047c725b5883bafce43be7684b345daa2f0a51",
+  "backupMode": "0o600",
+  "backupListingVerified": true,
+  "migrationTransactionExitCode": 0,
+  "existingBillingRowsUnchanged": "Verified by before/after count+digest assertion inside committed transaction across all eight account/source tables",
+  "evidenceCaptureNote": "Initial post-commit JSON line parsing failed on multiline psql output. Migration was not repeated; independent read-only postflight verified committed schema.",
+  "verification": {
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "agentic_crm_poc",
+    "triggers": [
+      {
+        "table": "billing_charge_components",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      },
+      {
+        "table": "billing_discount_applications",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      },
+      {
+        "table": "billing_invoice_lines",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      },
+      {
+        "table": "billing_invoices",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      },
+      {
+        "table": "billing_order_changes",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      },
+      {
+        "table": "billing_subscription_snapshots",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      },
+      {
+        "table": "billing_usage_events",
+        "enabled": true,
+        "rowAfterInsertUpdateDelete": true
+      }
+    ],
+    "appDelete": false,
+    "appInsert": false,
+    "appUpdate": false,
+    "appExecute": false,
+    "accountRows": 58,
+    "readerSelect": true,
+    "readerUpdate": false,
+    "revisionRows": 58,
+    "readerExecute": false,
+    "fixedSearchPath": [
+      "search_path=pg_catalog, public"
+    ],
+    "securityDefiner": true,
+    "initializedAtZero": true,
+    "currentSourceSnapshots": [
+      {
+        "digest": "ccc31b166d9f077220114b99c2064a1e",
+        "row_count": 58,
+        "source_table": "billing_accounts"
+      },
+      {
+        "digest": "9e8eec86dc15c1f211b8c82643cb95a4",
+        "row_count": 38,
+        "source_table": "billing_charge_components"
+      },
+      {
+        "digest": "3ecffc8f8b03ddcda3a43f9ebe363759",
+        "row_count": 4,
+        "source_table": "billing_discount_applications"
+      },
+      {
+        "digest": "5dd292d74876734c775bdecc498adbd1",
+        "row_count": 58,
+        "source_table": "billing_invoice_lines"
+      },
+      {
+        "digest": "18235cf30fad591c1f639180faff944e",
+        "row_count": 30,
+        "source_table": "billing_invoices"
+      },
+      {
+        "digest": "5693d7ddadb07dd48b9a56a0de64473c",
+        "row_count": 3,
+        "source_table": "billing_order_changes"
+      },
+      {
+        "digest": "ea2d9424f5d04c1afe0d51175cb41bed",
+        "row_count": 8,
+        "source_table": "billing_subscription_snapshots"
+      },
+      {
+        "digest": "9de90b5f81ec0020b80a5ff9bfc2b8a1",
+        "row_count": 22,
+        "source_table": "billing_usage_events"
+      }
+    ]
+  },
+  "servicesRestarted": false,
+  "liveBusinessTestWrites": false,
+  "postMigrationServiceCheck": {
+    "coreListener": "Existing owner Java PID95176 listening on127.0.0.1:8080",
+    "health": "UNVERIFIED_TIMEOUT_ON_TWO_5_SECOND_GETS",
+    "blockedDatabaseSessions": 0,
+    "openMigrationTransaction": false,
+    "servicesRestarted": false
+  }
+}

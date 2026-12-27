@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_TOOL_SELECTION_NOT_LIVE_MODEL_QUALITY",
+  "cases": [
+    "signed bill reconciliation and evidence",
+    "provisional AI label",
+    "hypothetical distinct from invoice",
+    "unchanged total disputed charge remains open",
+    "multiple order choice and actual timeline",
+    "verified historical SIM blocker/support suggestion",
+    "AI read-only diagnosis",
+    "zero quote/order POST",
+    "desktop/390px and keyboard focus"
+  ],
+  "runtimeExceptions": []
+}

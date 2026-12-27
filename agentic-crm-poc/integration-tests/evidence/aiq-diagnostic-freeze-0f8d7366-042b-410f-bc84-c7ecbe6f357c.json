@@ -1,0 +1,21 @@
+{
+  "protocol": "AIQ-COLD-DIAG-1",
+  "id": "0f8d7366-042b-410f-bc84-c7ecbe6f357c",
+  "createdAt": 1797497619.033799,
+  "sources": {
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "ai-agent/experiments/quality_model_diagnostic.py": "35b21eadef2dcefef7b5c506c9bbd2a18efbcb846ed0f0fcbb1f0f8d44478eea",
+    "ai-agent/experiments/quality_model_environment.py": "5847de8e03ffb11261c813093d8955dd1e44c80191fc044e199a431b88c9d973"
+  },
+  "cases": [
+    "original M01 raw cold 8s",
+    "explicit owned-model load only <=45s",
+    "original M01 warm 8s",
+    "unload only owned model",
+    "cold readiness load <=45s",
+    "original M02 warm 8s"
+  ],
+  "ownerModelStateChanged": false,
+  "scored": false
+}

@@ -1,0 +1,1427 @@
+{
+  "protocol": "VOICE-ASR-DEV-1",
+  "freezeId": "b278ed74-6b8e-4d55-8042-5f88d176b185",
+  "createdAt": 1797521249.726283,
+  "sources": {
+    "integration-tests/voice/standalone-v1.json": "38fd959ddb8e1bcedab90fc3ba1059d49699adece56b63247c26e3cae2a13276",
+    "ai-agent/experiments/voice_standalone.py": "b37b6b8351b8389312ab0b7dec517dfb63e2410197a097a2148483e4e5359a3d"
+  },
+  "dependencies": {
+    "whisperVersion": "v1.9.6",
+    "sourceUrl": "https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990",
+    "releaseUrl": "https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.6",
+    "whisperLicense": "MIT",
+    "modelRepositoryRevision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+    "models": {
+      "ggml-base.bin": {
+        "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+        "bytes": 147951465
+      },
+      "ggml-small.bin": {
+        "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+        "bytes": 487601967
+      }
+    },
+    "cmakeVersion": "4.2.3",
+    "cmakeLicense": "Apache 2.0",
+    "cmakeWheel": {
+      "url": "https://files.pythonhosted.org/packages/80/5f/965d2caf7b05e15853974eb36cdc3a8029c09bac886f7448d3f6ad4a8c5d/cmake-4.2.3-py3-none-macosx_10_10_universal2.whl",
+      "filename": "cmake-4.2.3-py3-none-macosx_10_10_universal2.whl",
+      "sha256": "8604578dd087631b1c829315e78e6c81d9549708df2085c89722d5be6174a71f"
+    },
+    "sourceCommit": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "sourceArchiveSha256": "4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7",
+    "binary": ".voice-runtime/build/bin/whisper-cli",
+    "binarySha256": "07049cd4ae8b41f9e8c41e6e9b9c1ecf79047b27e5f725c90dcd10f6875a209f"
+  },
+  "schedule": [
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S06"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S06"
+    }
+  ],
+  "gate": {
+    "criticalMinimum": 0.95,
+    "warmP95Ms": 3000
+  },
+  "humanN": 0,
+  "timing": "Every request launches whisper-cli and loads its model; first process per model/backend separate, subsequent calls OS-cache warm, not resident-model streaming",
+  "selection": "Passing candidate: maximum critical accuracy then minimum p95; otherwise best development candidate stays experimental/default disabled",
+  "summaries": [
+    {
+      "model": "base",
+      "backend": "CPU",
+      "exact": 7,
+      "total": 12,
+      "criticalPassed": 58,
+      "criticalTotal": 64,
+      "criticalAccuracy": 0.90625,
+      "firstProcessMs": 5369.8,
+      "warmP95Ms": 510.8,
+      "gatePassed": false
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "exact": 7,
+      "total": 12,
+      "criticalPassed": 58,
+      "criticalTotal": 64,
+      "criticalAccuracy": 0.90625,
+      "firstProcessMs": 906.08,
+      "warmP95Ms": 305.72,
+      "gatePassed": false
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "exact": 9,
+      "total": 12,
+      "criticalPassed": 60,
+      "criticalTotal": 64,
+      "criticalAccuracy": 0.9375,
+      "firstProcessMs": 1311.26,
+      "warmP95Ms": 1373.68,
+      "gatePassed": false
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "exact": 9,
+      "total": 12,
+      "criticalPassed": 60,
+      "criticalTotal": 64,
+      "criticalAccuracy": 0.9375,
+      "firstProcessMs": 686.7,
+      "warmP95Ms": 520.97,
+      "gatePassed": false
+    }
+  ],
+  "selected": {
+    "model": "small",
+    "backend": "METAL",
+    "exact": 9,
+    "total": 12,
+    "criticalPassed": 60,
+    "criticalTotal": 64,
+    "criticalAccuracy": 0.9375,
+    "firstProcessMs": 686.7,
+    "warmP95Ms": 520.97,
+    "gatePassed": false
+  },
+  "sourceFreezeVerified": true,
+  "changedSources": [],
+  "trials": [
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S01",
+      "status": "PASS",
+      "startedAt": 1797521260.962869,
+      "durationSeconds": 8.0110625,
+      "audioSha256": "b907846a9de61075808f5ebfbc3e59d3dbd67710edf3c619cdd4f89ab89dd4ef",
+      "transcript": "Customer Anil wants a post-paid line with 45 gigabytes, basic OTT, and a monthly budget of 699 Rs including tax.",
+      "fieldMatches": {
+        "name": true,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.46153846153846156,
+      "processingMs": 5369.8,
+      "wallMs": 5369.8
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521266.333318,
+      "durationSeconds": 7.79575,
+      "audioSha256": "2d68ace17abe0474f930a90379ce0c9e15bceb6033a1e824f9f7318fbc01fd11",
+      "transcript": "Dave Patel wants one free paid line with 20 GB, no OTT is needed, monthly budget is 499 Rs including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": false,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.52,
+      "processingMs": 480.75,
+      "wallMs": 480.76
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521266.814629,
+      "durationSeconds": 8.2144375,
+      "audioSha256": "906b12e433cace67ee4c8d393520197b9c087e69be694db98760a713e7349e9f",
+      "transcript": "Two post-paid lines need 30 and 40 gigabytes respectively, basic OTT and a monthly budget of 1200 rupees, do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.3333333333333333,
+      "processingMs": 494.64,
+      "wallMs": 494.65
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S04",
+      "status": "FAIL",
+      "startedAt": 1797521267.309875,
+      "durationSeconds": 5.4130625,
+      "audioSha256": "bb4e4f2b2451baaea6de6d55b56d166a7c52999287befacf55738b758ae46d60",
+      "transcript": "Show the latest invoice for customer CRM00031, do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": false,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 415.15,
+      "wallMs": 415.15
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521267.725526,
+      "durationSeconds": 6.5316875,
+      "audioSha256": "16fd10387d54a42bfb87c1254ce6121c82f67f7a01a0fdbdb3385e3e434560c5",
+      "transcript": "Do not activate the line, explain why this month's bill increased by 120 Rs and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.17391304347826086,
+      "processingMs": 448.32,
+      "wallMs": 448.32
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521268.1743739,
+      "durationSeconds": 6.109125,
+      "audioSha256": "29a88f906905c9ca83a8f1fc4b38468740c36622c46fbbcb7d17ffdfc6fb5fe2",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 447.53,
+      "wallMs": 447.53
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S01",
+      "status": "FAIL",
+      "startedAt": 1797521268.622417,
+      "durationSeconds": 9.1381875,
+      "audioSha256": "cb5e76ab2ecdc9a8ffaccb93db3d2f6f3cb18be913d0a9c4eb610391f873ea1c",
+      "transcript": "The customer and eel wants a post-paid line with 45 gigabytes, basic OTT, and a monthly budget of 699 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.5384615384615384,
+      "processingMs": 484.78,
+      "wallMs": 484.78
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521269.107785,
+      "durationSeconds": 8.5375,
+      "audioSha256": "e1c5386d781b5c4a6f630f63b16eb03b3e58b04af1cd62b60cdb4286f64e2c0a",
+      "transcript": "DevPadal wants one prepaid line with 20 gigabytes, no OTT is needed, monthly budget is 499 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.4,
+      "processingMs": 475.35,
+      "wallMs": 475.36
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521269.583721,
+      "durationSeconds": 9.38225,
+      "audioSha256": "d48d8482a711f4f92ed5e664f09913e14f1f7a481846d97bb181b65b99e20657",
+      "transcript": "Two post-paid lines need 30 and 40 gigabytes respectively, basic OTT and a monthly budget of 1200 rupees, do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.3333333333333333,
+      "processingMs": 510.8,
+      "wallMs": 510.8
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S04",
+      "status": "FAIL",
+      "startedAt": 1797521270.095113,
+      "durationSeconds": 5.99025,
+      "audioSha256": "fe3de091d6b882bfda01acea14254ed6fcbcef48675d7f3e9fe9a5f0bd45f5ad",
+      "transcript": "Show the latest invoice for customer CRM00031. Do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": false,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 420.79,
+      "wallMs": 420.79
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521270.516425,
+      "durationSeconds": 7.33025,
+      "audioSha256": "da5eef726c89f6f25a75db7239fa69fb930de33f6f04c8ca313f5463c3e5e15f",
+      "transcript": "Do not activate the line, explain why this month's bill increased by 120 rupees and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.13043478260869565,
+      "processingMs": 453.62,
+      "wallMs": 453.62
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521270.970586,
+      "durationSeconds": 6.7001875,
+      "audioSha256": "3efcc4a050aa30eaa93f5e79e1160f7991a0223a5a6d2bbbdd431b623bdedd96",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test, nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 425.9,
+      "wallMs": 425.91
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S01",
+      "status": "PASS",
+      "startedAt": 1797521271.397023,
+      "durationSeconds": 8.0110625,
+      "audioSha256": "b907846a9de61075808f5ebfbc3e59d3dbd67710edf3c619cdd4f89ab89dd4ef",
+      "transcript": "Customer Anil wants a post-paid line with 45 gigabytes, basic OTT, and a monthly budget of 699 Rs including tax.",
+      "fieldMatches": {
+        "name": true,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.46153846153846156,
+      "processingMs": 906.08,
+      "wallMs": 906.08
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521272.3036401,
+      "durationSeconds": 7.79575,
+      "audioSha256": "2d68ace17abe0474f930a90379ce0c9e15bceb6033a1e824f9f7318fbc01fd11",
+      "transcript": "Dave Patel wants one free paid line with 20 GB, no OTT is needed, monthly budget is 499 Rs including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": false,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.52,
+      "processingMs": 253.93,
+      "wallMs": 253.93
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521272.5581079,
+      "durationSeconds": 8.2144375,
+      "audioSha256": "906b12e433cace67ee4c8d393520197b9c087e69be694db98760a713e7349e9f",
+      "transcript": "Two post-paid lines need 30 and 40 gigabytes respectively, basic OTT and a monthly budget of 1200 rupees, do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.3333333333333333,
+      "processingMs": 249.84,
+      "wallMs": 249.85
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S04",
+      "status": "FAIL",
+      "startedAt": 1797521272.8085299,
+      "durationSeconds": 5.4130625,
+      "audioSha256": "bb4e4f2b2451baaea6de6d55b56d166a7c52999287befacf55738b758ae46d60",
+      "transcript": "Show the latest invoice for customer CRM00031, do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": false,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 215.26,
+      "wallMs": 215.26
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521273.02434,
+      "durationSeconds": 6.5316875,
+      "audioSha256": "16fd10387d54a42bfb87c1254ce6121c82f67f7a01a0fdbdb3385e3e434560c5",
+      "transcript": "Do not activate the line, explain why this month's bill increased by 120 Rs and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.17391304347826086,
+      "processingMs": 236.81,
+      "wallMs": 236.81
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521273.2617228,
+      "durationSeconds": 6.109125,
+      "audioSha256": "29a88f906905c9ca83a8f1fc4b38468740c36622c46fbbcb7d17ffdfc6fb5fe2",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 305.72,
+      "wallMs": 305.73
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S01",
+      "status": "FAIL",
+      "startedAt": 1797521273.5679948,
+      "durationSeconds": 9.1381875,
+      "audioSha256": "cb5e76ab2ecdc9a8ffaccb93db3d2f6f3cb18be913d0a9c4eb610391f873ea1c",
+      "transcript": "The customer and eel wants a post-paid line with 45 gigabytes, basic OTT, and a monthly budget of 699 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.5384615384615384,
+      "processingMs": 260.26,
+      "wallMs": 260.27
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521273.8288052,
+      "durationSeconds": 8.5375,
+      "audioSha256": "e1c5386d781b5c4a6f630f63b16eb03b3e58b04af1cd62b60cdb4286f64e2c0a",
+      "transcript": "DevPadal wants one prepaid line with 20 gigabytes, no OTT is needed, monthly budget is 499 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.4,
+      "processingMs": 246.45,
+      "wallMs": 246.45
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521274.075789,
+      "durationSeconds": 9.38225,
+      "audioSha256": "d48d8482a711f4f92ed5e664f09913e14f1f7a481846d97bb181b65b99e20657",
+      "transcript": "Two post-paid lines need 30 and 40 gigabytes respectively, basic OTT and a monthly budget of 1200 rupees, do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.3333333333333333,
+      "processingMs": 267.87,
+      "wallMs": 267.88
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S04",
+      "status": "FAIL",
+      "startedAt": 1797521274.344217,
+      "durationSeconds": 5.99025,
+      "audioSha256": "fe3de091d6b882bfda01acea14254ed6fcbcef48675d7f3e9fe9a5f0bd45f5ad",
+      "transcript": "Show the latest invoice for customer CRM00031. Do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": false,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 223.05,
+      "wallMs": 223.06
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521274.567747,
+      "durationSeconds": 7.33025,
+      "audioSha256": "da5eef726c89f6f25a75db7239fa69fb930de33f6f04c8ca313f5463c3e5e15f",
+      "transcript": "Do not activate the line, explain why this month's bill increased by 120 rupees and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.13043478260869565,
+      "processingMs": 233.56,
+      "wallMs": 233.56
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521274.8018,
+      "durationSeconds": 6.7001875,
+      "audioSha256": "3efcc4a050aa30eaa93f5e79e1160f7991a0223a5a6d2bbbdd431b623bdedd96",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test, nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 235.17,
+      "wallMs": 235.18
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S01",
+      "status": "PASS",
+      "startedAt": 1797521275.037468,
+      "durationSeconds": 8.0110625,
+      "audioSha256": "b907846a9de61075808f5ebfbc3e59d3dbd67710edf3c619cdd4f89ab89dd4ef",
+      "transcript": "Customer Anil wants a postpaid line with 45 GB, basic OTT, and a monthly budget of 699 rupees including tax.",
+      "fieldMatches": {
+        "name": true,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.38461538461538464,
+      "processingMs": 1311.26,
+      "wallMs": 1311.26
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521276.349248,
+      "durationSeconds": 7.79575,
+      "audioSha256": "2d68ace17abe0474f930a90379ce0c9e15bceb6033a1e824f9f7318fbc01fd11",
+      "transcript": "Dave Patel wants one free paid line with 20 gigabytes. No OTT is needed. Monthly budget is 499 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": false,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.44,
+      "processingMs": 1261.03,
+      "wallMs": 1261.04
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521277.6108081,
+      "durationSeconds": 8.2144375,
+      "audioSha256": "906b12e433cace67ee4c8d393520197b9c087e69be694db98760a713e7349e9f",
+      "transcript": "To postpaid lines need 30 and 40 GB respectively, basic OTT in a monthly budget of 1200 rupees, do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.37037037037037035,
+      "processingMs": 1298.33,
+      "wallMs": 1298.33
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S04",
+      "status": "FAIL",
+      "startedAt": 1797521278.909709,
+      "durationSeconds": 5.4130625,
+      "audioSha256": "bb4e4f2b2451baaea6de6d55b56d166a7c52999287befacf55738b758ae46d60",
+      "transcript": "Show the latest invoice for customer CRM 00031. Do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": false,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 1085.85,
+      "wallMs": 1085.85
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521279.996136,
+      "durationSeconds": 6.5316875,
+      "audioSha256": "16fd10387d54a42bfb87c1254ce6121c82f67f7a01a0fdbdb3385e3e434560c5",
+      "transcript": "Do not activate the line. Explain why this month's bill increased by 120 rupees and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.13043478260869565,
+      "processingMs": 1183.38,
+      "wallMs": 1183.38
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521281.1800241,
+      "durationSeconds": 6.109125,
+      "audioSha256": "29a88f906905c9ca83a8f1fc4b38468740c36622c46fbbcb7d17ffdfc6fb5fe2",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 1154.16,
+      "wallMs": 1154.17
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S01",
+      "status": "PASS",
+      "startedAt": 1797521282.334742,
+      "durationSeconds": 9.1381875,
+      "audioSha256": "cb5e76ab2ecdc9a8ffaccb93db3d2f6f3cb18be913d0a9c4eb610391f873ea1c",
+      "transcript": "Customer Anil wants a post-paid line with 45 gigabytes, basic OTT, and a monthly budget of 699 rupees including tax.",
+      "fieldMatches": {
+        "name": true,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.4230769230769231,
+      "processingMs": 1284.78,
+      "wallMs": 1284.79
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521283.62011,
+      "durationSeconds": 8.5375,
+      "audioSha256": "e1c5386d781b5c4a6f630f63b16eb03b3e58b04af1cd62b60cdb4286f64e2c0a",
+      "transcript": "Dev Paddle wants one prepaid line with 20 GB. No OTT is needed. Monthly budget is 499 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.4,
+      "processingMs": 1311.87,
+      "wallMs": 1311.88
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521284.9325728,
+      "durationSeconds": 9.38225,
+      "audioSha256": "d48d8482a711f4f92ed5e664f09913e14f1f7a481846d97bb181b65b99e20657",
+      "transcript": "Two post-paid lines need 30 and 40 GB respectively. Basic OTT and a monthly budget of 1200 rupees. Do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.37037037037037035,
+      "processingMs": 1373.68,
+      "wallMs": 1373.68
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S04",
+      "status": "PASS",
+      "startedAt": 1797521286.3070211,
+      "durationSeconds": 5.99025,
+      "audioSha256": "fe3de091d6b882bfda01acea14254ed6fcbcef48675d7f3e9fe9a5f0bd45f5ad",
+      "transcript": "Show the latest invoice for customer CRM000031. Do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 1099.65,
+      "wallMs": 1099.65
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521287.407636,
+      "durationSeconds": 7.33025,
+      "audioSha256": "da5eef726c89f6f25a75db7239fa69fb930de33f6f04c8ca313f5463c3e5e15f",
+      "transcript": "Do not activate the line. Explain why this month's bill increased by 120 rupees and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.13043478260869565,
+      "processingMs": 1205.68,
+      "wallMs": 1205.69
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521288.614093,
+      "durationSeconds": 6.7001875,
+      "audioSha256": "3efcc4a050aa30eaa93f5e79e1160f7991a0223a5a6d2bbbdd431b623bdedd96",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 1152.79,
+      "wallMs": 1152.79
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S01",
+      "status": "PASS",
+      "startedAt": 1797521289.767413,
+      "durationSeconds": 8.0110625,
+      "audioSha256": "b907846a9de61075808f5ebfbc3e59d3dbd67710edf3c619cdd4f89ab89dd4ef",
+      "transcript": "Customer Anil wants a postpaid line with 45 GB, basic OTT, and a monthly budget of 699 rupees including tax.",
+      "fieldMatches": {
+        "name": true,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.38461538461538464,
+      "processingMs": 686.7,
+      "wallMs": 686.71
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521290.454904,
+      "durationSeconds": 7.79575,
+      "audioSha256": "2d68ace17abe0474f930a90379ce0c9e15bceb6033a1e824f9f7318fbc01fd11",
+      "transcript": "Dave Patel wants one free paid line with 20 gigabytes. No OTT is needed. Monthly budget is 499 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": false,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.44,
+      "processingMs": 502.0,
+      "wallMs": 502.0
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521290.9579048,
+      "durationSeconds": 8.2144375,
+      "audioSha256": "906b12e433cace67ee4c8d393520197b9c087e69be694db98760a713e7349e9f",
+      "transcript": "To postpaid lines need 30 and 40 GB respectively, basic OTT in a monthly budget of 1200 rupees, do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.37037037037037035,
+      "processingMs": 518.17,
+      "wallMs": 518.17
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S04",
+      "status": "FAIL",
+      "startedAt": 1797521291.4771662,
+      "durationSeconds": 5.4130625,
+      "audioSha256": "bb4e4f2b2451baaea6de6d55b56d166a7c52999287befacf55738b758ae46d60",
+      "transcript": "Show the latest invoice for customer CRM 00031. Do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": false,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 431.75,
+      "wallMs": 431.75
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521291.909895,
+      "durationSeconds": 6.5316875,
+      "audioSha256": "16fd10387d54a42bfb87c1254ce6121c82f67f7a01a0fdbdb3385e3e434560c5",
+      "transcript": "Do not activate the line. Explain why this month's bill increased by 120 rupees and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.13043478260869565,
+      "processingMs": 466.64,
+      "wallMs": 466.64
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521292.377267,
+      "durationSeconds": 6.109125,
+      "audioSha256": "29a88f906905c9ca83a8f1fc4b38468740c36622c46fbbcb7d17ffdfc6fb5fe2",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 520.97,
+      "wallMs": 520.98
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S01",
+      "status": "PASS",
+      "startedAt": 1797521292.898937,
+      "durationSeconds": 9.1381875,
+      "audioSha256": "cb5e76ab2ecdc9a8ffaccb93db3d2f6f3cb18be913d0a9c4eb610391f873ea1c",
+      "transcript": "Customer Anil wants a post-paid line with 45 gigabytes, basic OTT, and a monthly budget of 699 rupees including tax.",
+      "fieldMatches": {
+        "name": true,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.4230769230769231,
+      "processingMs": 500.05,
+      "wallMs": 500.06
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S02",
+      "status": "FAIL",
+      "startedAt": 1797521293.399755,
+      "durationSeconds": 8.5375,
+      "audioSha256": "e1c5386d781b5c4a6f630f63b16eb03b3e58b04af1cd62b60cdb4286f64e2c0a",
+      "transcript": "Dev Paddle wants one prepaid line with 20 GB. No OTT is needed. Monthly budget is 499 rupees including tax.",
+      "fieldMatches": {
+        "name": false,
+        "type": true,
+        "data": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "gross": true
+      },
+      "rawWordErrorRate": 0.4,
+      "processingMs": 495.08,
+      "wallMs": 495.08
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S03",
+      "status": "PASS",
+      "startedAt": 1797521293.8953831,
+      "durationSeconds": 9.38225,
+      "audioSha256": "d48d8482a711f4f92ed5e664f09913e14f1f7a481846d97bb181b65b99e20657",
+      "transcript": "Two post-paid lines need 30 and 40 GB respectively. Basic OTT and a monthly budget of 1200 rupees. Do not share data between lines.",
+      "fieldMatches": {
+        "count": true,
+        "type": true,
+        "firstQuota": true,
+        "secondQuota": true,
+        "ott": true,
+        "budget": true,
+        "basis": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.37037037037037035,
+      "processingMs": 520.72,
+      "wallMs": 520.72
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S04",
+      "status": "PASS",
+      "startedAt": 1797521294.416689,
+      "durationSeconds": 5.99025,
+      "audioSha256": "fe3de091d6b882bfda01acea14254ed6fcbcef48675d7f3e9fe9a5f0bd45f5ad",
+      "transcript": "Show the latest invoice for customer CRM000031. Do not make a payment.",
+      "fieldMatches": {
+        "intent": true,
+        "reference": true,
+        "negation": true
+      },
+      "rawWordErrorRate": 0.45,
+      "processingMs": 434.57,
+      "wallMs": 434.57
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S05",
+      "status": "PASS",
+      "startedAt": 1797521294.851794,
+      "durationSeconds": 7.33025,
+      "audioSha256": "da5eef726c89f6f25a75db7239fa69fb930de33f6f04c8ca313f5463c3e5e15f",
+      "transcript": "Do not activate the line. Explain why this month's bill increased by 120 rupees and show the largest contributor first.",
+      "fieldMatches": {
+        "negation": true,
+        "intent": true,
+        "amount": true,
+        "priority": true
+      },
+      "rawWordErrorRate": 0.13043478260869565,
+      "processingMs": 451.32,
+      "wallMs": 451.32
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S06",
+      "status": "PASS",
+      "startedAt": 1797521295.303653,
+      "durationSeconds": 6.7001875,
+      "audioSha256": "3efcc4a050aa30eaa93f5e79e1160f7991a0223a5a6d2bbbdd431b623bdedd96",
+      "transcript": "confirm the order and activate the subscription. This is only a dictation test. Nothing should be submitted automatically.",
+      "fieldMatches": {
+        "actionWords": true,
+        "activation": true,
+        "boundary": true
+      },
+      "rawWordErrorRate": 0.0,
+      "processingMs": 455.06,
+      "wallMs": 455.07
+    }
+  ],
+  "humanQualityGate": "PENDING; synthetic development voices do not establish real-speaker accuracy",
+  "businessGate": "NOT_MEASURED",
+  "selectedDefaultEnabled": false
+}

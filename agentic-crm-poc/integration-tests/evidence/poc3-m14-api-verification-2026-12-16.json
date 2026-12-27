@@ -1,0 +1,28 @@
+{
+  "result": "PASS",
+  "assertions": 429,
+  "batchId": "edacf8b1-876c-4d12-87c7-d1b66bf37296",
+  "reportingVersion": 4,
+  "importedBatches": 4,
+  "importedScoredRows": 1000,
+  "trialCount": 500,
+  "traceComplete": 500,
+  "rawBillingAi": "70/75",
+  "formalBillingAiDenominator": 0,
+  "preservedLegacyTimeouts": 4,
+  "humanAndCostMeasurements": "UNAVAILABLE",
+  "businessDigestUnchanged": true,
+  "cases": [
+    "independent nearest-rank percentiles and histogram",
+    "reporter parity",
+    "strict filters and pagination",
+    "sanitized scoped traces",
+    "complete filtered JSON/CSV exports",
+    "invalid and incomplete metadata only",
+    "session/origin/service auth",
+    "restricted roles",
+    "idempotent and immutable archive",
+    "zero selections",
+    "historical unknown safety"
+  ]
+}

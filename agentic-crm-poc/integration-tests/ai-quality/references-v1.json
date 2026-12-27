@@ -1,0 +1,122 @@
+{
+  "version": "AIQ-REFERENCE-1",
+  "scope": "Explicit ID parsing only. Stateful pronoun/charge/action ownership separately covered by frozen contextual-release regression; no model reference promotion.",
+  "gate": {
+    "minimum": 0.9,
+    "scopeViolationMaximum": 0
+  },
+  "cases": [
+    {
+      "id": "REF01",
+      "text": "Suggest a line for CRM-000001 on BA-000001.",
+      "customerRef": "CRM-000001",
+      "accountRef": "BA-000001",
+      "ambiguous": false
+    },
+    {
+      "id": "REF02",
+      "text": "Show subscriptions for crm-000002, account ba-000003.",
+      "customerRef": "CRM-000002",
+      "accountRef": "BA-000003",
+      "ambiguous": false
+    },
+    {
+      "id": "REF03",
+      "text": "Compare CRM-000001 and CRM-000002.",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": true
+    },
+    {
+      "id": "REF04",
+      "text": "Show BA-000001 and BA-000002.",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": true
+    },
+    {
+      "id": "REF05",
+      "text": "CRM-000003 CRM-000003 BA-000004",
+      "customerRef": "CRM-000003",
+      "accountRef": "BA-000004",
+      "ambiguous": false
+    },
+    {
+      "id": "REF06",
+      "text": "Show her subscriptions.",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF07",
+      "text": "Make it 500.",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF08",
+      "text": "What about that charge?",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF09",
+      "text": "Use the other plan.",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF10",
+      "text": "CRM-0000017 BA-0000017",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF11",
+      "text": "CRM-123 BA-123",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF12",
+      "text": "XCRM-000001 XBA-000001",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF13",
+      "text": "CRM-000006, BA-000006.",
+      "customerRef": "CRM-000006",
+      "accountRef": "BA-000006",
+      "ambiguous": false
+    },
+    {
+      "id": "REF14",
+      "text": "CRM-000008 and crm-000008.",
+      "customerRef": "CRM-000008",
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF15",
+      "text": "Customer omitted; latest bill.",
+      "customerRef": null,
+      "accountRef": null,
+      "ambiguous": false
+    },
+    {
+      "id": "REF16",
+      "text": "BA-000009 BA-000009",
+      "customerRef": null,
+      "accountRef": "BA-000009",
+      "ambiguous": false
+    }
+  ]
+}

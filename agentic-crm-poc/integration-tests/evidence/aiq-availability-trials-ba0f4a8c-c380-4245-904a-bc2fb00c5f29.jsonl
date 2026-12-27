@@ -1,0 +1,7 @@
+{"phase": "COLD", "status": "STARTED", "startedAt": 1797502198.060676}
+{"phase": "COLD", "status": "PASS", "reason": "MODEL_LOADING", "wallMs": 0.64}
+{"phase": "READINESS", "status": "READY", "coldToReadyMs": 6235.89, "context": 8192}
+{"phase": "WARM", "index": 0, "status": "STARTED"}
+{"phase": "WARM", "index": 0, "status": "PASS", "actual": ["POSTPAID", 1, [45], "BASIC", "RECURRING", "599.00"], "wallMs": 5933.4}
+{"phase": "WARM", "index": 1, "status": "STARTED"}
+{"phase": "WARM", "index": 1, "status": "PASS", "actual": ["POSTPAID", 1, [45], "BASIC", "RECURRING", "599.00"], "wallMs": 3390.4}

@@ -37,6 +37,7 @@ class CsrSession:
     order_submission_requests: dict[str, tuple[str, int, str, str, str]] = field(default_factory=dict, repr=False)
     order_review_authorized_quote_id: str | None = field(default=None, repr=False)
     order_investigation: "OrderInvestigationRun | None" = field(default=None, repr=False)
+    contextual_runs: dict = field(default_factory=dict, repr=False)
 
     def set_customer_selection(self, customer_id: UUID | None, detail: dict | None = None):
         """Update the workspace selection while the caller holds the session lock."""

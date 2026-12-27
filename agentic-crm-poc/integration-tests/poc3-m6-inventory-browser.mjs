@@ -75,22 +75,22 @@ try {
   })()`);
   assert.equal(customer, 'CRM-000001');
   await send('Page.navigate', { url: origin + '/poc3/customers/CRM-000001' });
-  await until(`document.querySelector('.p3-subscription-overview')?.innerText.includes('BA-900001')`, 'multi-account overview');
-  await until(`document.querySelector('.p3-subscription-overview')?.innerText.includes('POST-499')`, 'subscription overview');
+  await until(`document.querySelector('#cws-account')?.innerText.includes('BA-900001') && !document.querySelector('#cws-account').disabled`, 'shared account header');
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
-  await screenshot('poc3-m6-customer360-desktop.png');
-  await evaluate(`Array.from(document.querySelectorAll('.p3-subscription-account')).find(
-    el=>el.innerText.includes('BA-000001')).querySelector('button').click()`);
+  await screenshot('customer-workspace-m6-overview-desktop.png');
+  await evaluate(`(()=>{const el=document.querySelector('#cws-account');el.value=Array.from(el.options).find(o=>o.textContent.includes('BA-000001')).value;el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await until(`document.querySelector('#cws-account')&&!document.querySelector('#cws-account').disabled`, 'selected account');
+  await evaluate(`document.querySelector('#cws-tab-subscriptions').click()`);
   await until(`document.querySelector('.p3-subscriptions')?.innerText.includes('POST-499')`, 'account subscriptions');
   await evaluate(`Array.from(document.querySelectorAll('.p3-subscription-card')).find(
     el=>el.innerText.includes('POST-499')).querySelector('button').click()`);
   await until(`document.querySelector('.p3-subscription-detail')?.innerText.includes('₹554.60')`, 'agreed price detail');
   assert.match(await evaluate(`document.querySelector('.p3-subscription-detail').innerText`), /POST-399/);
-  await screenshot('poc3-m6-subscription-detail-desktop.png');
+  await screenshot('customer-workspace-m6-subscription-detail-desktop.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await wait(100);
   assert.equal(await evaluate(`document.documentElement.scrollWidth <= innerWidth`), true);
-  await screenshot('poc3-m6-subscription-detail-390px.png');
+  await screenshot('customer-workspace-m6-subscription-detail-390px.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
   const familyCustomer = await evaluate(`(async()=>{
     const search=await (await fetch('/api/manual/customers?customerRef=CRM-000003')).json();
@@ -103,9 +103,10 @@ try {
   })()`);
   assert.equal(familyCustomer, 'CRM-000003');
   await send('Page.navigate', { url: origin + '/poc3/customers/CRM-000003' });
-  await until(`document.querySelector('.p3-subscription-overview')?.innerText.includes('FAMILY-899')`, 'family overview');
-  assert.equal(await evaluate(`document.querySelectorAll('.p3-subscription-account strong').length`), 3);
-  await evaluate(`document.querySelector('.p3-subscription-account button').click()`);
+  await until(`document.querySelector('#cws-account')?.innerText.includes('BA-000003') && !document.querySelector('#cws-account').disabled`, 'family account header');
+  await evaluate(`(()=>{const el=document.querySelector('#cws-account');el.value=Array.from(el.options).find(o=>o.textContent.includes('BA-000003')).value;el.dispatchEvent(new Event('change',{bubbles:true}));})()`);
+  await until(`document.querySelector('#cws-account')&&!document.querySelector('#cws-account').disabled`, 'family selected account');
+  await evaluate(`document.querySelector('#cws-tab-subscriptions').click()`);
   await until(`document.querySelector('.p3-subscriptions')?.innerText.includes('F899-P')`, 'family account subscriptions');
   assert.equal(await evaluate(`document.querySelectorAll('.p3-subscription-card').length`), 3);
   assert.equal(await evaluate(`document.querySelector('.p3-subscriptions')?.innerText.includes('POST-499')`), false);
@@ -113,7 +114,7 @@ try {
     el=>el.innerText.includes('F899-P')).querySelector('button').click()`);
   await until(`document.querySelector('.p3-subscription-detail')?.innerText.includes('₹1060.82')`, 'family agreed price');
   assert.match(await evaluate(`document.querySelector('.p3-subscription-detail').innerText`), /PRIMARY/);
-  await screenshot('poc3-m6-family-detail-desktop.png');
+  await screenshot('customer-workspace-m6-family-detail-desktop.png');
   console.log('P3-M6 live Customer 360 and subscription detail desktop/390px passed.');
 } finally {
   socket?.close();

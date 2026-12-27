@@ -1,0 +1,59 @@
+{
+  "date": "2026-12-21",
+  "scope": "SNAG-009 / CA-PROD-READY-01",
+  "contract": "CA-CONTRACT-9",
+  "agentTests": {
+    "passed": 334,
+    "new": 14
+  },
+  "frontendBuild": "PASS",
+  "navigationTests": {
+    "passed": 10
+  },
+  "contractActionDelta": "PASS",
+  "realModelProbes": [
+    {
+      "modelInitiallyLoaded": false,
+      "loadingProgressObserved": true,
+      "elapsedMs": 15305.58,
+      "passed": true
+    },
+    {
+      "modelInitiallyLoaded": true,
+      "loadingProgressObserved": false,
+      "elapsedMs": 3473.29,
+      "passed": true
+    }
+  ],
+  "realModelResult": {
+    "executionMode": "AI_ASSISTED",
+    "reason": "CONFIRM_NEEDS",
+    "connectionType": "POSTPAID",
+    "lineCount": 1,
+    "minimumDataGb": 45,
+    "ott": "BASIC",
+    "budgetAmount": "899.00",
+    "budgetBasis": "RECURRING",
+    "confirmed": false,
+    "fakeCrmReadsPerProbe": 2,
+    "liveCrmCalls": 0,
+    "databaseWrites": 0,
+    "matchingAttempted": false
+  },
+  "renderedPreview": "CUA native Chrome; every API mocked; retained fields, unchecked confirmation and explicit retry observed",
+  "ownerAcceptance": "PENDING",
+  "independentReview": "PENDING",
+  "sourceSha256": {
+    "ai-agent/agent/explicit_needs.py": "7e5cf9e9ed30edb3b3bfc54a1b1ce0be376767db4102c3ab74e8d6a5b9173d58",
+    "ai-agent/agent/product_advisor.py": "5afd889f83c8f7080f7965f75be2816d4ade66960417eebe40e1383a77a2e05b",
+    "ai-agent/agent/contextual_commercial.py": "dcdc8d2c6218ca821c3c1088b48a5821f34777a50687c5c17252974e050b7f6b",
+    "ai-agent/agent/contextual_assistance.py": "a4e67bdb8ccd7c2355cf5af3b3dcc2e404e8b11aad0fc904ccca605153051cd9",
+    "chatbot-ui/src/ContextualAssistant.tsx": "43eb8db75c89af107c0d6ab137289e92d078f092c315451a3014da65461a4019",
+    "chatbot-ui/src/contextualApi.ts": "ae89dd9210de994c81c25edf638f882e1dabfbc3249b3d3a8ad7f3bca560656a",
+    "chatbot-ui/src/advisorApi.ts": "79aeaf8deae1e97fddcb6c4045b5a2be58bbb95c75cc292f03d04d9e2d696f6c",
+    "ai-agent/tests/test_product_readiness.py": "9778a96e9d09a77fd0aba793d5db7c1f74871e6b37bb9b2fa8eccb29b3ee1667",
+    "ai-agent/tests/test_product_readiness_http.py": "be7dfead0b75f8e6e478471a77b61bb1818e420a68e12a1b1f0deb26d6b56b32",
+    "ai-agent/experiments/product_readiness_probe.py": "6134b737392bcf96e4f07a6cde6ea48c79c43d89894219503eefc3458be9a037",
+    "docs/poc3/contextual-assistance-v9.openapi.json": "9bc64dbca4837122f2ceab87c9fa741860d98ab1c6fc07d964798fefe11c8b71"
+  }
+}

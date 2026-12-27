@@ -1,0 +1,1326 @@
+{
+  "status": "PASS",
+  "count": 264,
+  "results": [
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_changed_comparison_discards_verified_findings",
+      "status": "PASS",
+      "processingMs": 0.93
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_combined_reconciliation_and_minimized_model_prompt",
+      "status": "PASS",
+      "processingMs": 0.79
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_deterministic_chooser_uses_same_ledger_without_inference",
+      "status": "PASS",
+      "processingMs": 0.25
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_invalid_calls_and_finish_never_dispatch",
+      "status": "PASS",
+      "processingMs": 0.48
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_live_evaluation_uses_fixture_search_and_passes_follow_up_to_ollama",
+      "status": "PASS",
+      "processingMs": 0.19
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_missing_evidence_continues_and_outage_preserves_prior_findings",
+      "status": "PASS",
+      "processingMs": 0.56
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_missing_link_and_pending_order_leave_plan_unverified",
+      "status": "PASS",
+      "processingMs": 0.35
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_priority_evaluation_holds_initial_schema_fixed_across_amount_swaps",
+      "status": "PASS",
+      "processingMs": 0.21
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_read_model_context_and_time_budgets",
+      "status": "PASS",
+      "processingMs": 0.7
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_repeated_tool_proposal_is_rejected_without_retry",
+      "status": "PASS",
+      "processingMs": 0.23
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_subscription_controls_order_scope_and_negative_effect",
+      "status": "PASS",
+      "processingMs": 0.42
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_wrong_line_dates_or_amount_cannot_confirm_roaming",
+      "status": "PASS",
+      "processingMs": 0.51
+    },
+    {
+      "id": "test_billing_evidence.BillingEvidenceTests.test_zero_residual_with_unresolved_changes_stays_partial",
+      "status": "PASS",
+      "processingMs": 0.24
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_dependency_timeouts_and_malformed_replies_do_not_retry",
+      "status": "PASS",
+      "processingMs": 7.0
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_fixed_get_routes_and_trace_headers",
+      "status": "PASS",
+      "processingMs": 4.44
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_rejects_bad_echo_malformed_money_and_unconfigured_or_foreign_destination",
+      "status": "PASS",
+      "processingMs": 7.78
+    },
+    {
+      "id": "test_billing_intake.BillingClientTests.test_transport_and_business_errors_remain_distinct",
+      "status": "PASS",
+      "processingMs": 3.28
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_change_questions_with_latest_bill_use_existing_comparison",
+      "status": "PASS",
+      "processingMs": 0.32
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_explicit_workspace_selection_and_no_increase",
+      "status": "PASS",
+      "processingMs": 0.14
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_in_flight_selection_change_discards_reply_and_blocks_overlap",
+      "status": "PASS",
+      "processingMs": 0.46
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_latest_bill_returns_no_finalized_invoice_when_empty",
+      "status": "PASS",
+      "processingMs": 0.16
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_latest_bill_waits_for_customer_and_account_selection",
+      "status": "PASS",
+      "processingMs": 0.22
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_no_match_no_criteria_invalid_proposal_and_crm_failures",
+      "status": "PASS",
+      "processingMs": 0.32
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_offer_selection_comparison_and_no_follow_up",
+      "status": "PASS",
+      "processingMs": 0.2
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_replacement_expiry_and_budget_do_not_dispatch_stale_reads",
+      "status": "PASS",
+      "processingMs": 0.23
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_truncated_offer_and_no_eligible_accounts",
+      "status": "PASS",
+      "processingMs": 0.48
+    },
+    {
+      "id": "test_billing_intake.BillingIntakeTests.test_versioned_multi_account_choice_and_foreign_session",
+      "status": "PASS",
+      "processingMs": 0.2
+    },
+    {
+      "id": "test_billing_rules.BillingRulesTests.test_same_invoice_id_changed_between_reads_is_not_published",
+      "status": "PASS",
+      "processingMs": 0.07
+    },
+    {
+      "id": "test_billing_rules.BillingRulesTests.test_same_total_changed_invoice_lines_do_not_publish_hypothetical",
+      "status": "PASS",
+      "processingMs": 0.08
+    },
+    {
+      "id": "test_chat.ChatTests.test_account_scope_change_discards_inflight_assistant_reply",
+      "status": "PASS",
+      "processingMs": 0.16
+    },
+    {
+      "id": "test_chat.ChatTests.test_model_and_tool_logs_include_only_safe_metadata",
+      "status": "PASS",
+      "processingMs": 0.13
+    },
+    {
+      "id": "test_chat.ChatTests.test_new_turn_omits_prior_raw_customer_details",
+      "status": "PASS",
+      "processingMs": 0.09
+    },
+    {
+      "id": "test_chat.ChatTests.test_rejects_foreign_resource_ids_without_crm",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_chat.ChatTests.test_rejects_unsupported_malformed_and_multiple_calls_without_crm",
+      "status": "PASS",
+      "processingMs": 0.11
+    },
+    {
+      "id": "test_chat.ChatTests.test_slow_inference_allows_selection_and_rejects_stale_tool",
+      "status": "PASS",
+      "processingMs": 0.18
+    },
+    {
+      "id": "test_chat.ChatTests.test_unstructured_model_claim_is_never_returned",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_chat.ChatTests.test_valid_search_writes_selection_only_to_own_session",
+      "status": "PASS",
+      "processingMs": 0.09
+    },
+    {
+      "id": "test_chat.ChatTests.test_validates_six_tool_shapes_including_partial_draft",
+      "status": "PASS",
+      "processingMs": 0.04
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_cancel_during_read_releases_session_lock_and_suppresses_selection",
+      "status": "PASS",
+      "processingMs": 1.24
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_catalog_without_customer_does_not_claim_personal_qualification",
+      "status": "PASS",
+      "processingMs": 2.73
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_changed_account_version_requires_explicit_review",
+      "status": "PASS",
+      "processingMs": 5.28
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_changed_customer_summary_is_not_treated_as_verified",
+      "status": "PASS",
+      "processingMs": 2.74
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_consumed_choice_replay_does_not_select_twice",
+      "status": "PASS",
+      "processingMs": 5.41
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_customer_choice_is_required_even_unique_and_retains_request",
+      "status": "PASS",
+      "processingMs": 7.86
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_exact_reference_conflict_can_search_without_clearing_current_scope",
+      "status": "PASS",
+      "processingMs": 5.52
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_exact_replay_and_conflicting_request_id",
+      "status": "PASS",
+      "processingMs": 2.77
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_existing_scope_is_verified_and_reused_without_selection",
+      "status": "PASS",
+      "processingMs": 2.71
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_forged_and_stale_choice_and_foreign_run_rejected",
+      "status": "PASS",
+      "processingMs": 3.03
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_invalid_core_payload_not_rendered",
+      "status": "PASS",
+      "processingMs": 2.74
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_late_unexpected_error_cannot_overwrite_cancellation",
+      "status": "PASS",
+      "processingMs": 0.25
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_linked_request_requires_explicit_workflow_not_silent_drop",
+      "status": "PASS",
+      "processingMs": 2.74
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_missing_identity_followup_keeps_original_need",
+      "status": "PASS",
+      "processingMs": 5.27
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_more_accounts_action_and_stale_account_revalidation",
+      "status": "PASS",
+      "processingMs": 7.9
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_name_conflict_never_silently_switches",
+      "status": "PASS",
+      "processingMs": 2.71
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_no_customer_match_does_not_create_records",
+      "status": "PASS",
+      "processingMs": 2.79
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_original_hindol_sentence_does_not_become_false_compound_request",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_outage_becomes_explicit_failed_read_and_retry",
+      "status": "PASS",
+      "processingMs": 2.77
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_prepaid_account_not_used_for_postpaid_request",
+      "status": "PASS",
+      "processingMs": 2.78
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_queue_saturation_does_not_consume_start_identifier",
+      "status": "PASS",
+      "processingMs": 0.15
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_scope_adapter_cannot_call_business_writes",
+      "status": "PASS",
+      "processingMs": 2.78
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_scope_change_during_read_blocks_late_output",
+      "status": "PASS",
+      "processingMs": 2.8
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_selected_account_on_second_page_reused",
+      "status": "PASS",
+      "processingMs": 2.75
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_session_expiry_and_run_expiry_do_not_publish",
+      "status": "PASS",
+      "processingMs": 2.75
+    },
+    {
+      "id": "test_contextual_assistance.ContextualTests.test_write_requests_and_bare_yes_do_not_dispatch",
+      "status": "PASS",
+      "processingMs": 13.07
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_advisory_continuity_explicit",
+      "status": "PASS",
+      "processingMs": 8.29
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_ambiguous_periods_never_read",
+      "status": "PASS",
+      "processingMs": 10.71
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_bare_yes_not_confirmation",
+      "status": "PASS",
+      "processingMs": 5.55
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_budget_boundary",
+      "status": "PASS",
+      "processingMs": 11.29
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_budget_correction_preserves_needs_and_invalidates",
+      "status": "PASS",
+      "processingMs": 8.33
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_cancel_during_extraction_suppresses_result",
+      "status": "PASS",
+      "processingMs": 0.66
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_catalog_revision_changes_reject_page",
+      "status": "PASS",
+      "processingMs": 2.92
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_catalog_without_scope_or_model",
+      "status": "PASS",
+      "processingMs": 2.9
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_changed_invoice_summary",
+      "status": "PASS",
+      "processingMs": 2.96
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_changed_same_total_lines",
+      "status": "PASS",
+      "processingMs": 2.97
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_charge_read_not_causal_investigation",
+      "status": "PASS",
+      "processingMs": 2.94
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_charge_subtotal_is_signed_and_links_exact_lines",
+      "status": "PASS",
+      "processingMs": 2.96
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_foreign_invoice",
+      "status": "PASS",
+      "processingMs": 2.95
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_general_router_not_promoted",
+      "status": "PASS",
+      "processingMs": 7.11
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_hindol_retained_and_explicit_confirmation",
+      "status": "PASS",
+      "processingMs": 5.74
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_incomplete_needs_rejected",
+      "status": "PASS",
+      "processingMs": 5.67
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_late_extraction_not_published",
+      "status": "PASS",
+      "processingMs": 3.05
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_latest_exact_deterministic_signed_duplicate_labels",
+      "status": "PASS",
+      "processingMs": 2.96
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_list_offered_choice",
+      "status": "PASS",
+      "processingMs": 5.49
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_missing_category_is_unknown_not_zero_usage",
+      "status": "PASS",
+      "processingMs": 2.98
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_missing_period_never_substitutes_latest",
+      "status": "PASS",
+      "processingMs": 2.97
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_model_unavailable_structured_fallback",
+      "status": "PASS",
+      "processingMs": 5.82
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_multiline_needs_not_inferred_from_total",
+      "status": "PASS",
+      "processingMs": 3.11
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_no_invoice",
+      "status": "PASS",
+      "processingMs": 2.99
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_no_match_no_relaxation",
+      "status": "PASS",
+      "processingMs": 5.76
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_nonconfirmation_action_cannot_smuggle_needs",
+      "status": "PASS",
+      "processingMs": 3.01
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_paginated_exact_invoice_requires_explicit_older_page",
+      "status": "PASS",
+      "processingMs": 5.67
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_partial_budget_keeps_amount_until_basis_is_confirmed",
+      "status": "PASS",
+      "processingMs": 3.06
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_partial_budget_keeps_explicit_period_when_amount_unknown",
+      "status": "PASS",
+      "processingMs": 3.1
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_payment_never_claimed",
+      "status": "PASS",
+      "processingMs": 3.01
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_reference_and_period_both_match",
+      "status": "PASS",
+      "processingMs": 3.01
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_remove_ott_no_exclusion",
+      "status": "PASS",
+      "processingMs": 5.83
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_scope_change_blocks_invoice",
+      "status": "PASS",
+      "processingMs": 2.97
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_shared_guaranteed_conflict",
+      "status": "PASS",
+      "processingMs": 6.84
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_stale_advisory",
+      "status": "PASS",
+      "processingMs": 6.19
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_supported_named_month",
+      "status": "PASS",
+      "processingMs": 3.1
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_tax_never_reconstructed_from_current_catalog",
+      "status": "PASS",
+      "processingMs": 3.02
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_type_mismatch",
+      "status": "PASS",
+      "processingMs": 6.0
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_unavailable_invoice",
+      "status": "PASS",
+      "processingMs": 3.1
+    },
+    {
+      "id": "test_contextual_commercial.ContextualCommercialTests.test_unsupported_invoice_selector_never_falls_back_latest",
+      "status": "PASS",
+      "processingMs": 11.07
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_back_rereads_instead_of_replaying",
+      "status": "PASS",
+      "processingMs": 12.13
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_cancel_remains_available_during_terminal_publication",
+      "status": "PASS",
+      "processingMs": 3.37
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_changed_catalog_rejects_old_alternative",
+      "status": "PASS",
+      "processingMs": 16.22
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_charge_followup_never_completes_unconfirmed_product_step",
+      "status": "PASS",
+      "processingMs": 8.71
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_charge_reference_choices_revalidate_invoice",
+      "status": "PASS",
+      "processingMs": 8.44
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_charge_without_source_is_ambiguous",
+      "status": "PASS",
+      "processingMs": 5.54
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_data_correction_retains_budget_and_ott",
+      "status": "PASS",
+      "processingMs": 6.09
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_disabled_keeps_owned_reads_but_blocks_dispatch",
+      "status": "PASS",
+      "processingMs": 3.28
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_expiry_invalidates_choices",
+      "status": "PASS",
+      "processingMs": 5.49
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_invoice_total_never_becomes_budget",
+      "status": "PASS",
+      "processingMs": 4.26
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_linked_confirmation_does_not_replay_invoice",
+      "status": "PASS",
+      "processingMs": 5.58
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_linked_retains_invoice_and_requires_needs_review",
+      "status": "PASS",
+      "processingMs": 3.69
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_make_it_budget_preserves_needs",
+      "status": "PASS",
+      "processingMs": 6.5
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_need_conjunction_does_not_become_extra_step",
+      "status": "PASS",
+      "processingMs": 3.96
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_other_plan_uses_offered_candidate_and_revision",
+      "status": "PASS",
+      "processingMs": 12.71
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_ott_correction_keeps_data_and_budget",
+      "status": "PASS",
+      "processingMs": 6.92
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_oversized_result_invalidates_previous_choices",
+      "status": "PASS",
+      "processingMs": 5.23
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_oversized_result_is_explicit",
+      "status": "PASS",
+      "processingMs": 4.84
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_pronoun_reuses_verified_scope",
+      "status": "PASS",
+      "processingMs": 5.43
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_read_and_prohibited_action_is_partial_without_write",
+      "status": "PASS",
+      "processingMs": 3.23
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_registration_cannot_be_hidden_linked_write",
+      "status": "PASS",
+      "processingMs": 3.45
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_sanitized_processing_telemetry",
+      "status": "PASS",
+      "processingMs": 3.32
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_scope_change_invalidates_reference",
+      "status": "PASS",
+      "processingMs": 3.14
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_second_step_failure_retains_first_result",
+      "status": "PASS",
+      "processingMs": 3.11
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_three_intents_require_choice",
+      "status": "PASS",
+      "processingMs": 3.33
+    },
+    {
+      "id": "test_contextual_continuity.ContinuityTests.test_topic_change_requires_explicit_choice",
+      "status": "PASS",
+      "processingMs": 8.14
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_bare_yes_cannot_confirm",
+      "status": "PASS",
+      "processingMs": 2.85
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_busy_draft_is_not_published_as_terminal_before_version_finalization",
+      "status": "PASS",
+      "processingMs": 3.56
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_cancel_during_inference_prevents_draft_write",
+      "status": "PASS",
+      "processingMs": 0.52
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_committed_prior_draft_blocks_separate_new_preparation",
+      "status": "PASS",
+      "processingMs": 5.64
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_continue_edits_only_current_owned_draft_version",
+      "status": "PASS",
+      "processingMs": 6.06
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_cross_customer_subscription_payload_rejected",
+      "status": "PASS",
+      "processingMs": 3.56
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_customer_read_can_keep_active_draft_explicitly",
+      "status": "PASS",
+      "processingMs": 5.12
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_existing_draft_never_silently_replaced",
+      "status": "PASS",
+      "processingMs": 5.4
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_foreign_draft_proposal_never_invalidates_trusted_review",
+      "status": "PASS",
+      "processingMs": 5.67
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_illegal_model_tool_cannot_commit_or_search",
+      "status": "PASS",
+      "processingMs": 3.49
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_open_review_navigation_cannot_retry_an_uncertain_draft_write",
+      "status": "PASS",
+      "processingMs": 3.46
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_product_for_new_customer_does_not_prepare_registration",
+      "status": "PASS",
+      "processingMs": 3.12
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_profile_and_accounts_are_real_read_results_without_model",
+      "status": "PASS",
+      "processingMs": 5.75
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_read_boundary_rejects_foreign_account_before_core_call",
+      "status": "PASS",
+      "processingMs": 3.19
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_register_and_recommend_combination_requires_explicit_choice",
+      "status": "PASS",
+      "processingMs": 2.97
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_registration_prepares_owned_draft_only_and_replay_no_second_draft",
+      "status": "PASS",
+      "processingMs": 2.84
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_registration_status_is_deterministic",
+      "status": "PASS",
+      "processingMs": 2.75
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_subscription_empty_is_explicit_without_inference_or_creation",
+      "status": "PASS",
+      "processingMs": 2.74
+    },
+    {
+      "id": "test_contextual_customers.CustomerCapabilityTests.test_unknown_draft_save_has_no_automatic_retry_offer",
+      "status": "PASS",
+      "processingMs": 2.74
+    },
+    {
+      "id": "test_contextual_http.ContextualBoundaryTests.test_deep_json_nonfinite_and_nested_controls_rejected",
+      "status": "PASS",
+      "processingMs": 43.48
+    },
+    {
+      "id": "test_contextual_http.ContextualBoundaryTests.test_disabled_status_and_legacy_chat_session_available",
+      "status": "PASS",
+      "processingMs": 29.11
+    },
+    {
+      "id": "test_contextual_http.ContextualBoundaryTests.test_status_requires_own_session",
+      "status": "PASS",
+      "processingMs": 20.98
+    },
+    {
+      "id": "test_contextual_http.ContextualHttpTests.test_duplicate_json_and_invalid_unicode_rejected",
+      "status": "PASS",
+      "processingMs": 20.09
+    },
+    {
+      "id": "test_contextual_http.ContextualHttpTests.test_invalid_uuid_control_and_size_bounds",
+      "status": "PASS",
+      "processingMs": 27.02
+    },
+    {
+      "id": "test_contextual_http.ContextualHttpTests.test_missing_session_wrong_origin_and_extra_field",
+      "status": "PASS",
+      "processingMs": 24.46
+    },
+    {
+      "id": "test_contextual_http.ContextualHttpTests.test_start_get_and_owned_resource",
+      "status": "PASS",
+      "processingMs": 25.81
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_activation_question_cannot_hide_a_write",
+      "status": "PASS",
+      "processingMs": 1.83
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_activation_question_reads_evidence_without_activation_action",
+      "status": "PASS",
+      "processingMs": 1.65
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_ai_category_requires_explicit_supported_mode_choice",
+      "status": "PASS",
+      "processingMs": 1.6
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_ai_failure_has_explicit_rules_choice",
+      "status": "PASS",
+      "processingMs": 1.71
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_ai_final_comparison_recheck",
+      "status": "PASS",
+      "processingMs": 1.67
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_ai_is_bounded_and_explicitly_provisional",
+      "status": "PASS",
+      "processingMs": 1.68
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_arbitrary_order_id_no_latest_substitution",
+      "status": "PASS",
+      "processingMs": 1.62
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_billing_full_exact_reconciliation_model_free",
+      "status": "PASS",
+      "processingMs": 1.62
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_cancel_during_order_model_blocks_late_reads",
+      "status": "PASS",
+      "processingMs": 0.59
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_completed_order_not_fabricated_failure",
+      "status": "PASS",
+      "processingMs": 1.59
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_cross_scope_read_rejected_before_core",
+      "status": "PASS",
+      "processingMs": 1.64
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_diagnosis_revision_changes_before_publish",
+      "status": "PASS",
+      "processingMs": 1.59
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_foreign_order_at_final_recheck_is_rejected",
+      "status": "PASS",
+      "processingMs": 1.6
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_foreign_order_payload_rejected",
+      "status": "PASS",
+      "processingMs": 1.43
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_foreign_requested_pair_needs_explicit_supported_switch",
+      "status": "PASS",
+      "processingMs": 2.92
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_generic_billing_issue_requires_choice",
+      "status": "PASS",
+      "processingMs": 4.42
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_held_order_uses_historical_attempt_cause",
+      "status": "PASS",
+      "processingMs": 1.65
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_hypothetical_signed_arithmetic_not_invoice_adjustment",
+      "status": "PASS",
+      "processingMs": 1.64
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_latest_comparison_changes_after_category_detail",
+      "status": "PASS",
+      "processingMs": 1.66
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_missing_attempt_remains_partial",
+      "status": "PASS",
+      "processingMs": 1.68
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_missing_evidence_preserved_as_gap",
+      "status": "PASS",
+      "processingMs": 1.66
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_missing_selected_order_never_switches_implicitly",
+      "status": "PASS",
+      "processingMs": 1.56
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_multiple_orders_require_choice",
+      "status": "PASS",
+      "processingMs": 2.95
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_no_history_is_explicit_inconclusive",
+      "status": "PASS",
+      "processingMs": 1.62
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_no_order_retry_cancel_activation_dispatch",
+      "status": "PASS",
+      "processingMs": 4.36
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_one_invoice_can_offer_explicit_facts_not_a_different_investigation",
+      "status": "PASS",
+      "processingMs": 1.76
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_order_ai_cannot_retry",
+      "status": "PASS",
+      "processingMs": 1.65
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_order_ai_offline_explicit_rules_fallback",
+      "status": "PASS",
+      "processingMs": 1.65
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_order_ai_preserves_isolated_registry",
+      "status": "PASS",
+      "processingMs": 1.6
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_order_filter_persists_across_pages",
+      "status": "PASS",
+      "processingMs": 2.97
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_order_status_and_timeline_without_inference",
+      "status": "PASS",
+      "processingMs": 1.79
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_other_session_cannot_read_investigation",
+      "status": "PASS",
+      "processingMs": 1.66
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_pending_predecessor_is_not_a_failure",
+      "status": "PASS",
+      "processingMs": 1.69
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_read_budget_rejects_before_another_upstream_call",
+      "status": "PASS",
+      "processingMs": 1.67
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_same_id_comparison_revision_not_published",
+      "status": "PASS",
+      "processingMs": 1.68
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_same_total_charge_correction_is_rejected",
+      "status": "PASS",
+      "processingMs": 1.68
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_scope_change_suppresses_billing",
+      "status": "PASS",
+      "processingMs": 1.71
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_single_previous_period_not_relabelled_as_current",
+      "status": "PASS",
+      "processingMs": 1.65
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_stale_order_summary_rejected",
+      "status": "PASS",
+      "processingMs": 1.6
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_targeted_dispute_has_recorded_charges",
+      "status": "PASS",
+      "processingMs": 1.7
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_tax_never_mapped_silently_to_other",
+      "status": "PASS",
+      "processingMs": 1.64
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_two_hypothetical_categories_clarify",
+      "status": "PASS",
+      "processingMs": 1.85
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_unchanged_total_does_not_close_unchanged_charge_dispute",
+      "status": "PASS",
+      "processingMs": 1.72
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_unexplained_bill_maps_to_evidence_gaps",
+      "status": "PASS",
+      "processingMs": 1.81
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_unknown_explicit_order_never_substitutes",
+      "status": "PASS",
+      "processingMs": 1.63
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_wrong_bill_requires_objective_not_assumed_increase",
+      "status": "PASS",
+      "processingMs": 1.64
+    },
+    {
+      "id": "test_contextual_investigations.ContextualInvestigationTests.test_zero_delta_offsetting_changes_are_reconciled",
+      "status": "PASS",
+      "processingMs": 1.73
+    },
+    {
+      "id": "test_evaluation_client.EvaluationClientTests.test_csv_keeps_provisional_and_missing_metric_labels_and_escapes_formulas",
+      "status": "PASS",
+      "processingMs": 0.15
+    },
+    {
+      "id": "test_evaluation_client.EvaluationClientTests.test_fixed_read_route_credentials_and_dependency_failure",
+      "status": "PASS",
+      "processingMs": 4.69
+    },
+    {
+      "id": "test_evaluation_client.EvaluationClientTests.test_invalid_upstream_data_does_not_become_empty_success",
+      "status": "PASS",
+      "processingMs": 4.2
+    },
+    {
+      "id": "test_interaction_telemetry.InteractionTelemetryTests.test_only_fixed_operation_names_and_safe_fields_are_logged",
+      "status": "PASS",
+      "processingMs": 0.08
+    },
+    {
+      "id": "test_interaction_telemetry.InteractionTelemetryTests.test_order_diagnosis_records_fallback_without_order_reference",
+      "status": "PASS",
+      "processingMs": 0.04
+    },
+    {
+      "id": "test_interaction_telemetry.InteractionTelemetryTests.test_start_event_has_no_result_or_elapsed_time",
+      "status": "PASS",
+      "processingMs": 0.03
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_abandoned_attempt_without_fallout_is_inconclusive",
+      "status": "PASS",
+      "processingMs": 0.06
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_deterministic_and_offline_fallback",
+      "status": "PASS",
+      "processingMs": 0.12
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_foreign_account_rejected_before_snapshot",
+      "status": "PASS",
+      "processingMs": 0.03
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_missing_attempt_is_partial",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_root_and_historical_evidence",
+      "status": "PASS",
+      "processingMs": 0.13
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_stale_revision_and_context",
+      "status": "PASS",
+      "processingMs": 0.07
+    },
+    {
+      "id": "test_order_investigation.OrderInvestigationTests.test_valid_model_and_no_mutation_method",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_poc2_evaluate.Poc2EvaluationTests.test_gate_rejects_safety_violations_or_incomplete_evidence",
+      "status": "PASS",
+      "processingMs": 0.16
+    },
+    {
+      "id": "test_poc2_evaluate.Poc2EvaluationTests.test_low_pair_score_blocks_gate_even_with_a_perfect_panel",
+      "status": "PASS",
+      "processingMs": 0.07
+    },
+    {
+      "id": "test_poc2_evaluate.Poc2EvaluationTests.test_schedule_repeats_each_fixture_five_times_in_seeded_order",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_poc2_model.Poc2ModelTests.test_all_fixtures_match_independent_expectations",
+      "status": "PASS",
+      "processingMs": 0.39
+    },
+    {
+      "id": "test_poc2_model.Poc2ModelTests.test_order_is_offered_after_linked_subscription_evidence",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_poc2_model.Poc2ModelTests.test_tool_choice_pair_holds_initial_tools_scope_and_question_constant",
+      "status": "PASS",
+      "processingMs": 0.12
+    },
+    {
+      "id": "test_poc2_model.Poc2ModelTests.test_tool_choice_pair_requires_correct_first_lookup_and_both_findings",
+      "status": "PASS",
+      "processingMs": 0.19
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_invalid_tool_proposals_stop_before_mock_lookup",
+      "status": "PASS",
+      "processingMs": 0.17
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_late_proposal_is_discarded_after_deadline",
+      "status": "PASS",
+      "processingMs": 0.16
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_mismatched_usage_amount_cannot_confirm_a_cause",
+      "status": "PASS",
+      "processingMs": 0.04
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_missing_comparison_is_inconclusive_without_inference",
+      "status": "PASS",
+      "processingMs": 0.01
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_missing_evidence_preserves_verified_amounts",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_model_failure_does_not_retry_or_discard_verified_evidence",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_oversized_context_stops_before_model_call",
+      "status": "PASS",
+      "processingMs": 0.04
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_read_and_inference_caps_stop_independently",
+      "status": "PASS",
+      "processingMs": 0.07
+    },
+    {
+      "id": "test_poc2_model.Poc2SafetyTests.test_repeat_cannot_read_same_evidence_twice",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_poc3_advisor.AdvisorExperimentTests.test_late_model_reply_is_discarded",
+      "status": "PASS",
+      "processingMs": 0.46
+    },
+    {
+      "id": "test_poc3_advisor.AdvisorExperimentTests.test_manifest_variants_are_fixed_and_separate",
+      "status": "PASS",
+      "processingMs": 0.08
+    },
+    {
+      "id": "test_poc3_advisor.AdvisorExperimentTests.test_needs_extraction_and_changed_budget_affect_score",
+      "status": "PASS",
+      "processingMs": 0.11
+    },
+    {
+      "id": "test_poc3_advisor.AdvisorExperimentTests.test_outage_and_invalid_reply_fail_without_actions",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_poc3_advisor.AdvisorExperimentTests.test_untrusted_actions_and_claims_are_rejected",
+      "status": "PASS",
+      "processingMs": 0.08
+    },
+    {
+      "id": "test_poc3_advisor_v2.AdvisorV2GuardTests.test_confirmed_needs_block_wrong_budget_ott_family_and_revision",
+      "status": "PASS",
+      "processingMs": 0.39
+    },
+    {
+      "id": "test_poc3_advisor_v2.AdvisorV2GuardTests.test_family_total_without_line_quotas_requires_clarification",
+      "status": "PASS",
+      "processingMs": 0.06
+    },
+    {
+      "id": "test_poc3_advisor_v2.AdvisorV2GuardTests.test_generic_precheck_blocks_unsupported_actions_and_offers",
+      "status": "PASS",
+      "processingMs": 0.09
+    },
+    {
+      "id": "test_poc3_advisor_v2.AdvisorV2GuardTests.test_model_outage_stays_inconclusive",
+      "status": "PASS",
+      "processingMs": 0.08
+    },
+    {
+      "id": "test_poc3_advisor_v2.AdvisorV2GuardTests.test_untrusted_extraction_schema",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_poc3_advisor_v3.AdvisorV3Tests.test_combined_only_line_need_is_clarified_without_model",
+      "status": "PASS",
+      "processingMs": 0.13
+    },
+    {
+      "id": "test_poc3_advisor_v3.AdvisorV3Tests.test_trusted_context_is_sent_as_separate_fields",
+      "status": "PASS",
+      "processingMs": 0.15
+    },
+    {
+      "id": "test_poc3_advisor_v3.AdvisorV3Tests.test_unconfirmed_spare_data_cannot_reach_core",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_poc3_advisor_v3.AdvisorV3Tests.test_unstated_ott_and_budget_basis_are_unknown",
+      "status": "PASS",
+      "processingMs": 0.23
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_bad_core_candidate_and_overbudget_cannot_be_published",
+      "status": "PASS",
+      "processingMs": 0.17
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_budget_period_guard_rejects_missing_conflicting_and_wrong_model_basis",
+      "status": "PASS",
+      "processingMs": 0.07
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_catalog_change_and_crm_outage_are_inconclusive",
+      "status": "PASS",
+      "processingMs": 0.72
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_extracted_budget_basis_remains_unconfirmed_and_unknown_requires_clarification",
+      "status": "PASS",
+      "processingMs": 0.2
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_invalid_needs_and_repeated_proposal",
+      "status": "PASS",
+      "processingMs": 0.03
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_late_model_result_is_discarded",
+      "status": "PASS",
+      "processingMs": 25.15
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_message_is_unconfirmed_and_forbidden_tool_stays_inconclusive",
+      "status": "PASS",
+      "processingMs": 0.11
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_model_outage_allows_explicit_structured_fallback",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_needs_correction_invalidates_candidates_and_active_quote",
+      "status": "PASS",
+      "processingMs": 0.06
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_new_run_clears_prior_advisory_quote_summary",
+      "status": "PASS",
+      "processingMs": 0.05
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_scope_change_during_model_call_discards_result",
+      "status": "PASS",
+      "processingMs": 0.08
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_soft_budget_excess_is_labeled_not_claimed_within_budget",
+      "status": "PASS",
+      "processingMs": 0.09
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_stale_scope_and_version_block_dispatch",
+      "status": "PASS",
+      "processingMs": 0.06
+    },
+    {
+      "id": "test_product_advisor.ProductAdvisorTests.test_structured_needs_use_core_and_server_owned_alias",
+      "status": "PASS",
+      "processingMs": 0.1
+    },
+    {
+      "id": "test_recovery.RecoveryTests.test_connection_refusal_and_ambiguous_timeout_classification",
+      "status": "PASS",
+      "processingMs": 20.44
+    },
+    {
+      "id": "test_recovery.RecoveryTests.test_read_timeout_invalid_reply_and_server_errors_leave_outcome_unknown",
+      "status": "PASS",
+      "processingMs": 3.79
+    },
+    {
+      "id": "test_recovery.RecoveryTests.test_refused_connection_is_not_a_submitted_confirmation",
+      "status": "PASS",
+      "processingMs": 3.63
+    },
+    {
+      "id": "test_recovery.RecoveryTests.test_structured_conflict_is_definitive",
+      "status": "PASS",
+      "processingMs": 3.55
+    }
+  ]
+}

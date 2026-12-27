@@ -32,8 +32,15 @@ export function readPendingOrder(): PendingOrder | null {
   } catch { /* Invalid or unavailable storage is treated as no recoverable request. */ }
   return null;
 }
-export const savePendingOrder = (value: PendingOrder) => sessionStorage.setItem(storageKey, JSON.stringify(value));
-export const clearPendingOrder = () => sessionStorage.removeItem(storageKey);
+export const pendingOrderEvent = 'crm-pending-order-changed';
+export function savePendingOrder(value: PendingOrder) {
+  sessionStorage.setItem(storageKey, JSON.stringify(value));
+  window.dispatchEvent(new Event(pendingOrderEvent));
+}
+export function clearPendingOrder() {
+  sessionStorage.removeItem(storageKey);
+  window.dispatchEvent(new Event(pendingOrderEvent));
+}
 
 async function request(path: string, method: 'GET' | 'POST' = 'GET', body?: object, key?: string): Promise<unknown> {
   let response: Response;

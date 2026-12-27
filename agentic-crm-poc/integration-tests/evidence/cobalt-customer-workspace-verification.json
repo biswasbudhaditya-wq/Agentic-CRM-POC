@@ -1,0 +1,45 @@
+{
+  "result": "PASS",
+  "scope": "CUSTOMER_WORKSPACE_COBALT_THEME",
+  "renderedColors": {
+    "canvas": "rgb(246, 248, 252)",
+    "card": "rgb(255, 255, 255)",
+    "heading": "rgb(15, 23, 42)",
+    "primary": "rgb(37, 99, 235)",
+    "primaryText": "rgb(255, 255, 255)",
+    "navigation": "rgb(15, 23, 42)",
+    "selectedNav": "rgb(37, 99, 235)",
+    "selectedNavText": "rgb(255, 255, 255)",
+    "body": "rgb(23, 32, 51)",
+    "muted": "#596579"
+  },
+  "runtimeExceptions": [],
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "OFFLINE",
+  "cases": [
+    "five customer tabs",
+    "no redundant selection POST or context change on tabs",
+    "real subscription detail/agreed prices",
+    "delayed stale read suppressed after scope switch",
+    "shared account pagination",
+    "out-of-page selected account on refresh",
+    "guarded account change",
+    "guarded Back Stay/Discard",
+    "order list/detail",
+    "direct-link scope guard",
+    "real billing invoice/rules",
+    "explicit account creation reused",
+    "keyboard manual activation",
+    "390px",
+    "200% CSS zoom (native browser zoom not claimed)",
+    "reduced transparency",
+    "cobalt/navy/white theme across all eight global PoC 3 pages",
+    "rendered primary/nav/body/muted text contrast",
+    "legacy URL",
+    "expired-session clearing"
+  ],
+  "pending": [
+    "owner end-phase acceptance",
+    "independent human review"
+  ]
+}

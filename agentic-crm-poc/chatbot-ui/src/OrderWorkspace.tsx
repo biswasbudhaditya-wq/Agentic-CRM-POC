@@ -4,15 +4,16 @@ import { getQuote, type Quote } from './commercialApi';
 import { PriceView } from './CommercialWorkspace';
 import { OrderDiagnosisPanel } from './OrderDiagnosisPanel';
 import { clearPendingOrder, confirmOrder, getOrder, getOrderTransaction, listOrders,
-  readPendingOrder, savePendingOrder, type OrderDetail, type OrderResult,
+  readPendingOrder, savePendingOrder, pendingOrderEvent, type OrderDetail, type OrderResult,
   type OrderSummary, type PendingOrder } from './orderApi';
 import type { WorkspaceContext } from './workspaceApi';
 
 type Props = { workspace: WorkspaceContext | null; active: boolean; quoteId: string | null;
   orderId: string | null; onOrder: (id: string) => void; onAccounts: () => void;
-  onExpired: (error: AgentRequestError) => void };
+  onExpired: (error: AgentRequestError) => void; onBusy?: (busy: boolean) => void;
+  onDetail?: (order: OrderDetail) => void; onSubscriptions?: () => void; writesBlocked?: boolean };
 
-export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, onAccounts, onExpired }: Props) {
+export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, onAccounts, onExpired, onBusy, onDetail, onSubscriptions, writesBlocked = false }: Props) {
   const [quote, setQuote] = useState<Quote | null>(null);
   const [orders, setOrders] = useState<OrderSummary[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
@@ -23,6 +24,18 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
   const [error, setError] = useState<AgentRequestError | null>(null);
   const [notice, setNotice] = useState('');
   const [clock, setClock] = useState(Date.now);
+  const [reviewed, setReviewed] = useState(false);
+  const [submissionVerified, setSubmissionVerified] = useState(false);
+  const submitting = useRef(false), mounted = useRef(true), reads = useRef(0);
+  const detailCallback = useRef(onDetail); detailCallback.current = onDetail;
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; reads.current++; }; }, []);
+  useEffect(() => { onBusy?.(!!busy); return () => onBusy?.(false); }, [busy, onBusy]);
+  useEffect(() => {
+    const update = () => { setPending(readPendingOrder()); setCanRetry(false); };
+    window.addEventListener(pendingOrderEvent, update);
+    return () => window.removeEventListener(pendingOrderEvent, update);
+  }, []);
+  function publish(value: OrderDetail) { setDetail(value); detailCallback.current?.(value); }
   const scope = `${workspace?.customer?.id ?? ''}:${workspace?.account?.id ?? ''}`;
   const currentScope = useRef(scope);
   currentScope.current = scope;
@@ -34,10 +47,18 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
   }
   useEffect(() => {
     let current = true;
-    setQuote(null); setDetail(null); setOrders([]); setCursor(null); setError(null);
-    if (active && quoteId) void getQuote(quoteId).then((value) => { if (current) setQuote(value); })
+    reads.current++; setReviewed(false); setSubmissionVerified(false); setQuote(null); setDetail(null); setOrders([]); setCursor(null); setError(null);
+    if (active && quoteId) void getQuote(quoteId).then((value) => { if (current) {
+      if (value.customerId !== workspace?.customer?.id || value.accountId !== workspace?.account?.id)
+        throw new AgentRequestError('Select the original customer and account to read this quotation.', 409);
+      setQuote(value);
+    } })
       .catch((cause) => { if (current) fail(cause); });
-    if (active && orderId) void getOrder(orderId).then((value) => { if (current) setDetail(value); })
+    if (active && orderId) void getOrder(orderId).then((value) => { if (current) {
+      if (value.customerId !== workspace?.customer?.id || value.accountId !== workspace?.account?.id)
+        throw new AgentRequestError('The order does not belong to the selected customer and account.', 409);
+      publish(value);
+    } })
       .catch((cause) => { if (current) fail(cause); });
     if (active && !quoteId && !orderId && workspace?.account) void listOrders().then((page) => {
       if (current) { setOrders(page.items); setCursor(page.nextCursor); }
@@ -53,25 +74,29 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
     return () => window.clearTimeout(timer);
   }, [quote]);
 
-  function finish(result: OrderResult) {
-    clearPendingOrder(); setPending(null); setCanRetry(false); setError(null);
+  function finish(result: OrderResult, attempt: PendingOrder) {
+    if (result.transactionId !== attempt.transactionId || result.quoteId !== attempt.quoteId)
+      throw new AgentRequestError('The returned outcome does not match the original transaction. Keep its saved request.', 504);
+    if (!mounted.current || currentScope.current !== `${attempt.customerId}:${attempt.accountId}`) return;
+    clearPendingOrder(); setPending(null); setCanRetry(false); setError(null); setSubmissionVerified(true); setReviewed(false);
     setNotice(`Order ${result.orderRef} acknowledged. Fulfilment is pending.`);
     onOrder(result.orderId);
   }
   async function submit(attempt: PendingOrder) {
-    setBusy('Submitting order'); setError(null); setCanRetry(false);
-    try { finish(await confirmOrder(attempt)); }
+    if (submitting.current) return;
+    submitting.current = true; setBusy('Submitting order'); setError(null); setCanRetry(false);
+    try { finish(await confirmOrder(attempt), attempt); }
     catch (cause) {
       if (cause instanceof AgentRequestError && cause.status === 504) {
         setNotice('Outcome unknown. Check the original transaction before retrying.');
-      } else if (cause instanceof AgentRequestError && cause.status === 409) {
+      } else if (cause instanceof AgentRequestError && cause.status === 409 && ['STALE_QUOTE', 'CATALOG_CHANGED', 'QUOTE_EXPIRED'].includes(cause.code ?? '')) {
         clearPendingOrder(); setPending(null);
       }
       fail(cause);
-    } finally { setBusy(''); }
+    } finally { submitting.current = false; if (mounted.current) setBusy(''); }
   }
   async function start() {
-    if (!quote || !workspace?.customer || !workspace.account || !active || busy || pending) return;
+    if (!quote || !workspace?.customer || !workspace.account || !active || busy || pending || !reviewed || submissionVerified || writesBlocked || submitting.current) return;
     if (quote.status !== 'OPEN' || quote.customerId !== workspace.customer.id ||
         quote.accountId !== workspace.account.id) return;
     const attempt: PendingOrder = { contextVersion: workspace.contextVersion, quoteId: quote.id,
@@ -82,31 +107,52 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
     setPending(attempt); await submit(attempt);
   }
   async function check() {
-    if (!pending || busy) return;
+    if (!pending || busy || submitting.current) return;
     setBusy('Checking transaction'); setError(null); setCanRetry(false);
-    try { finish(await getOrderTransaction(pending.transactionId)); }
+    try { finish(await getOrderTransaction(pending.transactionId), pending); }
     catch (cause) {
       if (cause instanceof AgentRequestError && cause.status === 404 &&
           cause.code === 'ORDER_TRANSACTION_NOT_FOUND') {
-        setCanRetry(true); setNotice('No outcome is recorded in this session. You may retry the exact saved request.');
+        const originalReview = workspace?.quote?.id === pending.quoteId;
+        setCanRetry(originalReview);
+        setNotice(originalReview ? 'No outcome is recorded in this session. You may retry the exact saved request.'
+          : 'The original session and its current quote review are required. Keep the saved transaction; no new confirmation is allowed here.');
       } else fail(cause);
     } finally { setBusy(''); }
   }
   async function refresh() {
     if (!active || !orderId || busy) return;
-    setBusy('Refreshing order'); setError(null);
+    const token = ++reads.current; setBusy('Refreshing order'); setError(null);
     try {
       const latest = await getOrder(orderId);
-      if (currentScope.current === scope && latest.customerId === workspace?.customer?.id &&
+      if (mounted.current && token === reads.current && currentScope.current === scope && latest.customerId === workspace?.customer?.id &&
           latest.accountId === workspace?.account?.id)
-        setDetail(latest);
-    } catch (cause) { fail(cause); }
-    finally { setBusy(''); }
+        publish(latest);
+    } catch (cause) { if (mounted.current && token === reads.current) fail(cause); }
+    finally { if (mounted.current && token === reads.current) setBusy(''); }
   }
+  // Read-only polling never triggers fulfilment, and stops on terminal/held/error or scope change.
+  useEffect(() => {
+    if (!active || !orderId || !detail || error || busy || !['ACKNOWLEDGED', 'IN_PROGRESS'].includes(detail.status)) return;
+    let current = true, timer: number;
+    async function poll() {
+      const token = ++reads.current;
+      try {
+        const latest = await getOrder(orderId!);
+        if (!current || token !== reads.current || currentScope.current !== scope) return;
+        if (latest.customerId !== workspace?.customer?.id || latest.accountId !== workspace?.account?.id)
+          throw new AgentRequestError('Order scope changed. Reload the workspace.', 409);
+        publish(latest);
+        if (['ACKNOWLEDGED', 'IN_PROGRESS'].includes(latest.status)) timer = window.setTimeout(() => void poll(), 3000);
+      } catch (cause) { if (current && token === reads.current) fail(cause); }
+    }
+    timer = window.setTimeout(() => void poll(), 3000);
+    return () => { current = false; window.clearTimeout(timer); };
+  }, [active, orderId, scope, detail?.status, !!error, !!busy]);
   const owned = !!quote && !!workspace?.customer && !!workspace.account &&
     quote.customerId === workspace.customer.id && quote.accountId === workspace.account.id;
   const expired = !!quote && (quote.status === 'EXPIRED' ||
-    Number.isFinite(Date.parse(quote.expiresAt)) && Date.parse(quote.expiresAt) <= clock);
+    (!Number.isFinite(Date.parse(quote.expiresAt)) || Date.parse(quote.expiresAt) <= clock));
   const pendingInScope = pending?.customerId === workspace?.customer?.id &&
     pending?.accountId === workspace?.account?.id;
   const showNotice = notice && !(orderId && detail &&
@@ -133,7 +179,11 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
         <PriceView price={quote.price} />
         {!owned && <p role="alert">Select the quote's customer and billing account to confirm.</p>}
         {(quote.status !== 'OPEN' || expired) && <p role="alert">This quote is no longer open or has expired. Create a new quote to submit an order.</p>}
-        <button type="button" className="p3-primary" disabled={!active || !owned || quote.status !== 'OPEN' || expired || !!busy || !!pending}
+        <label className="cws-order-approval"><input type="checkbox" checked={reviewed}
+          disabled={!active || !owned || quote.status !== 'OPEN' || expired || !!busy || !!pending || writesBlocked}
+          onChange={event => setReviewed(event.target.checked)} /> I reviewed this exact customer, account, configuration and all charges.</label>
+        {workspace?.quote?.id !== quote.id && <p role="alert">This is not the current quote review. Prepare a fresh quote.</p>}
+        <button type="button" className="p3-primary" disabled={submissionVerified || !reviewed || writesBlocked || workspace?.quote?.id !== quote.id || !active || !owned || quote.status !== 'OPEN' || expired || !!busy || !!pending}
           onClick={() => void start()}>Confirm and submit product order</button>
         <p>Submission acknowledges an order. Products and services remain inactive until fulfilment.</p></> : <p>Loading quotation…</p>}</div>}
     {!quoteId && !orderId && <div className="p3-card"><h2>Orders in this account</h2>
@@ -171,9 +221,13 @@ export function OrderWorkspace({ workspace, active, quoteId, orderId, onOrder, o
           {event.newStatus} · {event.reasonCode} · {new Date(event.occurredAt).toLocaleString()}
         </li>)}</ol>
         {detail.status !== 'COMPLETED' && <p>No product or service is active from this order.</p>}
+        {['ACKNOWLEDGED', 'IN_PROGRESS'].includes(detail.status) && <p role="status">Activation pending. Status refreshes every three seconds while this view is open. Core CRM's fulfilment worker must be enabled; refreshing does not activate an order.</p>}
+        {['HELD', 'FAILED'].includes(detail.status) && <p role="status">{detail.status === 'HELD' ? 'Order held' : 'Order failed'}. Review recorded fallout and diagnosis below. No activation or business retry is offered.</p>}
+        {detail.status === 'COMPLETED' && <div role="status"><p>Simulated fulfilment completed. Read the account inventory to see verified subscription references.</p>
+          {onSubscriptions && <button className="p3-primary" onClick={onSubscriptions}>View account subscriptions</button>}</div>}
         <OrderDiagnosisPanel detail={detail} workspace={workspace} active={active}
           onExpired={onExpired} onOrderRefresh={(latest) => {
-            if (currentScope.current === scope && orderId === latest.id) setDetail(latest);
+            if (currentScope.current === scope && orderId === latest.id) publish(latest);
           }} /></>}
     </div>}
   </section>;

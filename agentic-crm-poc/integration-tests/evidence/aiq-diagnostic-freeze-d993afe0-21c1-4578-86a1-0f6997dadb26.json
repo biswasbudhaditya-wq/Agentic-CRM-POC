@@ -1,0 +1,24 @@
+{
+  "protocol": "AIQ-COLD-DIAG-2",
+  "id": "d993afe0-21c1-4578-86a1-0f6997dadb26",
+  "createdAt": 1797497721.34065,
+  "sources": {
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "ai-agent/experiments/quality_model_diagnostic_v2.py": "ca084f0ee27037742f720481d8704bb753bb4b57174c25d66771b7bd73b5af64",
+    "ai-agent/experiments/quality_model_environment.py": "5847de8e03ffb11261c813093d8955dd1e44c80191fc044e199a431b88c9d973"
+  },
+  "plan": [
+    "raw cold chat <=8s",
+    "owned explicit load with identical context 8192 <=45s",
+    "warm chat <=8s",
+    "diagnostic chat <=45s with load/prefill/generation metrics",
+    "post-diagnostic warm chat <=8s"
+  ],
+  "ownerModelStateChanged": false,
+  "scored": false,
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192
+  }
+}

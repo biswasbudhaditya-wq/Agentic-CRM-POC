@@ -1,0 +1,334 @@
+{
+  "protocol": "VOICE-ASR-DEV-1",
+  "freezeId": "b278ed74-6b8e-4d55-8042-5f88d176b185",
+  "createdAt": 1797521249.726283,
+  "sources": {
+    "integration-tests/voice/standalone-v1.json": "38fd959ddb8e1bcedab90fc3ba1059d49699adece56b63247c26e3cae2a13276",
+    "ai-agent/experiments/voice_standalone.py": "b37b6b8351b8389312ab0b7dec517dfb63e2410197a097a2148483e4e5359a3d"
+  },
+  "dependencies": {
+    "whisperVersion": "v1.9.6",
+    "sourceUrl": "https://codeload.github.com/ggml-org/whisper.cpp/tar.gz/96ec4d9823e9d0211944172da35f9f29134af990",
+    "releaseUrl": "https://github.com/ggml-org/whisper.cpp/releases/tag/v1.9.6",
+    "whisperLicense": "MIT",
+    "modelRepositoryRevision": "5359861c739e955e79d9a303bcbc70fb988958b1",
+    "models": {
+      "ggml-base.bin": {
+        "sha256": "60ed5bc3dd14eea856493d334349b405782ddcaf0028d4b5df4088345fba2efe",
+        "bytes": 147951465
+      },
+      "ggml-small.bin": {
+        "sha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+        "bytes": 487601967
+      }
+    },
+    "cmakeVersion": "4.2.3",
+    "cmakeLicense": "Apache 2.0",
+    "cmakeWheel": {
+      "url": "https://files.pythonhosted.org/packages/80/5f/965d2caf7b05e15853974eb36cdc3a8029c09bac886f7448d3f6ad4a8c5d/cmake-4.2.3-py3-none-macosx_10_10_universal2.whl",
+      "filename": "cmake-4.2.3-py3-none-macosx_10_10_universal2.whl",
+      "sha256": "8604578dd087631b1c829315e78e6c81d9549708df2085c89722d5be6174a71f"
+    },
+    "sourceCommit": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "sourceArchiveSha256": "4d46e659151f31535b3947e322a58b0c604d3cbe93dfb284294e989a19d25ad7",
+    "binary": ".voice-runtime/build/bin/whisper-cli",
+    "binarySha256": "07049cd4ae8b41f9e8c41e6e9b9c1ecf79047b27e5f725c90dcd10f6875a209f"
+  },
+  "schedule": [
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S06"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "base",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "CPU",
+      "voice": "Samantha",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Aman",
+      "case": "S06"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S01"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S02"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S03"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S04"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S05"
+    },
+    {
+      "model": "small",
+      "backend": "METAL",
+      "voice": "Samantha",
+      "case": "S06"
+    }
+  ],
+  "gate": {
+    "criticalMinimum": 0.95,
+    "warmP95Ms": 3000
+  },
+  "humanN": 0,
+  "timing": "Every request launches whisper-cli and loads its model; first process per model/backend separate, subsequent calls OS-cache warm, not resident-model streaming",
+  "selection": "Passing candidate: maximum critical accuracy then minimum p95; otherwise best development candidate stays experimental/default disabled"
+}

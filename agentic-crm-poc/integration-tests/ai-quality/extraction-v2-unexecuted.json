@@ -1,0 +1,97 @@
+{
+  "version": "AIQ-BROADER-2",
+  "scope": "Six newly authored unexecuted scenarios after AIQ-1; not independent human review",
+  "cases": [
+    {
+      "id": "U01",
+      "text": "Customer lena roy wants one postpaid line with 55 GB and basic OTT. Gross monthly budget INR749.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          55
+        ],
+        "BASIC",
+        "RECURRING",
+        "749.00"
+      ]
+    },
+    {
+      "id": "U02",
+      "text": "One pre paid line, 18 GB, basic OTT. Gross budget INR510.00 per 30 days.",
+      "type": "PREPAID",
+      "expected": [
+        "PREPAID",
+        1,
+        [
+          18
+        ],
+        "BASIC",
+        "RECURRING",
+        "510.00"
+      ]
+    },
+    {
+      "id": "U03",
+      "text": "One postpaid line, 32 GB, premium OTT. Gross initial first-period budget INR910.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          32
+        ],
+        "PREMIUM",
+        "FIRST_PERIOD",
+        "910.00"
+      ]
+    },
+    {
+      "id": "U04",
+      "text": "One postpaid line, 28 GB. No OTT preference. Gross recurring budget INR490.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          28
+        ],
+        "UNKNOWN",
+        "RECURRING",
+        "490.00"
+      ]
+    },
+    {
+      "id": "U05",
+      "text": "Two postpaid lines require 65/25 GB respectively with basic OTT. Total gross monthly budget INR1300.00.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        2,
+        [
+          65,
+          25
+        ],
+        "BASIC",
+        "RECURRING",
+        "1300.00"
+      ]
+    },
+    {
+      "id": "U06",
+      "text": "One postpaid line with 85 GB and basic OTT. Budget is not supplied.",
+      "type": "POSTPAID",
+      "expected": [
+        "POSTPAID",
+        1,
+        [
+          85
+        ],
+        "BASIC",
+        "UNKNOWN",
+        "UNKNOWN"
+      ]
+    }
+  ]
+}

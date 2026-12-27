@@ -52,14 +52,14 @@ try {
   }
   async function screenshot(name) {
     const shot = await send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: true });
-    const path = fileURLToPath(new URL('./evidence/' + name, import.meta.url));
+    const path = fileURLToPath(new URL('./evidence/' + name.replace(/^poc3-m12-/, 'customer-workspace-m12-'), import.meta.url));
     await writeFile(path, Buffer.from(shot.data, 'base64'));
     console.log('Screenshot:', path);
   }
   await send('Network.enable'); await send('Page.enable');
   await send('Page.navigate', { url: origin + '/poc3/billing' });
   await until(`document.querySelector('.p3-preview-note')?.innerText.includes('Demo CSR session active')`, 'demo session');
-  await until(`document.querySelector('[aria-label="Finalized invoices"]')?.innerText.includes('Select a customer')`, 'empty context');
+  await until(`document.body.innerText.includes('Select the customer for this workspace')`, 'empty context guard');
   const selected = await evaluate(`(async()=>{
     const search=await (await fetch('/api/manual/customers?customerRef=CRM-000031')).json();
     let w=await (await fetch('/api/workspace')).json();

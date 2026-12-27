@@ -1,0 +1,4 @@
+{"mode":"--poc3-customer-workspace","status":"STARTED","startedAt":"2026-12-17T17:18:25.474Z"}
+{"mode":"--poc3-customer-workspace","status":"PASS","startedAt":"2026-12-17T17:18:25.474Z","exitCode":0,"completedAt":"2026-12-17T17:18:36.787Z"}
+{"mode":"--poc3-voice","status":"STARTED","startedAt":"2026-12-17T17:18:36.788Z"}
+{"mode":"--poc3-voice","status":"PASS","startedAt":"2026-12-17T17:18:36.788Z","exitCode":0,"completedAt":"2026-12-17T17:19:30.026Z"}

@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-23",
+  "item": "SNAG-007",
+  "status": "FIXED_IMPLEMENTATION_AND_AUTHOR_VERIFICATION_COMPLETE",
+  "ownerRetest": "PENDING_AFTER_RESTART",
+  "independentAcceptance": "PENDING",
+  "contract": "CA-CONTRACT-10",
+  "verification": {
+    "agentHttpTestsPassed": 355,
+    "newTests": 21,
+    "frontendBuild": "PASS",
+    "navigationTestsPassed": 10,
+    "schemaPreservation": "PASS",
+    "liveCatalogProbe": {
+      "requestsPassed": 4,
+      "catalogHttpReads": 4,
+      "catalogRevision": "CAT-DEMO-1",
+      "customerSelected": false,
+      "modelCalls": 0,
+      "businessWrites": 0
+    },
+    "renderedUi": "CUA native Chrome, separate all-API-mocked preview: legacy clarification then corrected Product Family 899; latest request primary, initial request collapsed, family facts and net charges visible without customer/account"
+  },
+  "cleanup": {
+    "ownedPreviewStopped": true,
+    "previewTabClosed": true,
+    "ownerServicesRestarted": false
+  },
+  "sourceSha256": {
+    "ai-agent/agent/catalog_lookup.py": "4f08531384d85ee46ef22dfd0208817b9a916923e0b237e872a17cf198310230",
+    "ai-agent/agent/contextual_assistance.py": "e46c6d7474e1863eaebcd8c486f9f42862229c6802a3fee4f25c1feb10d5f9b4",
+    "ai-agent/agent/contextual_commercial.py": "1038269a7c060c26681fb4e8bdd9f9d7b13617c8b30b0412ebd96847b9a9436d",
+    "ai-agent/agent/contextual_continuity.py": "a6e26ddd8d149233dd9448e761b8eede2bb3cd154bb42d5c6465700b5b377fff",
+    "chatbot-ui/src/ContextualAssistant.tsx": "7ceaa433b6230ebecacedcc6c5ccacf9282cf39eeb8832e0d753a15c90f4efdd",
+    "chatbot-ui/src/ContextualCatalogFacts.tsx": "37737a202b9f495a44380b6f89326e26727f350384840b42f8182bc3f84164ab",
+    "chatbot-ui/src/contextualAssistant.css": "b369e6aad23f3fd47ef94dc7409c981c4ff8a990e2acad2478c26e255615f94a",
+    "ai-agent/tests/test_catalog_lookup.py": "24071b515ea66626960d4f84f06c343b5fd1aa609f26febd6bcf8046c6ec7bac",
+    "ai-agent/tests/test_catalog_lookup_http.py": "0519c8856a9ed7b453a2556d91d196e7652b31be76cfe8cd7fc43df69f845dff",
+    "ai-agent/experiments/catalog_lookup_probe.py": "65c916ebfb619de7dfc017a97684be28bb078e952de53d13a1b95994d1c31539",
+    "docs/poc3/contextual-assistance-v10.openapi.json": "cc3c23ae5804aa4013b028a1df7b66781eff22ce8060953f65610bddd6f56763"
+  }
+}

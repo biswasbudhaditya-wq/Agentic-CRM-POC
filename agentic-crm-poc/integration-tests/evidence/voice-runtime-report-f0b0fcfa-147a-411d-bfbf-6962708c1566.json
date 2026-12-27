@@ -1,0 +1,74 @@
+{
+  "protocol": "VOICE-RUNTIME-1",
+  "freezeId": "f0b0fcfa-147a-411d-bfbf-6962708c1566",
+  "createdAt": 1797521680.0590131,
+  "sources": {
+    "ai-agent/agent/voice.py": "1af6af5a31862e08c77924dfd6e9525053b573a01be25043d8d5356276082331",
+    "ai-agent/agent/voice_http.py": "f0868d91da1c49ee7a1185ce9f4508d72d0c01b51bbeb442d6531e4d6e1851ea",
+    "ai-agent/agent/main.py": "5453cc8753778dea2bd4367d047b0e4c949003f017032e1fadafbd992d2f884c",
+    "ai-agent/experiments/voice_runtime_smoke.py": "c8d59703f7756b854c6618b00a5f08bf3661b0d0d2595ef1152183bb33958dfd"
+  },
+  "manifest": {
+    "binarySha256": "07049cd4ae8b41f9e8c41e6e9b9c1ecf79047b27e5f725c90dcd10f6875a209f",
+    "modelSha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+    "modelId": "whisper-small",
+    "backend": "METAL",
+    "language": "en",
+    "whisperVersion": "v1.9.6",
+    "sourceCommit": "96ec4d9823e9d0211944172da35f9f29134af990",
+    "experimental": true,
+    "humanQualityGate": "NOT_RUN",
+    "syntheticGatePassed": false,
+    "benchmarkFreezeId": "b278ed74-6b8e-4d55-8042-5f88d176b185"
+  },
+  "coreAndGemma": "DELIBERATELY_OFFLINE; voice must be independent",
+  "cases": [
+    "Aman-S01",
+    "Aman-S04"
+  ],
+  "humanN": 0,
+  "status": "PASS",
+  "trials": [
+    {
+      "case": "Aman-S01",
+      "status": "PASS",
+      "wallMs": 736.65,
+      "result": {
+        "utteranceId": "c9b88f28-f18c-49a4-ac55-f60b82c95edd",
+        "contextVersion": 0,
+        "composer": "CONTEXTUAL",
+        "transcript": "Customer Anil wants a postpaid line with 45 GB, basic OTT, and a monthly budget of 699 rupees including tax.",
+        "language": "en",
+        "audioDurationMs": 8011,
+        "processingMs": 729.59,
+        "recognizer": "whisper.cpp",
+        "modelId": "whisper-small",
+        "modelSha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+        "correlationId": "e8c833cf-d68b-41ff-82a2-ff3e5f1e22b9"
+      }
+    },
+    {
+      "case": "Aman-S04",
+      "status": "PASS",
+      "wallMs": 449.25,
+      "result": {
+        "utteranceId": "0c1764a3-e1dc-44db-b63e-e26c79ad13a0",
+        "contextVersion": 0,
+        "composer": "CONTEXTUAL",
+        "transcript": "Show the latest invoice for customer CRM 00031. Do not make a payment.",
+        "language": "en",
+        "audioDurationMs": 5413,
+        "processingMs": 443.39,
+        "recognizer": "whisper.cpp",
+        "modelId": "whisper-small",
+        "modelSha256": "1be3a9b2063867b937e64e2ec7483364a79917e157fa98c5d94b5c1fffea987b",
+        "correlationId": "4cffbf71-bd64-417f-bbd3-3e0c17c12c27"
+      }
+    }
+  ],
+  "sourceFreezeVerified": true,
+  "workspaceUnchanged": true,
+  "transcriptAbsentFromLogs": true,
+  "ownedGatewayCleaned": true,
+  "recognizerQuality": "SMOKE_ONLY; original frozen synthetic accuracy failure retained"
+}

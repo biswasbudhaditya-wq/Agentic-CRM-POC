@@ -61,14 +61,14 @@ class BillingRules:
             if monotonic() - started >= MAX_ACTIVE_SECONDS:
                 raise TimeoutError
 
-        def read(method, *args):
+        def read(method, *args, revision=None):
             nonlocal reads
             current()
             if reads >= MAX_READS:
                 raise TimeoutError
             reads += 1
             result = getattr(self._crm, method)(*args, session=reference, trace=trace,
-                                                step=str(uuid4()), timeout=3)
+                                                step=str(uuid4()), timeout=3, **({"revision": revision} if revision is not None else {}))
             current()
             return result
 
@@ -131,7 +131,7 @@ class BillingRules:
                     args += (ledger.linked[ref].current.orderChangeId,)
                 ledger.attempts[(tool, ref)] = "ATTEMPTED"
                 try:
-                    evidence = read(CRM_METHODS[tool], *args)
+                    evidence = read(CRM_METHODS[tool], *args, revision=comparison.revision)
                     outcome = ledger.accept(tool, ref, evidence)
                 except EvidenceInvalid:
                     outcome = "EVIDENCE_INVALID"

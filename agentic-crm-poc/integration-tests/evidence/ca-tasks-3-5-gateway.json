@@ -1,0 +1,18 @@
+{
+  "status": "PASS",
+  "httpAssertions": 62,
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "OFFLINE",
+  "domainAnswers": "NOT_CONNECTED_TASKS_6_10",
+  "cases": [
+    "inline explicit customer/account",
+    "duplicate identity choice",
+    "existing account reuse",
+    "replay/conflict",
+    "foreign run",
+    "forged choice",
+    "scope conflict",
+    "unsupported write",
+    "strict ingress"
+  ]
+}

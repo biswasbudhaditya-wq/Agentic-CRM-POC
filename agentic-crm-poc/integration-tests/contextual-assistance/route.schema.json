@@ -1,0 +1,143 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "intents": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 2,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "maxLength": 120,
+        "enum": [
+          "CUSTOMER_SEARCH",
+          "REGISTRATION",
+          "CUSTOMER_FACTS",
+          "CATALOG_FACTS",
+          "PRODUCT_ADVICE",
+          "INVOICE_LATEST",
+          "INVOICE_SPECIFIC",
+          "INVOICE_CHARGE",
+          "BILLING_COMPARISON",
+          "BILLING_CATEGORY",
+          "BILLING_EVIDENCE_GAPS",
+          "BILLING_HYPOTHETICAL",
+          "ORDER_STATUS",
+          "ORDER_DIAGNOSIS",
+          "FOLLOW_UP",
+          "CLARIFY",
+          "UNSUPPORTED_ACTION"
+        ]
+      }
+    },
+    "referenceMode": {
+      "type": "string",
+      "maxLength": 120,
+      "enum": [
+        "EXPLICIT",
+        "CURRENT",
+        "FOLLOW_UP",
+        "UNRESOLVED"
+      ]
+    },
+    "entities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "customerRef": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "(?:|CRM-[0-9]{6})"
+        },
+        "accountRef": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "(?:|BA-[0-9]{6})"
+        },
+        "invoiceRef": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "(?:|INV-[0-9]{6}|P2-INV-[0-9]{2}-[0-9]{6})"
+        },
+        "orderRef": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "(?:|ORDER-[0-9]{6})"
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "budgetAmount": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "(?:|[0-9]{1,9}\\.[0-9]{2})"
+        },
+        "dataGb": {
+          "type": "integer",
+          "minimum": -1,
+          "maximum": 1000
+        },
+        "connectionType": {
+          "type": "string",
+          "maxLength": 120,
+          "enum": [
+            "UNSPECIFIED",
+            "PREPAID",
+            "POSTPAID"
+          ]
+        },
+        "ottTier": {
+          "type": "string",
+          "maxLength": 120,
+          "enum": [
+            "UNSPECIFIED",
+            "NONE",
+            "BASIC",
+            "PREMIUM"
+          ]
+        },
+        "budgetBasis": {
+          "type": "string",
+          "maxLength": 120,
+          "enum": [
+            "UNSPECIFIED",
+            "RECURRING",
+            "FIRST_PERIOD"
+          ]
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 120,
+          "enum": [
+            "UNSPECIFIED",
+            "ROAMING",
+            "OTT",
+            "USAGE",
+            "DISCOUNT",
+            "TAX"
+          ]
+        }
+      },
+      "required": [
+        "customerRef",
+        "accountRef",
+        "invoiceRef",
+        "orderRef",
+        "customerName",
+        "budgetAmount",
+        "dataGb",
+        "connectionType",
+        "ottTier",
+        "budgetBasis",
+        "category"
+      ]
+    }
+  },
+  "required": [
+    "intents",
+    "referenceMode",
+    "entities"
+  ]
+}

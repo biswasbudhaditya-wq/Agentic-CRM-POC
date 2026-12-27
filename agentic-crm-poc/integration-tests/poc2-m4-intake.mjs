@@ -10,6 +10,16 @@ export async function withBillingSearchModel(action, registration, followUp) {
   const modelCalls = [];
   const server = createServer(async (request, response) => {
     try {
+      // Model protocol fixture includes the production adapter's readiness reads.
+      // These are empty/model metadata operations, never counted as inference.
+      if(request.url==='/api/ps'&&request.method==='GET'){
+        response.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({models:[{name:'gemma4:e4b',context_length:8192}]}));return;
+      }
+      if(request.url==='/api/generate'&&request.method==='POST'){
+        const chunks=[];for await(const chunk of request)chunks.push(chunk);
+        const body=JSON.parse(Buffer.concat(chunks));assert.equal(body.prompt,'');assert.deepEqual(body.options,{temperature:0,num_ctx:8192});
+        response.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({done:true}));return;
+      }
       assert.equal(request.url, '/api/chat');
       assert.equal(request.method, 'POST');
       const chunks = [];
@@ -133,6 +143,8 @@ export async function verifyBillingIntake(base, modelCalls, checkReadOnly) {
   const selected = await start({ message: 'Why did this bill increase?', useSelectedCustomer: true });
   assert.equal(selected.customer.id, match.id);
   assert.equal(selected.status, 'EXPLAINED');
-  assert.deepEqual(modelCalls.slice(beforeExplicitSelection), ['read_roaming_usage']);
+  assert.deepEqual(modelCalls.slice(beforeExplicitSelection), []);
+  assert.equal(selected.executionPolicy,'LARGEST_SUPPORTED_FIRST_V1');
+  assert.equal(selected.modelRequests,0);
   console.log(`${checks} agent HTTP intake and follow-up checks passed with live Core CRM, PostgreSQL, and scripted model replies.`);
 }

@@ -106,19 +106,19 @@ class CrmClient(_CrmTransport):
     def get_quote(self, quote_id, session, trace):
         return self._request("GET", f"/quotes/{quote_id}", session, trace)
 
-    def list_orders(self, customer_id, account_id, session, trace, *, limit=20, cursor=None):
+    def list_orders(self, customer_id, account_id, session, trace, *, limit=20, cursor=None, timeout=5):
         query = {"limit": limit}
         if cursor is not None:
             query["cursor"] = cursor
         return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}/orders?"
-                             + urlencode(query), session, trace)
+                             + urlencode(query), session, trace, timeout=timeout)
 
-    def get_order(self, customer_id, order_id, session, trace):
-        return self._request("GET", f"/customers/{customer_id}/orders/{order_id}", session, trace)
+    def get_order(self, customer_id, order_id, session, trace, *, timeout=5):
+        return self._request("GET", f"/customers/{customer_id}/orders/{order_id}", session, trace, timeout=timeout)
 
-    def get_order_diagnostic(self, customer_id, account_id, order_id, revision, session, trace):
+    def get_order_diagnostic(self, customer_id, account_id, order_id, revision, session, trace, *, timeout=5):
         return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}/orders/{order_id}"
-                             f"/diagnostic-snapshot?" + urlencode({"revision": revision}), session, trace)
+                             f"/diagnostic-snapshot?" + urlencode({"revision": revision}), session, trace, timeout=timeout)
 
     def get_order_transaction(self, transaction_id, session, trace):
         return self._request("GET", f"/order-transactions/{transaction_id}", session, trace)
@@ -136,8 +136,8 @@ class CrmClient(_CrmTransport):
         query = "?" + urlencode({"catalogRevision": revision}) if revision else ""
         return self._request("GET", f"/catalog/offerings/{offering_id}/addons{query}", session, trace)
 
-    def get_draft(self, draft_id: UUID, session: str, trace: str) -> tuple[int, dict[str, Any]]:
-        return _record(self._request("GET", f"/drafts/{draft_id}", session, trace), "draftId", draft_id,
+    def get_draft(self, draft_id: UUID, session: str, trace: str, *, timeout=5) -> tuple[int, dict[str, Any]]:
+        return _record(self._request("GET", f"/drafts/{draft_id}", session, trace, timeout=timeout), "draftId", draft_id,
                        {"version", "state", "attributes", "validation", "expiresAt"})
 
     def get_transaction(self, transaction_id: UUID, session: str, trace: str) -> tuple[int, dict[str, Any]]:
@@ -146,36 +146,36 @@ class CrmClient(_CrmTransport):
             raise CrmInvalidResponse
         return status, payload
 
-    def search(self, criteria, session, trace):
-        return self._request("GET", "/customers?" + urlencode(criteria), session, trace)
+    def search(self, criteria, session, trace, *, timeout=5):
+        return self._request("GET", "/customers?" + urlencode(criteria), session, trace, timeout=timeout)
 
-    def get_customer(self, customer_id, session, trace):
-        return _record(self._request("GET", f"/customers/{customer_id}", session, trace), "id", customer_id,
+    def get_customer(self, customer_id, session, trace, *, timeout=5):
+        return _record(self._request("GET", f"/customers/{customer_id}", session, trace, timeout=timeout), "id", customer_id,
                        {"customerRef", "fullName", "mobileMasked", "status", "email", "address", "defaultBillingAccount"})
 
-    def list_accounts(self, customer_id, session, trace, *, limit=20, cursor=None):
+    def list_accounts(self, customer_id, session, trace, *, limit=20, cursor=None, timeout=5):
         query = {"limit": limit}
         if cursor is not None:
             query["cursor"] = cursor
-        return self._request("GET", f"/customers/{customer_id}/accounts?" + urlencode(query), session, trace)
+        return self._request("GET", f"/customers/{customer_id}/accounts?" + urlencode(query), session, trace, timeout=timeout)
 
-    def list_subscriptions(self, customer_id, account_id, session, trace, *, limit=20, cursor=None):
+    def list_subscriptions(self, customer_id, account_id, session, trace, *, limit=20, cursor=None, timeout=5):
         query = {"limit": limit}
         if cursor is not None:
             query["cursor"] = cursor
         return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}/subscriptions?"
-                             + urlencode(query), session, trace)
+                             + urlencode(query), session, trace, timeout=timeout)
 
-    def get_subscription(self, customer_id, account_id, subscription_id, session, trace):
+    def get_subscription(self, customer_id, account_id, subscription_id, session, trace, *, timeout=5):
         return self._request("GET", f"/customers/{customer_id}/accounts/{account_id}"
-                             f"/subscriptions/{subscription_id}", session, trace)
+                             f"/subscriptions/{subscription_id}", session, trace, timeout=timeout)
 
-    def prepare_draft(self, attributes, session, trace):
-        return self._request("POST", "/customers/validate", session, trace, {"attributes": attributes})
+    def prepare_draft(self, attributes, session, trace, *, timeout=5):
+        return self._request("POST", "/customers/validate", session, trace, {"attributes": attributes},timeout=timeout)
 
-    def update_draft(self, draft_id, version, attributes, session, trace):
+    def update_draft(self, draft_id, version, attributes, session, trace, *, timeout=5):
         return self._request("PATCH", f"/drafts/{draft_id}", session, trace,
-                             {"version": version, "attributes": attributes})
+                             {"version": version, "attributes": attributes},timeout=timeout)
 
 
 class TrustedCrmClient(_CrmTransport):

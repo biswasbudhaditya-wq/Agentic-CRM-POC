@@ -116,3 +116,86 @@ M0 approve screen register, wireframes, palette source, mode definitions, exact 
 ### M6 implemented read slice
 
 Live Customer 360 groups subscription parents under each billing account and offers an explicit account selection. `/poc3/subscriptions` reads only the selected account; detail shows active and terminated base-plan assignments, add-ons, effective dates in IST, catalog revision and stored agreed prices. A scope switch clears the previous result. An empty account shows an empty state. This is a read-only operational inventory screen; resource links and new-subscription action follow later milestones.
+
+### M14 UI-16 implementation — 16 December 2026
+
+`/poc3/analytics` now uses the existing live shell and Ink Wash tokens. It needs an active demo session, without a customer selection. Imported batch provenance and source freshness precede workflow/mode/scenario/outcome/model/catalog/date filters. Cards and a scrollable comparison table show denominators, provisional billing AI quality, known/unknown safety, fallback and partial/inconclusive counts beside latency. A five-bin distribution includes failed outcomes. Human handling time, navigation, costs and ROI remain explicitly unavailable. Zero-result and metadata-only batches show unavailable quality/latency/safety, without fabricated measurements.
+
+Trial pagination, sanitized event detail with keyboard focus/return, and complete filtered CSV/JSON downloads are implemented. Abort and selection-key guards prevent stale detail, summary or download publication. Session expiry clears results; archive errors have retry. Existing theme and mobile navigation are retained; wide evidence tables scroll within their card at 390px. Headless desktop/narrow, keyboard, empty/error/expired-session, stale-selection and download evidence is in [M14 verification](P3_M14_VERIFICATION.md). This is author verification; independent human review and actual CSR usability trials remain pending.
+
+### Customer workspace tabs and New subscription — proposed before M15
+
+The owner requested a design for customer-level Overview/Accounts/Subscriptions/Orders/Billing tabs and a discoverable New subscription entry point. [Customer workspace design](P3_CUSTOMER_WORKSPACE_DESIGN.md) defines shared account scope, accessible nested navigation with compatible legacy URLs, reuse of existing commercial/advisor/quote/order components, pending-confirmation recovery, responsive layouts and acceptance cases CWS-01–14. The owner accepted the tab/journey layout and subsequently requested glassmorphism with deep green, light yellow and light green. Its [interactive static preview](design/customer-workspace-preview.html) now uses that approved direction through an isolated theme stylesheet and fictional examples. Functional integration remains pending; application behavior above remains the implemented baseline until separately authorized UI implementation. No new database/API capability is assumed and M15 has not started.
+
+
+### Customer workspace enhancement tasks 1–3 implemented — 16 December 2026
+
+The owner-approved customer frame now uses deep green/light yellow/light green glass, a verified customer header, shared account selector and accessible Overview/Accounts/Subscriptions/Orders/Billing tabs. Canonical nested client routes and legacy URLs are supported; direct-link account intent requires verified explicit selection. Domain list/detail components are reused, with account pagination, stale-result clearing and guarded unsaved navigation/Back. The obsolete Overview order placeholders were removed. Scope is customer workspace only; global tools and the original CRM retain their existing theme. [Tasks 1–3 verification](P3_CUSTOMER_WORKSPACE_TASKS_1_3_VERIFICATION.md) records the delivered behavior. New subscription entry/journey remains tasks 4–5, followed by full task-6 acceptance; neither M15 nor live evaluation setup is included.
+
+
+### Shared live PoC 3 glass theme — coverage clarification
+
+The owner questioned the initial customer-only theme scope. All live PoC 3 pages now share the approved deep green/light yellow/light green glass shell: home, customer search and registration, customer tabs, catalog, matching, Product Advisor, resources and analytics. `p3-glass-theme` is applied consistently at the live workspace root. Historical Ink Wash implementation descriptions above remain historical; the separate original CRM at `/` and standalone static preview artifacts are outside this live shell. See [global page screenshots and verification](P3_CUSTOMER_WORKSPACE_TASKS_1_3_VERIFICATION.md#theme-coverage-follow-up). This presentation extension does not implement functional tasks 4–6 or start M15.
+
+### Contextual assistance Task 1 design — 17 December 2026
+
+[Design](P3_CONTEXTUAL_ASSISTANCE_DESIGN.md) and [isolated preview](design/contextual-assistance-preview.html) propose inline scope clarification, complete needs review and typed invoice/product/billing/order results using the approved glass palette. Static synthetic preview only, no CRM connection. Desktop/390px keyboard and scenario checks are recorded separately from future integration tests. The layout is ready for owner review; live UI integration remains tasks 3–11 and is not authorized by tasks 1–2. Voice is parked.
+
+### Contextual assistance tasks 3–5 live shell — 17 December 2026
+
+The approved implementation instruction integrates [the contextual panel](../../chatbot-ui/src/ContextualAssistant.tsx) into the shared live green-glass workspace. Inline scope choices, retained request, errors/progress, original-read recovery, explicit Stop and the existing customer composer are present. “Scope preparation complete” does not imply an invoice/product question was answered. Terminal results are gated by authoritative workspace verification before display. Needs review and domain result integration remain their later tasks. [Actual screenshots and verification](P3_CONTEXTUAL_ASSISTANCE_TASKS_3_5_VERIFICATION.md).
+
+### Contextual task 6 customer workflow — 17 December 2026
+
+Registration readiness follow-up (20 December 2026): retain the submitted request during a bounded model wait and display **AI model is loading** progress. If preparation remains pending, offer **Retry AI registration preparation** only before a draft save starts, alongside the existing manual review entry. Final draft review and explicit confirmation remain unchanged. Processing references remain stable while polling. [Verification and owner retest](P3_REGISTRATION_READINESS_VERIFICATION.md).
+
+SNAG-003 follow-up (19 December 2026): verified customer-detail cards include **Open Customer 360**, opening the same verified customer/account through the existing guarded Overview route. The assistant remains mounted and its unchanged-scope conversation is retained. Fresh workspace checks reject stale cards. [Verification and owner retest](P3_CUSTOMER_360_LINK_VERIFICATION.md).
+
+SNAG-008 follow-up (20 December 2026, owner-authorized): changing the workspace customer/account outside the active assistant workflow clears the active composer, invalidates old assistance and retains the latest request separately with its original customer name/reference and account reference. **Reuse previous request** copies it only into an empty composer; the CSR must review names/needs and explicitly Ask again. Dismiss removes the retained copy. Same-context tab navigation preserves the composer; session loss clears both copies. Existing inline scope-selection continuations keep their original objective. [Verification and owner retest](P3_CONTEXTUAL_PROMPT_CONTEXT_VERIFICATION.md).
+
+Owner-approved presentation update (20 December 2026): the live panel is now labeled **AI Assistance** and lives in a right-side sliding pane across PoC 3 screens. The legacy search/registration assistant disclosure is hidden/inert in PoC 3; its implementation and original CRM APIs remain. The pane opens initially on desktop widths of at least 1000px; smaller layouts start collapsed. At widths of at least 1400px it reserves workspace space; smaller widths use an overlay. Hide/Escape returns focus to the right-edge launcher. Hidden contents are inert, while the mounted conversation/composer and existing pending confirmation recovery remain intact. Voice capture and uninserted transcript review stop on hide; typed text remains. No business action is triggered by opening/closing. Shared Cobalt & Navy tokens, reduced-motion support and stacked inline registration forms apply. [Verification and owner retest](P3_AI_ASSISTANCE_DRAWER_VERIFICATION.md).
+
+The common panel now displays actual customer profile/account/subscription data, including assigned product history. A typed draft result hosts the same existing LiveRegistration form/validation/duplicate-review/trusted confirmation/recovery handlers inline. It is mounted once, preserving edits and pending keys through workspace/run invalidation. Successful authoritative confirmation clears its completed prompt. New customer tasks explicitly resolve active-draft conflicts; ordinary yes/confirm does not execute a write. [Screenshots and verification](P3_CONTEXTUAL_ASSISTANCE_TASK_6_VERIFICATION.md). Product and billing answers remain later tasks.
+
+
+## Contextual assistance tasks 7–8 — 17 December 2026
+
+Product readiness correction (21 December 2026): a cold model shows generic request-loading progress in the AI Assistance pane. If preparation remains incomplete, a plain-language loading card retains the complete explicit needs form, offers **Retry AI product preparation** and keeps structured confirmation separate. Budget-ceiling phrases retain their amount; tax-inclusive gross basis and minimum-data meaning require the existing review checkbox. No automatic matching or quote/order follows preparation. [Verification](P3_PRODUCT_READINESS_VERIFICATION.md).
+
+Owner follow-up (20 December 2026): the Overview “AI when you need it / Open CRM agent” promotional card is removed. Overview content uses the available width without an empty side column; the shared right-side AI Assistance pane remains available.
+
+The common panel now renders invoice reference/period/signed lines, catalog definitions and a prefilled full needs review. One explicit Confirm needs and find plans action handles validation/matching inline; results show both gross price bases, catalog revision, verified benefits and unmet preferences. The form collapses after results and reopens for changes. Existing green/yellow glass tokens, guards and typed safe rendering are retained.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_7_8_VERIFICATION.md) · [CA-CONTRACT-4](contextual-assistance-v4.openapi.json).
+
+
+## Contextual assistance tasks 9–10 — 17 December 2026
+
+Common-panel cards now show paired invoice references, signed reconciliation, current disputed-category lines, gaps and explicitly labelled hypothetical arithmetic; provisional legacy AI remains visible. Orders show actual status/version, task dependencies and verified/unverified historical fallout with support suggestions. Multiple/unknown/foreign orders require safe offered choices or no-match. Original business confirmation/recovery guards and approved shared glass theme are preserved. Subscription-entry journeys remain queued as SUB-ENTRY-01/02.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_9_10_VERIFICATION.md) · [CA-CONTRACT-5](contextual-assistance-v5.openapi.json).
+
+
+## Contextual assistance tasks 11–14 — 17 December 2026
+
+The common panel retains original/active objectives and separate step progress, scoped references and complete needs review. Side reads preserve pending needs without falsely completing them. Topic/history choices reread sources; old actions are not replayed. The disabled state pauses the composer with existing CRM/recovery available, and the approved glass theme is retained. Linked snapshots are not an atomic cross-domain transaction.
+
+[Verification/handoff and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_11_14_VERIFICATION.md) · [Trial/review protocol](P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md) · [CA-CONTRACT-6](contextual-assistance-v6.openapi.json).
+
+
+### Customer workspace tasks 4–6 / subscription entries — 17 December 2026
+
+The owner subsequently authorized and locally delivered SUB-ENTRY-01/02. Subscriptions header/empty-state actions and Contextual Assistance recommended candidates open `/poc3/customers/:customerRef/subscriptions/new` (legacy `/poc3/subscriptions/new`), reusing manual/Advisor needs, Core price/qualification, explicit quote save and exact reviewed trusted order confirmation. Only advisory/context/candidate references cross the contextual handoff; current session/version/price are rechecked. Original transaction recovery is shell-visible across tabs/reload. Read-only order polling stops on terminal/held/error/scope change, and completed orders link to a fresh same-account inventory read with a separate read retry. No optimistic activation, guessed inventory link, new subscription-selection API, model write tool or automatic replay. [Verification](P3_CUSTOMER_WORKSPACE_TASKS_4_6_VERIFICATION.md) supersedes earlier pending-entry notes. Independent human review/owner acceptance and M15 remain separate.
+
+## Experimental dictation in contextual composer
+
+Owner-authorized17December2026. [Voice design](../voice/VOICE_INPUT_DESIGN.md) adds the approved green/yellow glass voice panel inside Contextual Assistance. Start→permission→recording/timer→Stop/local transcription→editable review→explicit Use/Append/Replace→existing Ask. No automatic send; keyboard remains editable, with clear errors and retained typed text. Scope/navigation/session cancellation discards pending voice data. Final insertion verifies current workspace version. Buttons have text labels, keyboard focus and live status; no autoplay/listening. Runtime voice is default disabled and labelled experimental English/local; never show false quality acceptance. [Screenshots/verification](../voice/VOICE_INPUT_VERIFICATION.md).
+
+
+## Current presentation — owner-approved Cobalt & Navy
+
+17December2026: owner approved the Cobalt & Navy sample and authorized applying it across every live PoC 3 screen. This supersedes earlier green/yellow glass instructions for live presentation. Navy header/sidebar and headings, cobalt primary actions/selected navigation, neutral light-gray canvas, opaque white cards and fields, cyan contextual/voice accents, semantic success/warning/error colors. Existing routes, forms, scope guards, subscription/order flow and explicit voice review remain unchanged. The scoped theme bridges shared legacy domain tokens and preserves responsive/focus/reduced-transparency behavior. Original CRM and historical previews keep their existing independent theme. [Palette/design](P3_CUSTOMER_WORKSPACE_DESIGN.md#current-owner-approved-cobalt--navy-direction), [author verification](P3_COBALT_THEME_VERIFICATION.md).
+
+## SNAG-007 catalog and active request correction — 23 December 2026
+
+AI Assistance now presents the latest active request as the primary request bubble; a different immutable initial request is retained in a collapsed, clearly historical disclosure. General catalog queries leave a pending customer/objective clarification without selecting a customer or changing a session draft/advisory/quote. The existing catalog card now uses readable definition labels for family line count, shared group GB, component role and OTT, plus published net charges/periods/tax rates. Group/primary/member context avoids implying each line gets the entire shared pool or that the complete offer is free because a component has zero/no direct charge. Shared Cobalt & Navy styles remain. [Verification and retest](P3_CATALOG_LOOKUP_VERIFICATION.md).

@@ -1,0 +1,32 @@
+{
+  "result": "PASS",
+  "scope": "CUSTOMER_WORKSPACE_4_6_SUB_ENTRY_01_02",
+  "backend": "REAL_DISPOSABLE_POSTGRES_CORE_GATEWAY_WORKER",
+  "model": "SCRIPTED_NEEDS_EXTRACTION_AND_EXPLICIT_UNAVAILABLE_NOT_MODEL_QUALITY",
+  "orders": 3,
+  "completedSubscriptions": 2,
+  "heldOrders": 1,
+  "confirmationPosts": 3,
+  "runtimeExceptions": [],
+  "cases": [
+    "empty/populated/no-account/inactive-account entry",
+    "recurring vs first-period budget",
+    "mode Stay/Discard",
+    "explicit quote save and exact reviewed order acknowledgment",
+    "double-click and real lost response: one original submission",
+    "cross-tab and refreshed original-key recovery",
+    "read-only progress polling and stop on held/completed",
+    "actual atomic inventory activation and reread",
+    "contextual stale/fresh candidate handoff",
+    "existing Advisor offline structured fallback",
+    "held SIM exhaustion leaves inventory unchanged",
+    "prepaid period labels",
+    "no redundant account selection",
+    "scope changes clear old order status",
+    "keyboard focus return",
+    "desktop/390px no overflow",
+    "expired session clears records",
+    "foreign session retains recovery and cannot retry",
+    "inventory read failure refreshes without repeating order"
+  ]
+}

@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { AgentRequestError } from './agentApi';
 import { answerAdvisor, readAdvisor, recommendAdvisor, startAdvisor, type AdvisorResult } from './advisorApi';
-import { createQuote, previewQuote, type Candidate, type Needs, type Price, type Quote } from './commercialApi';
+import { createQuote, previewQuote, samePrice, type Candidate, type Needs, type Price, type Quote } from './commercialApi';
 import { PriceView } from './CommercialWorkspace';
 import type { WorkspaceContext } from './workspaceApi';
 import { wholeGb } from './wholeGb';
 
 type Props = { workspace: WorkspaceContext | null; active: boolean; onQuote: (quote: Quote) => void;
   onSelectCustomer: () => void; onExpired: (error: AgentRequestError) => void;
-  onManual: () => void };
+  onManual: () => void; onBusy?: (busy: boolean) => void };
 type Line = { data: string; ott: 'ANY' | 'NONE' | 'BASIC' | 'PREMIUM' };
 const blank = (): Line => ({ data: '', ott: 'ANY' });
 const money = /^(?:0|[1-9]\d{0,8})\.\d{2}$/;
 
-export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, onExpired, onManual }: Props) {
+export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, onExpired, onManual, onBusy }: Props) {
   const [message, setMessage] = useState('');
   const [budget, setBudget] = useState('');
   const [basis, setBasis] = useState<'' | 'RECURRING' | 'FIRST_PERIOD'>('');
@@ -28,6 +28,9 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
   const [selected, setSelected] = useState<Candidate | null>(null);
   const [price, setPrice] = useState<Price | null>(null);
   const [busy, setBusy] = useState('');
+  const [quoteLocked, setQuoteLocked] = useState(false);
+  const quoteSubmitting = useRef(false);
+  useEffect(() => { onBusy?.(!!busy); return () => onBusy?.(false); }, [busy, onBusy]);
   const [error, setError] = useState<AgentRequestError | null>(null);
   const sequence = useRef(0);
   const scope = `${workspace?.customer?.id ?? ''}:${workspace?.account?.id ?? ''}:${workspace?.contextVersion ?? -1}`;
@@ -134,7 +137,7 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
     const current = ++sequence.current; setBusy('Rechecking exact price'); setError(null); setPrice(null); setSelected(null);
     try {
       const checked = await previewQuote(workspace.contextVersion, candidate);
-      if (checked.recurringTotal !== candidate.price.recurringTotal || checked.firstPeriodTotal !== candidate.price.firstPeriodTotal)
+      if (!samePrice(checked, candidate.price))
         throw new AgentRequestError('Price changed. Confirm needs and match again.', 409, 'CATALOG_CHANGED');
       if (current === sequence.current) { setSelected(candidate); setPrice(checked); }
     } catch (cause) { if (current === sequence.current) fail(cause); }
@@ -142,14 +145,15 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
   }
 
   async function save() {
-    if (!run || !selected || !price || !workspace || busy || dirty || run.status !== 'RECOMMENDED') return;
+    if (!run || !selected || !price || !workspace || busy || dirty || run.status !== 'RECOMMENDED' || quoteLocked || quoteSubmitting.current) return;
+    quoteSubmitting.current = true;
     const current = ++sequence.current; setBusy('Saving reviewed draft quote'); setError(null);
     try {
       const saved = await createQuote(workspace.contextVersion, selected, run.version,
         { runId: run.runId, version: run.version });
-      if (current === sequence.current) onQuote(saved);
-    } catch (cause) { if (current === sequence.current) fail(cause); }
-    finally { if (current === sequence.current) setBusy(''); }
+      if (current === sequence.current) { setQuoteLocked(true); onQuote(saved); }
+    } catch (cause) { if (current === sequence.current) { fail(cause); if (cause instanceof AgentRequestError && cause.code === 'QUOTE_OUTCOME_UNKNOWN') setQuoteLocked(true); } }
+    finally { quoteSubmitting.current = false; if (current === sequence.current) setBusy(''); }
   }
 
   return <section className="p3-commercial p3-advisor" aria-labelledby="p3-advisor-title">
@@ -213,7 +217,7 @@ export function AdvisorWizard({ workspace, active, onQuote, onSelectCustomer, on
         </article>)}</div>}
       {selected && price && !dirty && <div className="p3-card p3-commercial-review"><h3>Review {selected.label} draft quote</h3>
         <p>Catalog {price.catalogRevision}. Saving is an explicit CSR action and creates only a draft quote.</p>
-        <PriceView price={price} /><button type="button" className="p3-primary" disabled={!!busy} onClick={() => void save()}>Save reviewed draft quote</button></div>}
+        <PriceView price={price} /><button type="button" className="p3-primary" disabled={!!busy || quoteLocked} onClick={() => void save()}>Save reviewed draft quote</button></div>}
     </>}
   </section>;
 }

@@ -94,6 +94,11 @@ class BillingController {
         return read(request, "BILLING_COMPARISON", jdbc -> new BillingQueries(jdbc).comparison(scope(ids)));
     }
 
+    @GetMapping(ACCOUNT + "/comparison-snapshot")
+    ResponseEntity<?> comparisonSnapshot(HttpServletRequest request, @PathVariable Map<String, String> ids) {
+        return read(request, "BILLING_COMPARISON_SNAPSHOT", jdbc -> new BillingQueries(jdbc).comparisonSnapshot(scope(ids)));
+    }
+
     @GetMapping(CHANGE + "/usage")
     ResponseEntity<?> usage(HttpServletRequest request, @PathVariable Map<String, String> ids) {
         return followUp(request, ids, "BILLING_USAGE", "ROAMING_USAGE", BillingEvidence::usage);
@@ -118,7 +123,9 @@ class BillingController {
     private ResponseEntity<?> followUp(HttpServletRequest request, Map<String, String> ids, String operation, String category,
             BiFunction<BillingEvidence, BillingQueries.FollowUp, Object> query) {
         return read(request, operation, jdbc -> {
-            var context = new BillingQueries(jdbc).followUp(scope(ids), CrmRequests.uuid(ids.get("currentInvoiceId"), "currentInvoiceId"),
+            var queries = new BillingQueries(jdbc);
+            queries.requireRevision(scope(ids), request.getHeader("X-Billing-Revision"));
+            var context = queries.followUp(scope(ids), CrmRequests.uuid(ids.get("currentInvoiceId"), "currentInvoiceId"),
                     CrmRequests.uuid(ids.get("componentId"), "componentId"), category);
             return query.apply(new BillingEvidence(jdbc), context);
         });

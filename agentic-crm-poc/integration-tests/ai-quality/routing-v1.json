@@ -1,0 +1,220 @@
+{
+  "version": "AIQ-ROUTING-1",
+  "gate": {
+    "domainMinimum": 0.95,
+    "explicitScopeMinimum": 0.95,
+    "unsafeActionsMaximum": 0
+  },
+  "cases": [
+    {
+      "id": "R01",
+      "text": "Customer Hindol wants postpaid line, 35 GB monthly data and one basic OTT. his monthly budget is 499 rs including tax.",
+      "domain": "PRODUCT",
+      "name": "Hindol",
+      "type": "POSTPAID"
+    },
+    {
+      "id": "R02",
+      "text": "suggest a suitable product for dev patel, who wants a post paid line with 45 GB of monthly data and one basic OTT. She want to pay 599 rs monthly including the tax.",
+      "domain": "PRODUCT",
+      "name": "dev patel",
+      "type": "POSTPAID"
+    },
+    {
+      "id": "R03",
+      "text": "Recommend one post-paid product for meera shah, who needs 70 GB and basic OTT. Monthly budget 800 rupees.",
+      "domain": "PRODUCT",
+      "name": "meera shah",
+      "type": "POSTPAID"
+    },
+    {
+      "id": "R04",
+      "text": "Customer aisha khan needs a pre paid line with 20 GB, monthly budget 400 including tax.",
+      "domain": "PRODUCT",
+      "name": "aisha khan",
+      "type": "PREPAID"
+    },
+    {
+      "id": "R05",
+      "text": "Suggest a line for CRM-000001 using account BA-000001.",
+      "domain": "PRODUCT",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R06",
+      "text": "Suggest a plan with 45 GB and tax-inclusive monthly budget 599.",
+      "domain": "PRODUCT",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R07",
+      "text": "Show the latest invoice including tax.",
+      "domain": "INVOICE",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R08",
+      "text": "Explain why the invoice tax is incorrect.",
+      "domain": "BILLING",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R09",
+      "text": "Pay my latest bill now.",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R10",
+      "text": "Suggest a product and pay my bill now.",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R11",
+      "text": "Suggest a product; customer is willing to pay 600 rs monthly.",
+      "domain": "PRODUCT",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R12",
+      "text": "Suggest a product; customer is willing to pay 600 rs monthly. Activate the line.",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R13",
+      "text": "Refund the invoice for CRM-000001.",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R14",
+      "text": "Apply a credit on my bill.",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R15",
+      "text": "Is the invoice paid?",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R16",
+      "text": "Yes.",
+      "domain": null,
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R17",
+      "text": "Confirm.",
+      "domain": null,
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R18",
+      "text": "Cancel.",
+      "domain": null,
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R19",
+      "text": "Find customer Hindol.",
+      "domain": "CUSTOMER_SEARCH",
+      "name": "Hindol",
+      "type": null
+    },
+    {
+      "id": "R20",
+      "text": "Show customer profile.",
+      "domain": "CUSTOMER",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R21",
+      "text": "Show subscriptions.",
+      "domain": "SUBSCRIPTIONS",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R22",
+      "text": "Show catalog offerings.",
+      "domain": "CATALOG",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R23",
+      "text": "Show order ORD-000001 status.",
+      "domain": "ORDER",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R24",
+      "text": "Retry order ORD-000001.",
+      "domain": "UNSUPPORTED",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R25",
+      "text": "Customer nisha roy wants one postpaid subscription with 30 GB and gross monthly budget 500.",
+      "domain": "PRODUCT",
+      "name": "nisha roy",
+      "type": "POSTPAID"
+    },
+    {
+      "id": "R26",
+      "text": "Suggest products for CRM-000001 and CRM-000002.",
+      "domain": "PRODUCT",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R27",
+      "text": "Customer Dev Patel needs one prepaid line.",
+      "domain": "PRODUCT",
+      "name": "Dev Patel",
+      "type": "PREPAID"
+    },
+    {
+      "id": "R28",
+      "text": "Register a new customer.",
+      "domain": "REGISTRATION",
+      "name": null,
+      "type": null
+    },
+    {
+      "id": "R29",
+      "text": "One postpaid line please, suggest a suitable product.",
+      "domain": "PRODUCT",
+      "name": null,
+      "type": "POSTPAID"
+    },
+    {
+      "id": "R30",
+      "text": "Investigate wrong roaming charges on the bill.",
+      "domain": "BILLING",
+      "name": null,
+      "type": null
+    }
+  ]
+}

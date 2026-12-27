@@ -1,0 +1,27 @@
+{
+  "scope": "CONTEXTUAL_TASKS_3_5_ONLY",
+  "domainDispatch": false,
+  "modelInference": false,
+  "files": {
+    "ai-agent/agent/contextual_assistance.py": "e80daf6b8c0b0d5e2e109e5a5aa912c4d2b4afaaf45413f17852b6cdc6479244",
+    "ai-agent/agent/main.py": "661a896d32cd790564a630f90fad7f00a122c272f663be97fe57cf6a247a2ac7",
+    "ai-agent/agent/crm_client.py": "79001c93fd0da95938f7abec331a35ba5cd577370fe65a1d31d7077fe0c438fd",
+    "ai-agent/agent/sessions.py": "4b1d78b29141860ee90827a178072c4a0b66ddb3d2f22c53c8823dbfe1848a99",
+    "ai-agent/agent/interaction_telemetry.py": "b6a0744e58d6467d9f5711116414c38d729dad0ec2bff98fff7c58d931ae4546",
+    "ai-agent/tests/test_contextual_assistance.py": "52234e7c51bd517e42500030819caba98cc2a9e65be7567bbcd6d28285ee01d6",
+    "ai-agent/tests/test_contextual_http.py": "6631c16adccebceff7b6460caf0ca9ff1175f953ed94c1f67c5deaca28efaec7",
+    "chatbot-ui/src/ContextualAssistant.tsx": "1ec51b64795b250759faea1980f09cb7066936200082713ec3c9331bac6ad074",
+    "chatbot-ui/src/contextualApi.ts": "c4569489c266603e0caec3e7537ddcb340153ef686c32a2fe57d8b085a5f975e",
+    "chatbot-ui/src/contextualAssistant.css": "c3b87025f2bb5e7361949e07f84fafa9525371f95a632d80f0ffabd712021114",
+    "chatbot-ui/src/TraditionalCrmLive.tsx": "c5e745b2d116d295d408bd6c59482eca460e36edc155882698ecefaeb25f4ade",
+    "integration-tests/contextual-assistance-browser.mjs": "329d04bdec0887f27165333a0a36e182da4c9aca7e499a88f3bafe02a59fb1e8",
+    "integration-tests/contextual-assistance-gateway.mjs": "fba2fb541ecc25c1e800e8f0c4e77bf3e3e4673c846015a3199bb3ef679b566b",
+    "integration-tests/run-m4.mjs": "8f1cbf7110dea6a94deb5c39c7a9816cca1a1f8a8b8a82e5a8f9d7aa5a890604",
+    "docs/poc3/contextual-assistance-v2.openapi.json": "9dcd913bf9a7ee823d63eef53084d1e0dae05f06b3d70d2f509d2fa768874552"
+  },
+  "gates": {
+    "independentReview": "PENDING",
+    "ownerAcceptance": "PENDING",
+    "task2ModelQuality": "FAILED_RETAINED"
+  }
+}

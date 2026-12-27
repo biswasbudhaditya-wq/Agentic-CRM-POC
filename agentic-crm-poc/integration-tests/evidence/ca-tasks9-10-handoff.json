@@ -1,0 +1,44 @@
+{
+  "date": "2026-12-17",
+  "scope": "contextual assistance tasks 9\u201310",
+  "status": "IMPLEMENTED_AUTHOR_VERIFIED",
+  "agentTests": 235,
+  "newTaskTests": 47,
+  "frozenExperimentTests": 20,
+  "uiBuild": "PASS",
+  "integration": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES_BROWSER",
+  "regressions": [
+    "M11 snapshot/rules/offline/stale/restart",
+    "contextual invoice/product",
+    "contextual customer/registration/recovery",
+    "PoC1 read/draft/confirmation",
+    "M12 invoice/billing rules/browser"
+  ],
+  "businessSnapshot": "UNCHANGED",
+  "modelQuality": "SCRIPTED_INTEGRATION_NOT_LIVE_MODEL_VERIFICATION",
+  "billingAIQuality": "PROVISIONAL_LEGACY_LIMITS",
+  "independentReview": "PENDING",
+  "ownerAcceptance": "PENDING",
+  "subscriptionEntries": {
+    "SUB-ENTRY-01": "OWNER_REQUESTED_QUEUED_NOT_IMPLEMENTED",
+    "SUB-ENTRY-02": "OWNER_REQUESTED_QUEUED_NOT_IMPLEMENTED"
+  },
+  "liveServicesChanged": false,
+  "newBusinessMigrationRequired": false,
+  "gitPublication": "NOT_REQUESTED_NOT_DONE",
+  "sourceSha256": {
+    "ai-agent/agent/contextual_investigations.py": "f0365d79eba34280b5c23ee08f227d135299796ca18299de9bd81f625112ecbe",
+    "ai-agent/agent/contextual_assistance.py": "d224d9eb978e43f0f0d75bf4bd940a2d210bd856ef714ade15b9cd78de262c8b",
+    "ai-agent/agent/crm_client.py": "2d7a7de7693c6cef4d50a517fcc75c72bc04a26723fb225454c28f22df906afe",
+    "ai-agent/agent/main.py": "36b678b1b5698f85a9b224e4d7dd1d152225d59995244aed0cc05444373ae1ef",
+    "ai-agent/tests/test_contextual_investigations.py": "c3df4ca74872178f5cf0a1eb4aae058ddb7991959daf50517f04190afa2f3714",
+    "chatbot-ui/src/ContextualInvestigationCards.tsx": "8816daa4f144dfcef45dc03559b65a35f2133ac042993846f7932ce3d257729f",
+    "chatbot-ui/src/ContextualAssistant.tsx": "ae7f5f0a1e8a5ace5e28a8809d502ca67a96bf0edce276ef92af1498cf44fa62",
+    "chatbot-ui/src/contextualApi.ts": "8953d6484804d35437c83439d4159e137ba9f69298066b86cad49e546b631c5c",
+    "chatbot-ui/src/billingAnalysisApi.ts": "396a4ade91dc8ca261c1a0b54f21d87c344a058dbae982b0412d3dfe49f58e80",
+    "chatbot-ui/src/orderInvestigationApi.ts": "faeb368abda70a50c2c0e0b0619b03ed3330fda0b5a0a2face30288e776c96fe",
+    "docs/poc3/contextual-assistance-v5.openapi.json": "c28528561e0a58d28f4754f6a6903e52f40e15b9fe88ecf5e8feafedc70ddfec",
+    "integration-tests/contextual-investigations-gateway.mjs": "7b286ed82699fc2ef52c37b00c8cbe2e3dbd62cb7652f810e4ef28301026013d",
+    "integration-tests/contextual-investigations-browser.mjs": "e05219886f1592c3be12e4e46a1a45be787e5483fa9245ebe48c12dd990213b1"
+  }
+}

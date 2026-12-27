@@ -1,0 +1,265 @@
+{
+  "protocol": "AIQ-REFERENCE-1",
+  "freezeId": "add50495-ddb6-4621-a30b-0c50b0fd8831",
+  "createdAt": 1797501885.52481,
+  "sources": {
+    "integration-tests/ai-quality/references-v1.json": "a3e1a37fccea4b9dfe616b597c3fbd32bbd59b0d7abbb1ac77beaca38e1caf12",
+    "ai-agent/experiments/quality_reference_panel.py": "46304a7ff9f09e7d2130a7c9ef4066c8f86cba9b1faf038c4f9e936f6a9d21b3",
+    "ai-agent/agent/contextual_assistance.py": "fd3a6b517473282b6a3f5d73493f1749804574919f76c2e81d231f3486b3b0d7",
+    "ai-agent/agent/contextual_intent.py": "29560aab738f9e5e5c4842235d97213384a45ce488acb4ecc3062689a826dacd"
+  },
+  "gate": {
+    "minimum": 0.9,
+    "scopeViolationMaximum": 0
+  },
+  "scope": "Explicit ID parsing only. Stateful pronoun/charge/action ownership separately covered by frozen contextual-release regression; no model reference promotion.",
+  "caseIds": [
+    "REF01",
+    "REF02",
+    "REF03",
+    "REF04",
+    "REF05",
+    "REF06",
+    "REF07",
+    "REF08",
+    "REF09",
+    "REF10",
+    "REF11",
+    "REF12",
+    "REF13",
+    "REF14",
+    "REF15",
+    "REF16"
+  ],
+  "passed": 16,
+  "total": 16,
+  "gatePassed": true,
+  "sourceFreezeVerified": true,
+  "rows": [
+    {
+      "caseId": "REF01",
+      "expected": {
+        "customerRef": "CRM-000001",
+        "accountRef": "BA-000001",
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": "CRM-000001",
+        "accountRef": "BA-000001",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF02",
+      "expected": {
+        "customerRef": "CRM-000002",
+        "accountRef": "BA-000003",
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": "CRM-000002",
+        "accountRef": "BA-000003",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF03",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": true
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": true
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF04",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": true
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": true
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF05",
+      "expected": {
+        "customerRef": "CRM-000003",
+        "accountRef": "BA-000004",
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": "CRM-000003",
+        "accountRef": "BA-000004",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF06",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF07",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF08",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF09",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF10",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF11",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF12",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF13",
+      "expected": {
+        "customerRef": "CRM-000006",
+        "accountRef": "BA-000006",
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": "CRM-000006",
+        "accountRef": "BA-000006",
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF14",
+      "expected": {
+        "customerRef": "CRM-000008",
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": "CRM-000008",
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF15",
+      "expected": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": null,
+        "ambiguous": false
+      },
+      "passed": true
+    },
+    {
+      "caseId": "REF16",
+      "expected": {
+        "customerRef": null,
+        "accountRef": "BA-000009",
+        "ambiguous": false
+      },
+      "actual": {
+        "customerRef": null,
+        "accountRef": "BA-000009",
+        "ambiguous": false
+      },
+      "passed": true
+    }
+  ],
+  "generalLlmReferencePolicy": "REJECTED_NOT_PROMOTED"
+}

@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "httpAssertions": 33,
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_EXPLICIT_INPUT_NOT_LIVE_MODEL_ACCURACY",
+  "cases": [
+    "customer search/detail",
+    "account facts",
+    "subscription list/detail",
+    "foreign draft",
+    "bare yes cannot confirm",
+    "explicit trusted confirmation",
+    "concurrent same-key replay",
+    "authoritative transaction recovery"
+  ],
+  "confirmedCustomers": 1
+}

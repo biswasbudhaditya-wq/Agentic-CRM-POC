@@ -1,0 +1,27 @@
+{
+  "scope": "UNSCORED_STRUCTURAL_PROBE",
+  "syntheticCase": "CA-R02",
+  "observedReplyKeys": [
+    "content",
+    "role",
+    "tool_calls"
+  ],
+  "observedFunctionKeys": [
+    "arguments",
+    "index",
+    "name"
+  ],
+  "argumentType": "dict",
+  "observedArgumentKeys": [
+    "entities",
+    "intents",
+    "referenceMode"
+  ],
+  "observedEntityKeys": [
+    "accountRef",
+    "connectionType",
+    "customerRef"
+  ],
+  "v1GuardReason": "PROPOSAL_ONLY",
+  "note": "Recorded from the unscored diagnostic output; no raw reply or business call retained."
+}

@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const origin = process.env.CRM_TEST_UI_ORIGIN;
 assert.ok(origin?.startsWith('http://127.0.0.1:'));
 assert.match(process.env.CRM_TEST_DB ?? '', /^agentic_crm_poc3_m7_wizard_test_[a-z0-9_]+$/);
-const profile = await mkdtemp(join(tmpdir(), 'poc3-m7-wizard-'));
+const profile = await mkdtemp(join(tmpdir(), 'subscription-regression-poc3-m7-wizard-'));
 const chrome = process.env.CRM_TEST_CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const child = spawn(chrome, ['--headless=new', '--no-first-run', '--disable-background-networking',
   '--remote-debugging-port=0', '--window-size=1280,900', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
@@ -111,13 +111,13 @@ try {
   await evaluate(`document.querySelector('.p3-commercial-candidate button').click()`);
   await until(`document.querySelector('.p3-commercial-review')?.innerText.includes('₹647.82')`, 'exact price review');
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m7-advisor-desktop.png');
+  await screenshot('subscription-regression-poc3-m7-advisor-desktop.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await wait(100);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m7-advisor-390px.png');
+  await screenshot('subscription-regression-poc3-m7-advisor-390px.png');
   await evaluate(`document.querySelector('.p3-commercial-review button').click()`);
-  await until(`location.pathname.startsWith('/poc3/quotes/')`, 'draft quote route');
+  await until(`location.pathname.includes('/quotes/')`, 'draft quote route');
   await until(`document.querySelector('.p3-order-review')?.innerText.includes('₹647.82')`, 'saved quote details');
   assert.match(await evaluate('document.body.innerText'), /Products and services remain inactive until fulfilment/);
   console.log('P3-M7 wizard model outage, manual confirmation, Core advice, price review, quote, desktop and 390px passed.');

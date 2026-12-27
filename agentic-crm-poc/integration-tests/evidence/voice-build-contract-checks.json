@@ -1,0 +1,22 @@
+{
+  "status": "PASS",
+  "unitTests": 298,
+  "uiBuild": "PASS_WITH_NONBLOCKING_CHUNK_ADVISORY",
+  "voiceOpenApiRefs": "PASS",
+  "manualReportLinks": "PASS",
+  "pinnedDependencyMetadata": "PASS",
+  "unitLogSha256": "b03c07f91b7e95d147a598e4747c9fd5a9500fc08dcc4c909b8b6653f4472d53",
+  "uiBuildLogSha256": "6b391871c3610d3284526c892e6be859966ec6263ab700695d26fab70f2d3043",
+  "noHumanAcceptanceClaim": true,
+  "voiceDefaultEnabled": false,
+  "finalCleanup": {
+    "remainingTransientJobs": 0,
+    "ownedVoiceProcessesRemaining": 0,
+    "disposableVoiceDatabasesRemaining": 0,
+    "ownerGatewayLeftRunning": true
+  },
+  "hardware": {
+    "cpu": "Apple M5",
+    "memoryBytes": 17179869184
+  }
+}

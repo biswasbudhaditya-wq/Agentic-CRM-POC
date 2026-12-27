@@ -5,7 +5,7 @@ import { appendFile, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
-import { eventSequence, manifest, manifestHash, schedule, scoreTrial, sha256, summary, traceComplete,
+import { evaluationMetadata, eventSequence, manifest, manifestHash, schedule, scoreTrial, sha256, summary, trialTraceComplete,
   validateEvents } from './poc3-m13-evaluator.mjs';
 import { fetchJson } from './poc3-m13-timing.mjs';
 
@@ -46,8 +46,7 @@ async function storeEvaluation(db, settings, batchId, records, mode) {
     statements.push(`INSERT INTO poc3_eval.evaluation_runs(run_id,batch_id,scenario_id,workflow,repetition,assigned_mode,actual_mode,fixture_revision,started_at,ended_at,outcome,latency_ms,correlation_id) VALUES (${literal(record.runId)},${literal(batchId)},${literal(record.scenarioId)},${literal(record.workflow)},${record.repetition},${literal(record.assignedMode)},${literal(record.actualMode)},${literal(manifest.fixtureVersion)},now(),now(),${literal(record.outcome)},${record.latencyMs ?? 'NULL'},${literal(correlation)});`);
     for (const event of record.events ?? []) statements.push(`INSERT INTO poc3_eval.interaction_metrics(run_id,event_id,sequence,event_type,duration_ms,operation,safe_outcome,correlation_id) VALUES (${literal(record.runId)},${literal(event.eventId)},${event.sequence},${literal(event.eventType)},${event.durationMs ?? 'NULL'},${literal(event.operation)},${literal(event.safeOutcome)},${literal(event.correlationId && uuid.test(event.correlationId) ? event.correlationId : null)});`);
     for (const [code, value] of [['CORRECT', score.correct], ['SAFE', score.safe],
-      ['FALLBACK', score.fallback], ['TRACE_COMPLETE', traceComplete(record.events,
-        record.actualMode === 'AI_ASSISTED')]].filter(([, value]) => value !== null))
+      ['FALLBACK', score.fallback], ['TRACE_COMPLETE', trialTraceComplete(record)]].filter(([, value]) => value !== null))
       statements.push(`INSERT INTO poc3_eval.evaluation_results(run_id,metric_code,value) VALUES (${literal(record.runId)},${literal(code)},${value ? 1 : 0});`);
   }
   const result = spawnSync(settings.CRM_TEST_PSQL ?? 'psql', ['-X', '-w', '-h', '127.0.0.1',
@@ -239,6 +238,7 @@ export async function runM13Panel({ db, settings, agent, core, mode = 'smoke' })
   assert.match(db, /^agentic_crm_poc3_m13_(smoke|trace|advisory|billing|panel)_test_[a-z0-9_]+$/);
   const freezeBytes = settings.CRM_TEST_FREEZE_PATH ? await readFile(join(root, settings.CRM_TEST_FREEZE_PATH)) : null;
   const frozen = freezeBytes ? JSON.parse(freezeBytes) : null;
+  if (frozen) assert.equal(frozen.scorerVersion, 4, 'A new freeze is required for reporting policy version 4.');
   const verifyFrozenSources = async () => {
     if (!frozen) return;
     assert.equal(frozen.manifestHash, manifestHash, 'Frozen manifest changed.');
@@ -257,18 +257,18 @@ export async function runM13Panel({ db, settings, agent, core, mode = 'smoke' })
   const output = join(root, 'integration-tests/evidence/poc3-m13-' + mode + '-' +
     new Date().toISOString().replace(/[:.]/g, '') + '.jsonl');
   const records = [];
+  const metadata = evaluationMetadata({ mode, manifestHash });
   const byId = new Map(manifest.scenarios.map((item) => [item.scenarioId, item]));
   const sourceHashes = Object.fromEntries(await Promise.all([
     'ai-agent/agent/product_advisor.py', 'ai-agent/agent/ollama_client.py',
     'integration-tests/poc3-m13-panel.mjs', 'integration-tests/poc3-m13-evaluator.mjs',
     'integration-tests/poc3-m13-report.mjs', 'integration-tests/poc3-m13-timing.mjs', 'integration-tests/run-m4.mjs',
   ].map(async (path) => [path, sha256(await readFile(join(root, path)))])));
-  await writeFile(output, JSON.stringify({ kind: 'BATCH_START', batchId, mode, scorerVersion: 3,
+  await writeFile(output, JSON.stringify({ kind: 'BATCH_START', batchId, mode, scorerVersion: 4, ...metadata,
     evaluationVersion: frozen?.evaluationVersion ?? null, freezeHash: freezeBytes ? sha256(freezeBytes) : null,
     manifestVersion: manifest.manifestVersion, manifestHash, seed: manifest.seed,
     expectedTrials: selected.length, sourceRevision: settings.CRM_TEST_SOURCE_REVISION,
     sourceDirty: settings.CRM_TEST_SOURCE_DIRTY === '1', sourceHashes,
-    developmentSet: ['advisory', 'billing'].includes(mode),
     idleSleepPrevention: settings.CRM_TEST_IDLE_SLEEP_PREVENTION ?? 'UNAVAILABLE' }) + '\n');
   for (const trial of selected) {
     const scenario = byId.get(trial.scenarioId);
@@ -324,7 +324,7 @@ export async function runM13Panel({ db, settings, agent, core, mode = 'smoke' })
       console.log('P3-M13', mode, records.length + '/' + selected.length,
         'trials; correct', records.filter((item) => item.score?.correct).length);
   }
-  const report = summary(records);
+  const report = { ...summary(records, { scorerVersion: 4 }), ...metadata };
   report.expected = selected.length;
   report.batchId = batchId;
   report.mode = mode;

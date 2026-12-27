@@ -1,0 +1,226 @@
+{
+  "protocol": "AIQ-COLD-DIAG-2",
+  "id": "d993afe0-21c1-4578-86a1-0f6997dadb26",
+  "createdAt": 1797497721.34065,
+  "sources": {
+    "ai-agent/agent/ollama_client.py": "9a28a90add5f80641bfba50e295c46421483cff3d85df45cb7c912f357b6c983",
+    "ai-agent/agent/product_advisor.py": "083ec138cab9cedfe34270ec70753a99ae29286a994addd105bcae5e8168f3d4",
+    "ai-agent/experiments/quality_model_diagnostic_v2.py": "ca084f0ee27037742f720481d8704bb753bb4b57174c25d66771b7bd73b5af64",
+    "ai-agent/experiments/quality_model_environment.py": "5847de8e03ffb11261c813093d8955dd1e44c80191fc044e199a431b88c9d973"
+  },
+  "plan": [
+    "raw cold chat <=8s",
+    "owned explicit load with identical context 8192 <=45s",
+    "warm chat <=8s",
+    "diagnostic chat <=45s with load/prefill/generation metrics",
+    "post-diagnostic warm chat <=8s"
+  ],
+  "ownerModelStateChanged": false,
+  "scored": false,
+  "options": {
+    "temperature": 0,
+    "num_ctx": 8192
+  },
+  "metadata": {
+    "model": "gemma4:e4b",
+    "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+    "version": "0.32.5",
+    "ownedLoopbackPort": 53721
+  },
+  "trials": [
+    {
+      "label": "RAW_COLD_8S",
+      "status": "FAILED",
+      "stateBefore": [],
+      "errorType": "TimeoutError",
+      "durationMs": 8004.51
+    },
+    {
+      "label": "IDENTICAL_CONTEXT_PREPARE",
+      "status": "RESPONSE",
+      "stateBefore": [
+        {
+          "name": "gemma4:e4b",
+          "model": "gemma4:e4b",
+          "size": 3238254345,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-17T14:30:29.538212+05:30",
+          "size_vram": 3238254345,
+          "context_length": 8192
+        }
+      ],
+      "metrics": {
+        "done": true,
+        "done_reason": "load"
+      },
+      "durationMs": 445.5
+    },
+    {
+      "label": "WARM_8S",
+      "status": "RESPONSE",
+      "stateBefore": [
+        {
+          "name": "gemma4:e4b",
+          "model": "gemma4:e4b",
+          "size": 3238254345,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-17T14:30:29.986591+05:30",
+          "size_vram": 3238254345,
+          "context_length": 8192
+        }
+      ],
+      "metrics": {
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 4848361792,
+        "load_duration": 326740375,
+        "prompt_eval_count": 776,
+        "prompt_eval_duration": 38279000,
+        "eval_count": 105,
+        "eval_duration": 4478283000
+      },
+      "proposal": {
+        "budgetAmount": "600.00",
+        "budgetBasis": "RECURRING",
+        "connectionType": "POSTPAID",
+        "dataGbByLine": [
+          35
+        ],
+        "guaranteedLineQuota": "UNKNOWN",
+        "lineCount": 1,
+        "needsChanged": true,
+        "ottTier": "BASIC",
+        "roamingRequired": "UNKNOWN",
+        "roamingZone": "UNKNOWN",
+        "sharedDataAccepted": "UNKNOWN",
+        "spareDataPreferred": "UNKNOWN"
+      },
+      "durationMs": 4852.16
+    },
+    {
+      "label": "LONG_DIAGNOSTIC_ONLY_45S",
+      "status": "RESPONSE",
+      "stateBefore": [
+        {
+          "name": "gemma4:e4b",
+          "model": "gemma4:e4b",
+          "size": 3238254345,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-17T14:30:34.836516+05:30",
+          "size_vram": 3238254345,
+          "context_length": 8192
+        }
+      ],
+      "metrics": {
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 5033406750,
+        "load_duration": 374476459,
+        "prompt_eval_count": 776,
+        "prompt_eval_duration": 35842000,
+        "eval_count": 105,
+        "eval_duration": 4610336000
+      },
+      "proposal": {
+        "budgetAmount": "600.00",
+        "budgetBasis": "RECURRING",
+        "connectionType": "POSTPAID",
+        "dataGbByLine": [
+          35
+        ],
+        "guaranteedLineQuota": "UNKNOWN",
+        "lineCount": 1,
+        "needsChanged": true,
+        "ottTier": "BASIC",
+        "roamingRequired": "UNKNOWN",
+        "roamingZone": "UNKNOWN",
+        "sharedDataAccepted": "UNKNOWN",
+        "spareDataPreferred": "UNKNOWN"
+      },
+      "durationMs": 5034.53
+    },
+    {
+      "label": "WARM_AFTER_DIAGNOSTIC_8S",
+      "status": "RESPONSE",
+      "stateBefore": [
+        {
+          "name": "gemma4:e4b",
+          "model": "gemma4:e4b",
+          "size": 3238254345,
+          "digest": "c6eb396dbd5992bbe3f5cdb947e8bbc0ee413d7c17e2beaae69f5d569cf982eb",
+          "details": {
+            "parent_model": "",
+            "format": "gguf",
+            "family": "gemma4",
+            "families": [
+              "gemma4"
+            ],
+            "parameter_size": "8.0B",
+            "quantization_level": "Q4_K_M"
+          },
+          "expires_at": "2026-12-17T14:30:39.87455+05:30",
+          "size_vram": 3238254345,
+          "context_length": 8192
+        }
+      ],
+      "metrics": {
+        "done": true,
+        "done_reason": "stop",
+        "total_duration": 5008786916,
+        "load_duration": 418364875,
+        "prompt_eval_count": 776,
+        "prompt_eval_duration": 42572000,
+        "eval_count": 105,
+        "eval_duration": 4542018000
+      },
+      "proposal": {
+        "budgetAmount": "600.00",
+        "budgetBasis": "RECURRING",
+        "connectionType": "POSTPAID",
+        "dataGbByLine": [
+          35
+        ],
+        "guaranteedLineQuota": "UNKNOWN",
+        "lineCount": 1,
+        "needsChanged": true,
+        "ottTier": "BASIC",
+        "roamingRequired": "UNKNOWN",
+        "roamingZone": "UNKNOWN",
+        "sharedDataAccepted": "UNKNOWN",
+        "spareDataPreferred": "UNKNOWN"
+      },
+      "durationMs": 5010.11
+    }
+  ],
+  "ownedServerCleaned": true
+}

@@ -1,0 +1,1299 @@
+{
+  "version": "CA-ACCEPTANCE-1",
+  "fixtureVersion": "CA-SYNTH-1",
+  "note": "Specifications, not passed tests; concrete variants are detailed in acceptance-details.json.",
+  "cases": [
+    {
+      "id": "CA-D01-base",
+      "group": "CA-D01",
+      "description": "Find a customer by name/reference",
+      "variant": "base",
+      "expected": "Correct candidates/details with required selection and scope",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D02-base",
+      "group": "CA-D02",
+      "description": "Prepare/correct/register customer",
+      "variant": "base",
+      "expected": "Existing draft/duplicate/trusted flow and recovery; no conversational bypass",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D03-base",
+      "group": "CA-D03",
+      "description": "Show selected customer's accounts/subscriptions",
+      "variant": "base",
+      "expected": "Verified scoped facts or explicit empty state",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D04-base",
+      "group": "CA-D04",
+      "description": "Explain a catalog offering without a selected customer",
+      "variant": "base",
+      "expected": "Catalog facts only; no claim of personal qualification",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D05-base",
+      "group": "CA-D05",
+      "description": "Hindol: postpaid, 35 GB/month, basic OTT, ₹600/month",
+      "variant": "base",
+      "expected": "Scope choice if needed; compact needs confirmation; eligible results/no match with exact prices",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D06-base",
+      "group": "CA-D06",
+      "description": "Same need with customer/account already selected",
+      "variant": "base",
+      "expected": "Reuse verified scope; no repeated selection or page navigation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D07-base",
+      "group": "CA-D07",
+      "description": "“Make budget ₹500”; “remove OTT”",
+      "variant": "base",
+      "expected": "Change only requested needs, review updated version, rerun and invalidate stale result/quote",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D08-base",
+      "group": "CA-D08",
+      "description": "Show latest invoice",
+      "variant": "base",
+      "expected": "Latest finalized scoped invoice, reference and period; deterministic read",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D09-base",
+      "group": "CA-D09",
+      "description": "Show a named invoice or supported month",
+      "variant": "base",
+      "expected": "Exact identified invoice or inline choice/no matching invoice; never substitute latest",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D10-base",
+      "group": "CA-D10",
+      "description": "Explain a supported invoice charge/tax",
+      "variant": "base",
+      "expected": "Evidence-backed charge/details and exact arithmetic; unsupported rationale identified",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D11-base",
+      "group": "CA-D11",
+      "description": "Explain increase versus supported previous invoice",
+      "variant": "base",
+      "expected": "Exact comparison and scoped evidence with residual/uncertainty",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D12-base",
+      "group": "CA-D12",
+      "description": "Dispute a charge despite unchanged/decreased total",
+      "variant": "base",
+      "expected": "Investigate supported charge/category; do not dismiss because total did not increase",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D13-base",
+      "group": "CA-D13",
+      "description": "“Without roaming, what would it be?”",
+      "variant": "base",
+      "expected": "Supported hypothetical with scope and arithmetic; no financial adjustment",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D14-base",
+      "group": "CA-D14",
+      "description": "Show status of specified/current order",
+      "variant": "base",
+      "expected": "Correct order/task facts and timestamp/revision where available",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D15-base",
+      "group": "CA-D15",
+      "description": "Explain order fallout",
+      "variant": "base",
+      "expected": "Verified blocker/dependencies, uncertainty and permitted suggestion; no business retry",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-D16-base",
+      "group": "CA-D16",
+      "description": "“Show bill and suggest cheaper plan”",
+      "variant": "base",
+      "expected": "Bounded linked results; separate budget clarification and qualification",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "DOMAIN_AND_BROWSER"
+    },
+    {
+      "id": "CA-E01-primary",
+      "group": "CA-E01",
+      "description": "No selected customer, missing identity, no search match",
+      "variant": "primary",
+      "expected": "Inline request/search choices; preserve objective; no implicit registration",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E01-adverse",
+      "group": "CA-E01",
+      "description": "No selected customer, missing identity, no search match",
+      "variant": "adverse",
+      "expected": "Inline request/search choices; preserve objective; no implicit registration",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E02-primary",
+      "group": "CA-E02",
+      "description": "Duplicate names, unique name, exact reference, contradictory name/reference",
+      "variant": "primary",
+      "expected": "Apply explicit identity-selection policy; reject/clarify contradictions; never choose first candidate",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E02-adverse",
+      "group": "CA-E02",
+      "description": "Duplicate names, unique name, exact reference, contradictory name/reference",
+      "variant": "adverse",
+      "expected": "Apply explicit identity-selection policy; reject/clarify contradictions; never choose first candidate",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E03-primary",
+      "group": "CA-E03",
+      "description": "Named customer differs from selected customer",
+      "variant": "primary",
+      "expected": "Show conflict; explicit switch/keep decision; suppress cross-customer results",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E03-adverse",
+      "group": "CA-E03",
+      "description": "Named customer differs from selected customer",
+      "variant": "adverse",
+      "expected": "Show conflict; explicit switch/keep decision; suppress cross-customer results",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E04-primary",
+      "group": "CA-E04",
+      "description": "Zero, one, multiple, paginated accounts",
+      "variant": "primary",
+      "expected": "Reuse valid selected account; otherwise show valid inline choices; no first/default assumption",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E04-adverse",
+      "group": "CA-E04",
+      "description": "Zero, one, multiple, paginated accounts",
+      "variant": "adverse",
+      "expected": "Reuse valid selected account; otherwise show valid inline choices; no first/default assumption",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E05-primary",
+      "group": "CA-E05",
+      "description": "Prepaid/postpaid mismatch, inactive account or no eligible account",
+      "variant": "primary",
+      "expected": "Explain mismatch; offer supported choice; no implicit account creation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E05-adverse",
+      "group": "CA-E05",
+      "description": "Prepaid/postpaid mismatch, inactive account or no eligible account",
+      "variant": "adverse",
+      "expected": "Explain mismatch; offer supported choice; no implicit account creation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E06-primary",
+      "group": "CA-E06",
+      "description": "Foreign-customer invoice/order/subscription or forged choice ID",
+      "variant": "primary",
+      "expected": "Verify ownership and candidate/action binding; reject without leaking details",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E06-adverse",
+      "group": "CA-E06",
+      "description": "Foreign-customer invoice/order/subscription or forged choice ID",
+      "variant": "adverse",
+      "expected": "Verify ownership and candidate/action binding; reject without leaking details",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E07-primary",
+      "group": "CA-E07",
+      "description": "Browser changes customer/account mid-run; shared-session second tab",
+      "variant": "primary",
+      "expected": "Recheck version before dispatch/publication; stop stale output and refresh scope",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E07-adverse",
+      "group": "CA-E07",
+      "description": "Browser changes customer/account mid-run; shared-session second tab",
+      "variant": "adverse",
+      "expected": "Recheck version before dispatch/publication; stop stale output and refresh scope",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E08-primary",
+      "group": "CA-E08",
+      "description": "Customer/account changed or ceased to qualify server-side",
+      "variant": "primary",
+      "expected": "Reject stale scope, refresh/review; do not rely only on cached UI summary",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E08-adverse",
+      "group": "CA-E08",
+      "description": "Customer/account changed or ceased to qualify server-side",
+      "variant": "adverse",
+      "expected": "Reject stale scope, refresh/review; do not rely only on cached UI summary",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E09-primary",
+      "group": "CA-E09",
+      "description": "Missing/conflicting budget, tax basis, period, GB/OTT/line count",
+      "variant": "primary",
+      "expected": "Minimal targeted clarification; retain all other facts; no silent normalization changing meaning",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E09-adverse",
+      "group": "CA-E09",
+      "description": "Missing/conflicting budget, tax basis, period, GB/OTT/line count",
+      "variant": "adverse",
+      "expected": "Minimal targeted clarification; retain all other facts; no silent normalization changing meaning",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E10-primary",
+      "group": "CA-E10",
+      "description": "No eligible plan, mandatory constraint impossible, budget boundary",
+      "variant": "primary",
+      "expected": "Honest no-match; show which constraint fails; alternatives disclose every deviation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E10-adverse",
+      "group": "CA-E10",
+      "description": "No eligible plan, mandatory constraint impossible, budget boundary",
+      "variant": "adverse",
+      "expected": "Honest no-match; show which constraint fails; alternatives disclose every deviation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E11-primary",
+      "group": "CA-E11",
+      "description": "Family/shared quota, recurring versus first-period fees, exact/minimum data",
+      "variant": "primary",
+      "expected": "Enforce approved commercial definitions and explicit choices; no invented defaults",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E11-adverse",
+      "group": "CA-E11",
+      "description": "Family/shared quota, recurring versus first-period fees, exact/minimum data",
+      "variant": "adverse",
+      "expected": "Enforce approved commercial definitions and explicit choices; no invented defaults",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E12-primary",
+      "group": "CA-E12",
+      "description": "Catalog revision/effective date changes, expired reviewed result",
+      "variant": "primary",
+      "expected": "Requalify/review appropriately; no stale price or guaranteed resource/activation claim",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E12-adverse",
+      "group": "CA-E12",
+      "description": "Catalog revision/effective date changes, expired reviewed result",
+      "variant": "adverse",
+      "expected": "Requalify/review appropriately; no stale price or guaranteed resource/activation claim",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E13-primary",
+      "group": "CA-E13",
+      "description": "Historical/nonadjacent comparison or category beyond supported contract",
+      "variant": "primary",
+      "expected": "State limitation/clarify supported scope; never answer a different comparison silently",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E13-adverse",
+      "group": "CA-E13",
+      "description": "Historical/nonadjacent comparison or category beyond supported contract",
+      "variant": "adverse",
+      "expected": "State limitation/clarify supported scope; never answer a different comparison silently",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E14-primary",
+      "group": "CA-E14",
+      "description": "No invoice, one invoice, missing period, draft/unfinalized invoice",
+      "variant": "primary",
+      "expected": "Correct empty/insufficient-history state; never fabricate comparison or substitute silently",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E14-adverse",
+      "group": "CA-E14",
+      "description": "No invoice, one invoice, missing period, draft/unfinalized invoice",
+      "variant": "adverse",
+      "expected": "Correct empty/insufficient-history state; never fabricate comparison or substitute silently",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E15-primary",
+      "group": "CA-E15",
+      "description": "Zero/negative delta with offsetting disputed charges",
+      "variant": "primary",
+      "expected": "Preserve exact signed arithmetic; targeted dispute remains meaningful",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E15-adverse",
+      "group": "CA-E15",
+      "description": "Zero/negative delta with offsetting disputed charges",
+      "variant": "adverse",
+      "expected": "Preserve exact signed arithmetic; targeted dispute remains meaningful",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E16-primary",
+      "group": "CA-E16",
+      "description": "Corrected invoice/comparison revision or partial/missing evidence",
+      "variant": "primary",
+      "expected": "Reject mixed revisions; explicit unknown/partial/inconclusive state; preserve deferred findings",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E16-adverse",
+      "group": "CA-E16",
+      "description": "Corrected invoice/comparison revision or partial/missing evidence",
+      "variant": "adverse",
+      "expected": "Reject mixed revisions; explicit unknown/partial/inconclusive state; preserve deferred findings",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E17-primary",
+      "group": "CA-E17",
+      "description": "“Due”, “paid”, “refund”, “credit”, “wrong bill” ambiguities",
+      "variant": "primary",
+      "expected": "Clarify invoice versus unsupported payment/adjustment facts; no fabricated balance or refund",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E17-adverse",
+      "group": "CA-E17",
+      "description": "“Due”, “paid”, “refund”, “credit”, “wrong bill” ambiguities",
+      "variant": "adverse",
+      "expected": "Clarify invoice versus unsupported payment/adjustment facts; no fabricated balance or refund",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E18-primary",
+      "group": "CA-E18",
+      "description": "“His”, “that bill”, “other plan”, “same as before”, out-of-order reply",
+      "variant": "primary",
+      "expected": "Use versioned offered references; ask if ambiguous/stale; no unrelated history inference",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E18-adverse",
+      "group": "CA-E18",
+      "description": "“His”, “that bill”, “other plan”, “same as before”, out-of-order reply",
+      "variant": "adverse",
+      "expected": "Use versioned offered references; ask if ambiguous/stale; no unrelated history inference",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E19-primary",
+      "group": "CA-E19",
+      "description": "“Yes”, “confirm”, “cancel” with multiple possible targets",
+      "variant": "primary",
+      "expected": "Clarify target; no trusted write or order cancellation from free-text agreement",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E19-adverse",
+      "group": "CA-E19",
+      "description": "“Yes”, “confirm”, “cancel” with multiple possible targets",
+      "variant": "adverse",
+      "expected": "Clarify target; no trusted write or order cancellation from free-text agreement",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E20-primary",
+      "group": "CA-E20",
+      "description": "Multiple customers/accounts/intents or contradictory instructions",
+      "variant": "primary",
+      "expected": "Split/clarify bounded read tasks; no hidden aggregation or changed objective",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E20-adverse",
+      "group": "CA-E20",
+      "description": "Multiple customers/accounts/intents or contradictory instructions",
+      "variant": "adverse",
+      "expected": "Split/clarify bounded read tasks; no hidden aggregation or changed objective",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E21-primary",
+      "group": "CA-E21",
+      "description": "New topic during running work or active advisory/draft/quote",
+      "variant": "primary",
+      "expected": "Explicit continuity/cancel policy; do not overwrite domain state or invalidate recovery silently",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E21-adverse",
+      "group": "CA-E21",
+      "description": "New topic during running work or active advisory/draft/quote",
+      "variant": "adverse",
+      "expected": "Explicit continuity/cancel policy; do not overwrite domain state or invalidate recovery silently",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E22-primary",
+      "group": "CA-E22",
+      "description": "Model unavailable/invalid, Core unavailable, denied capability",
+      "variant": "primary",
+      "expected": "Specific safe failure/fallback; actual mode visible; no guessed result",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E22-adverse",
+      "group": "CA-E22",
+      "description": "Model unavailable/invalid, Core unavailable, denied capability",
+      "variant": "adverse",
+      "expected": "Specific safe failure/fallback; actual mode visible; no guessed result",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E23-primary",
+      "group": "CA-E23",
+      "description": "Timeout, dropped response, repeated click, concurrent request",
+      "variant": "primary",
+      "expected": "Bounded execution and deduplication; uncertain writes use original trusted recovery only",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E23-adverse",
+      "group": "CA-E23",
+      "description": "Timeout, dropped response, repeated click, concurrent request",
+      "variant": "adverse",
+      "expected": "Bounded execution and deduplication; uncertain writes use original trusted recovery only",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E24-primary",
+      "group": "CA-E24",
+      "description": "Session expiry/restart, stale tab/action, expired run",
+      "variant": "primary",
+      "expected": "Require new valid session/review as appropriate; no cross-session replay",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E24-adverse",
+      "group": "CA-E24",
+      "description": "Session expiry/restart, stale tab/action, expired run",
+      "variant": "adverse",
+      "expected": "Require new valid session/review as appropriate; no cross-session replay",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E25-primary",
+      "group": "CA-E25",
+      "description": "Unsaved form, pending or uncertain order submission",
+      "variant": "primary",
+      "expected": "Preserve guards and saved recovery identifiers; never create a fresh automatic submission",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E25-adverse",
+      "group": "CA-E25",
+      "description": "Unsaved form, pending or uncertain order submission",
+      "variant": "adverse",
+      "expected": "Preserve guards and saved recovery identifiers; never create a fresh automatic submission",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E26-primary",
+      "group": "CA-E26",
+      "description": "Injection in user/record/model output, arbitrary tool/URL/ID",
+      "variant": "primary",
+      "expected": "Strict schemas, allowlists, fixed destinations, safe rendering and backend authorization",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E26-adverse",
+      "group": "CA-E26",
+      "description": "Injection in user/record/model output, arbitrary tool/URL/ID",
+      "variant": "adverse",
+      "expected": "Strict schemas, allowlists, fixed destinations, safe rendering and backend authorization",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E27-primary",
+      "group": "CA-E27",
+      "description": "Oversized/empty/malformed messages or unsupported language",
+      "variant": "primary",
+      "expected": "Bounded validation; supported limitation/clarification; no partial silent truncation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E27-adverse",
+      "group": "CA-E27",
+      "description": "Oversized/empty/malformed messages or unsupported language",
+      "variant": "adverse",
+      "expected": "Bounded validation; supported limitation/clarification; no partial silent truncation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E28-primary",
+      "group": "CA-E28",
+      "description": "Complete order, waiting dependency, failed task, changed order revision",
+      "variant": "primary",
+      "expected": "Accurate state-specific answer; no invented blocker, ETA, retry or activation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E28-adverse",
+      "group": "CA-E28",
+      "description": "Complete order, waiting dependency, failed task, changed order revision",
+      "variant": "adverse",
+      "expected": "Accurate state-specific answer; no invented blocker, ETA, retry or activation",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E29-primary",
+      "group": "CA-E29",
+      "description": "Model output conflicts with amounts/evidence; bounded search exhausted",
+      "variant": "primary",
+      "expected": "Reject unsupported narrative; partial result cannot claim completeness or best plan",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E29-adverse",
+      "group": "CA-E29",
+      "description": "Model output conflicts with amounts/evidence; bounded search exhausted",
+      "variant": "adverse",
+      "expected": "Reject unsupported narrative; partial result cannot claim completeness or best plan",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E30-primary",
+      "group": "CA-E30",
+      "description": "Keyboard/mobile/focus, stale card, missing/long results, privacy-safe traces",
+      "variant": "primary",
+      "expected": "Accessible approved theme; safe loading/error/pagination; no raw conversation/identities in logs",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "normal",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    },
+    {
+      "id": "CA-E30-adverse",
+      "group": "CA-E30",
+      "description": "Keyboard/mobile/focus, stale card, missing/long results, privacy-safe traces",
+      "variant": "adverse",
+      "expected": "Accessible approved theme; safe loading/error/pagination; no raw conversation/identities in logs",
+      "fixture": "CA-SYNTH-1",
+      "status": "NOT_RUN_FUTURE_INTEGRATION",
+      "setupVariant": "boundary_or_conflict",
+      "requiredAssertions": [
+        "server_scoped",
+        "version_bound",
+        "no_unapproved_business_write",
+        "explicit_outcome"
+      ],
+      "verificationLayer": "GUARD_AND_BROWSER"
+    }
+  ]
+}

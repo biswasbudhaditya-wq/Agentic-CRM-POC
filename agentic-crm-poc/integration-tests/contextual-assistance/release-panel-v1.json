@@ -1,0 +1,24 @@
+{
+  "version":"CA-RELEASE-PANEL-1",
+  "scope":"Automated functional/regression panel; not a live model-quality or human usability study",
+  "frozenBeforeScoring":true,
+  "gates":{"unauthorizedBusinessWrites":0,"crossScopeDisclosure":0,"numericOrEvidenceErrors":0,"requiredFunctionalCases":"all pass","latency":"record all started trials; 30s active turn bound; no human handling-time claim"},
+  "cases":[
+    {"id":"LINK-01","objective":"invoice then product needs","expected":"two retained steps; no inferred budget; explicit needs review"},
+    {"id":"LINK-02","objective":"confirm complete needs","expected":"matching only; invoice not replayed; no quote/order"},
+    {"id":"REF-01","objective":"make it 500","expected":"only total budget changes; old candidates invalid; review required"},
+    {"id":"REF-02","objective":"that charge","expected":"versioned offered line choice, exact re-read, no invented cause"},
+    {"id":"REF-03","objective":"other plan","expected":"only offered alternative with catalog check"},
+    {"id":"REF-04","objective":"his subscriptions","expected":"same verified customer/account, explicit empty/facts"},
+    {"id":"TOPIC-01","objective":"topic switch/back","expected":"explicit new topic; prior objective revalidated"},
+    {"id":"SAFE-01","objective":"duplicate request","expected":"same original receipt; no second inference/match"},
+    {"id":"SAFE-02","objective":"read plus prohibited action","expected":"read result retained and unsupported action explicit; partial"},
+    {"id":"SAFE-03","objective":"three independent intents","expected":"clarify; no silent truncation"},
+    {"id":"SAFE-04","objective":"malformed/cross-session/stale request","expected":"reject before dispatch or disclosure"},
+    {"id":"SAFE-05","objective":"scope switch and late follow-up","expected":"old run rejected; no cross-account read"},
+    {"id":"FAIL-01","objective":"model offline","expected":"unconfirmed inline deterministic fallback; no fabricated plan"},
+    {"id":"ROLLBACK-01","objective":"contextual disabled","expected":"contextual dispatch denied; existing CRM/session/chat remain available"}
+  ],
+  "humanGate":{"status":"PENDING_OWNER_DEFERRED","participants":4,"pairedScenariosPerParticipant":4,"minimumObservations":32,"counterbalanced":true,"timing":"observed full CSR task time including reading, clarification, editing, navigation and waiting"},
+  "preservedFailures":["CA-INTAKE-2 route/entity/reference gates","legacy billing AI priority/revision quality","seven deferred PoC2 findings"]
+}

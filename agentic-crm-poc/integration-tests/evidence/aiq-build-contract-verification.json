@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "unitTests": {
+    "count": 283,
+    "result": "PASS"
+  },
+  "uiBuild": "PASS",
+  "coreBuild": "JDK17_OFFLINE_MAVEN_PASS_BEFORE_PANELS",
+  "coreOpenApi": "YAML_AND_INTERNAL_REFS_PASS",
+  "contextualV7": "JSON_AND_INTERNAL_REFS_PASS",
+  "reportLinks": "PASS",
+  "whitespace": "git diff --check PASS",
+  "historicalFailuresPreserved": true,
+  "humanN": 0,
+  "logHashes": {
+    "ai-quality-unit.log": "1fb645d0141eae84026dba370884adcd4adac7de341f55464f6f4e3ef76b9f45",
+    "aiq-ui-build.log": "e194612f46f2a91bd418402e5df4d6e31dfc4f62d8c634cc2e908372959ff24d"
+  }
+}

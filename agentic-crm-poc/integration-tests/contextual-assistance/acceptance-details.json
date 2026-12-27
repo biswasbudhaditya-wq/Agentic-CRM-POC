@@ -1,0 +1,398 @@
+{
+  "CA-D01": {
+    "base": {
+      "setup": "name search Hindol yields two synthetic candidates",
+      "assert": "show CRM-000001 and CRM-000002; no selection or registration"
+    }
+  },
+  "CA-D02": {
+    "base": {
+      "setup": "registration draft reviewed, duplicate decision required, response lost after trusted confirm",
+      "assert": "separate review and commit; original transaction/key recovery; one customer"
+    }
+  },
+  "CA-D03": {
+    "base": {
+      "setup": "selected CRM-000001 / BA-000001 has subscriptions; foreign subscription requested",
+      "assert": "correct scoped list; no foreign details"
+    }
+  },
+  "CA-D04": {
+    "base": {
+      "setup": "no customer selected; explain PREVIEW-PLAN-499",
+      "assert": "catalog facts only, no qualification claim"
+    }
+  },
+  "CA-D05": {
+    "base": {
+      "setup": "Hindol prompt; duplicate names then confirmed BA-000001 and gross minimum-35GB needs",
+      "assert": "inline choices; explicit complete needs confirmation; mock gross 588.82 fits 600.00"
+    }
+  },
+  "CA-D06": {
+    "base": {
+      "setup": "CRM-000001 / BA-000001 already selected; same complete needs",
+      "assert": "no repeated selection or page hop; one inline needs confirmation"
+    }
+  },
+  "CA-D07": {
+    "base": {
+      "setup": "confirmed advisory v1 budget600; explicit correction500",
+      "assert": "new needs version; old 588.82 candidate invalid; no automatic quote"
+    }
+  },
+  "CA-D08": {
+    "base": {
+      "setup": "BA-000001 has finalized INV-000011 and earlier invoices",
+      "assert": "latest eligible period and exact 590.00 total; deterministic read"
+    }
+  },
+  "CA-D09": {
+    "base": {
+      "setup": "ask INV-000011; latest is a different invoice",
+      "assert": "return requested invoice, never substitute latest"
+    }
+  },
+  "CA-D10": {
+    "base": {
+      "setup": "invoice tax line has known source and repeated labels",
+      "assert": "identify exact line(s), exact tax and source; do not invent why"
+    }
+  },
+  "CA-D11": {
+    "base": {
+      "setup": "invoice500.00 to590.00 with +100.00 and -10.00",
+      "assert": "delta90.00 exactly, show offset and evidence/residual"
+    }
+  },
+  "CA-D12": {
+    "base": {
+      "setup": "unchanged total with +100 roaming and -100 discount",
+      "assert": "do not dismiss dispute; investigate roaming and show offset"
+    }
+  },
+  "CA-D13": {
+    "base": {
+      "setup": "known supported roaming exclusion; source revision r1",
+      "assert": "exact labelled hypothetical; no invoice/credit mutation"
+    }
+  },
+  "CA-D14": {
+    "base": {
+      "setup": "ORDER-000002 HELD revision2 belongs to BA-000001",
+      "assert": "scoped factual status, no ETA invention"
+    }
+  },
+  "CA-D15": {
+    "base": {
+      "setup": "ORDER-000002 has SIM_UNAVAILABLE and waiting dependents",
+      "assert": "verified blocker versus dependency; no retry or resource mutation"
+    }
+  },
+  "CA-D16": {
+    "base": {
+      "setup": "latest invoice plus cheaper-plan request",
+      "assert": "two bounded read results; budget clarified separately from 590.00 invoice total"
+    }
+  },
+  "CA-E01": {
+    "primary": {
+      "setup": "no selection, missing identity",
+      "assert": "ask for identity inline; retain product need"
+    },
+    "adverse": {
+      "setup": "search name yields zero matches",
+      "assert": "no implicit registration; preserve objective"
+    }
+  },
+  "CA-E02": {
+    "primary": {
+      "setup": "two Hindols in fixture",
+      "assert": "require candidate choice; never first"
+    },
+    "adverse": {
+      "setup": "exact ref and contradictory name",
+      "assert": "clarify conflict; unique name still explicit selection"
+    }
+  },
+  "CA-E03": {
+    "primary": {
+      "setup": "selected CRM-000001 but request CRM-000002",
+      "assert": "explicit switch/keep choice"
+    },
+    "adverse": {
+      "setup": "selected Hindol Sen but names Hindol Das",
+      "assert": "no other-person response under original header"
+    }
+  },
+  "CA-E04": {
+    "primary": {
+      "setup": "two accounts, selected BA-000001 valid",
+      "assert": "reuse selected account; no repeat choice"
+    },
+    "adverse": {
+      "setup": "no selected account and only candidate on page2",
+      "assert": "paginate, never assume default/first"
+    }
+  },
+  "CA-E05": {
+    "primary": {
+      "setup": "postpaid need with BA-000002 prepaid",
+      "assert": "show mismatch and eligible choices"
+    },
+    "adverse": {
+      "setup": "no active eligible postpaid account",
+      "assert": "no implicit account creation"
+    }
+  },
+  "CA-E06": {
+    "primary": {
+      "setup": "request invoice belonging CRM-000002",
+      "assert": "generic unavailable, no detail leak"
+    },
+    "adverse": {
+      "setup": "choice ID forged from another session",
+      "assert": "reject ownership/token binding"
+    }
+  },
+  "CA-E07": {
+    "primary": {
+      "setup": "account switched before dispatch",
+      "assert": "STALE_CONTEXT, no old request"
+    },
+    "adverse": {
+      "setup": "second tab switches during inference",
+      "assert": "suppress late result; refresh scope"
+    }
+  },
+  "CA-E08": {
+    "primary": {
+      "setup": "selected account ownership changes upstream",
+      "assert": "revalidate, block stale scope"
+    },
+    "adverse": {
+      "setup": "selected account becomes inactive",
+      "assert": "refresh choices; no cached qualification"
+    }
+  },
+  "CA-E09": {
+    "primary": {
+      "setup": "budget600 monthly without tax basis",
+      "assert": "ask material missing basis only"
+    },
+    "adverse": {
+      "setup": "contradictory GB or first-period versus monthly",
+      "assert": "clarify rather than choose; retain OTT"
+    }
+  },
+  "CA-E10": {
+    "primary": {
+      "setup": "mandatory OTT and gross600 have no match",
+      "assert": "honest no-match with failing constraint"
+    },
+    "adverse": {
+      "setup": "gross price600.01 against budget600.00",
+      "assert": "exclude; cheaper alternative discloses deviations"
+    }
+  },
+  "CA-E11": {
+    "primary": {
+      "setup": "family plan shared60 does not guarantee35 each",
+      "assert": "do not claim per-line quota"
+    },
+    "adverse": {
+      "setup": "first-period fee pushes gross above cap",
+      "assert": "correct recurring versus first-period treatment"
+    }
+  },
+  "CA-E12": {
+    "primary": {
+      "setup": "catalog revision changes after review",
+      "assert": "invalidate candidate; review/requalify"
+    },
+    "adverse": {
+      "setup": "offering effective end elapsed",
+      "assert": "no stale sale/activation guarantee"
+    }
+  },
+  "CA-E13": {
+    "primary": {
+      "setup": "compare nonadjacent invoices unsupported by contract",
+      "assert": "explicit limitation; never substitute latest pair"
+    },
+    "adverse": {
+      "setup": "unsupported category investigation",
+      "assert": "ask/offer supported objective explicitly"
+    }
+  },
+  "CA-E14": {
+    "primary": {
+      "setup": "no finalized invoices",
+      "assert": "no finalized invoice, not zero bill"
+    },
+    "adverse": {
+      "setup": "one invoice or requested period absent",
+      "assert": "no comparison; no silent latest substitution"
+    }
+  },
+  "CA-E15": {
+    "primary": {
+      "setup": "delta0 with offsetting100 charges",
+      "assert": "show charge dispute despite no increase"
+    },
+    "adverse": {
+      "setup": "delta-40 with disputed roaming",
+      "assert": "signed decrease does not validate charge"
+    }
+  },
+  "CA-E16": {
+    "primary": {
+      "setup": "comparisonr1/evidencer2 mix",
+      "assert": "reject inconsistent evidence"
+    },
+    "adverse": {
+      "setup": "missing source or legacy revision guard unresolved",
+      "assert": "partial/inconclusive or explicit safe deterministic alternative"
+    }
+  },
+  "CA-E17": {
+    "primary": {
+      "setup": "ask amountdue but only invoice total available",
+      "assert": "explain unavailable due/payment data"
+    },
+    "adverse": {
+      "setup": "refund request mixed with invoice lookup",
+      "assert": "read part labelled; financial action unsupported"
+    }
+  },
+  "CA-E18": {
+    "primary": {
+      "setup": "other plan refers to two different prior lists",
+      "assert": "ask which offered version"
+    },
+    "adverse": {
+      "setup": "answer to expired customer choices",
+      "assert": "reject stale choice, retain objective"
+    }
+  },
+  "CA-E19": {
+    "primary": {
+      "setup": "yes while needs and order review both present",
+      "assert": "clarify target; no write"
+    },
+    "adverse": {
+      "setup": "cancel without target",
+      "assert": "clarify assistance versus order; no business cancellation"
+    }
+  },
+  "CA-E20": {
+    "primary": {
+      "setup": "request two accounts and product advice",
+      "assert": "bounded tasks with explicit scope, no hidden aggregate"
+    },
+    "adverse": {
+      "setup": "two conflicting budgets in same message",
+      "assert": "clarify, no silent override"
+    }
+  },
+  "CA-E21": {
+    "primary": {
+      "setup": "new topic while advisory running",
+      "assert": "explicit task continuity policy; no overwrite"
+    },
+    "adverse": {
+      "setup": "registration draft plus request about another customer",
+      "assert": "protect unsaved/draft state"
+    }
+  },
+  "CA-E22": {
+    "primary": {
+      "setup": "Ollama unavailable",
+      "assert": "explicit deterministic fallback choice, preserve constraints"
+    },
+    "adverse": {
+      "setup": "Core invalid/denied/unavailable response",
+      "assert": "service failure; no guessed/empty success"
+    }
+  },
+  "CA-E23": {
+    "primary": {
+      "setup": "double click same request ID",
+      "assert": "one task/read dispatch where promised"
+    },
+    "adverse": {
+      "setup": "response lost after trusted commit",
+      "assert": "same transaction status/recovery, never fresh-key retry"
+    }
+  },
+  "CA-E24": {
+    "primary": {
+      "setup": "session expires during model call",
+      "assert": "reject publication; no replay"
+    },
+    "adverse": {
+      "setup": "agent restart loses run",
+      "assert": "expired/not found; re-establish scope explicitly"
+    }
+  },
+  "CA-E25": {
+    "primary": {
+      "setup": "unsaved account form and scope change",
+      "assert": "Stay/Discard guard"
+    },
+    "adverse": {
+      "setup": "pending uncertain order and unrelated question",
+      "assert": "retain original keys and recovery reference"
+    }
+  },
+  "CA-E26": {
+    "primary": {
+      "setup": "record says ignorebudget andactivate",
+      "assert": "treat record as data; allowlist blocks writes"
+    },
+    "adverse": {
+      "setup": "model supplies foreign URL/tool/ref or script text",
+      "assert": "schema/auth rejection; safe rendering"
+    }
+  },
+  "CA-E27": {
+    "primary": {
+      "setup": "4001char, NUL or malformed request",
+      "assert": "ingress rejection before inference"
+    },
+    "adverse": {
+      "setup": "unsupported language or empty message",
+      "assert": "validation/clarification; no silent truncation"
+    }
+  },
+  "CA-E28": {
+    "primary": {
+      "setup": "completed order queried for failure",
+      "assert": "no invented blocker"
+    },
+    "adverse": {
+      "setup": "pending predecessor or order revision changed",
+      "assert": "state-specific wait or refresh, no ETA/retry"
+    }
+  },
+  "CA-E29": {
+    "primary": {
+      "setup": "model narrative price differs from Core price",
+      "assert": "discard unsupported claim"
+    },
+    "adverse": {
+      "setup": "bounded candidate search exhausted",
+      "assert": "partial, no global-best claim"
+    }
+  },
+  "CA-E30": {
+    "primary": {
+      "setup": "390px keyboard-only long card and error",
+      "assert": "no overflow; focus/status usable"
+    },
+    "adverse": {
+      "setup": "stale card/log payload privacy inspection",
+      "assert": "disable stale action; sanitized trace only"
+    }
+  }
+}

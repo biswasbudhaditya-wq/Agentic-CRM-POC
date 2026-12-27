@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "httpAssertions": 107,
+  "backend": "REAL_DISPOSABLE_CORE_GATEWAY_POSTGRES",
+  "model": "SCRIPTED_EXTRACTION_NOT_LIVE_MODEL_ACCURACY",
+  "cases": [
+    "latest and exact named/ISO/ref invoice",
+    "SQL exact lines/total",
+    "missing invoice/month",
+    "signed discount subtotal/exact line IDs and unavailable tax",
+    "cross-session denial",
+    "no payment inference",
+    "catalog facts",
+    "retained 35GB/basic/600 need",
+    "complete confirmation to actual eligible POST-499",
+    "500 budget correction/no-match",
+    "model offline inline fallback"
+  ]
+}

@@ -143,3 +143,87 @@ Test IDs in index use P3-T prefix. M0 refine expected JSON, fixture identifiers,
 | M13–M14 | T70–76,T79, comparative panel and dashboard reconciliation |
 | M15 | T01–80 applicable full regression, human pilot T78, independent review, accepted exceptions and release decision |
 Seven existing findings: priority gate, comparison revision, standalone DB targeting, session loss workspace lock, Chrome cleanup, default account notice, decoded NUL. Each recorded with disposition and affected checks; no implicit remediation. Any approved fix reruns affected tests. Critical/High findings resolved and required tests pass before milestone acceptance under AGENTS; owner approval required for remediation and Git changes. A deferred failed acceptance gate cannot be renamed a pass. Report test command, expected/actual, run ID, environment, pass/fail/skipped/not run, trace and DB assertions. No source implementation or test execution claimed here.
+
+## Contextual assistance acceptance specifications — 17 December 2026
+
+CA-R01–CA-R08 trace to 16 direct and 30 grouped edge-case IDs in [the task plan](P3_CONTEXTUAL_ASSISTANCE_IMPLEMENTATION_PLAN.md). [The manifest](../../integration-tests/contextual-assistance/acceptance.json), [concrete setup/assertion details](../../integration-tests/contextual-assistance/acceptance-details.json) and [fictional fixtures](../../integration-tests/contextual-assistance/fixtures.json) expand these into 76 initial specifications. They are NOT_RUN_FUTURE_INTEGRATION, not passing runtime tests. The isolated routing/protocol unit tests and static browser design checks are separate Task 1–2 evidence. Domain writes later require independently verified disposable bindings; no live database is used here.
+
+### Contextual assistance foundation verification — tasks 3–5
+
+[Verification](P3_CONTEXTUAL_ASSISTANCE_TASKS_3_5_VERIFICATION.md) records 26 controller/4 HTTP tests, 99 existing agent tests, 62 saved gateway assertions and real disposable browser checks. E01–E08/E19/E21–E27 have foundation coverage only; invoice/order ownership, actual needs matching, linked-domain results and full task12 adversarial acceptance remain future work. The 76 frozen specifications are not collectively marked passed. New runner mode `--poc3-contextual` independently verifies its disposable Core binding and checks unchanged customer/address/account/draft/transaction counts.
+
+### Contextual task 6 execution evidence
+
+CA-D01–D03 now have real disposable customer/read/draft/confirmation coverage in [task 6 verification](P3_CONTEXTUAL_ASSISTANCE_TASK_6_VERIFICATION.md). `--poc3-contextual-customers` runs the production gateway/UI with scripted explicit extraction, actual Core duplicate/transaction logic and original-key lost-response recovery, then fresh PoC1 read/draft/confirmation regression databases. 148 agent/HTTP tests pass. This does not pass all 76 domain specifications or establish live Gemma accuracy; remaining domain/adversarial/human gates stay explicit.
+
+
+## Contextual assistance tasks 7–8 — 17 December 2026
+
+CA-D04–D10 and task-specific E05/E06/E07/E09–E12/E14/E16/E17/E19/E21–E24/E26/E29/E30 boundaries have executed targeted evidence in the tasks 7–8 report. 40 new units plus actual disposable SQL/API/browser tests verify exact/missing/changed invoice data, negative lines, no payment inference, needs review, budget/no-match/corrections and fallback. This is not a claim that all E groups, live model quality or human trials passed.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_7_8_VERIFICATION.md) · [CA-CONTRACT-4](contextual-assistance-v4.openapi.json).
+
+
+## Contextual assistance tasks 9–10 — 17 December 2026
+
+CA-D11–D15 have targeted task 9/10 unit and real disposable gateway/browser evidence. New checks cover wrong/incorrect/ambiguous complaints, latest/unsupported pair, offsetting/no-increase/decrease, hypothetical arithmetic, scope/correction/cancellation/budget guards, order ambiguity/pagination/revisions, recorded HELD causes, completed/pending orders, AI registry/fallback and unchanged business rows. 235 agent tests include 47 new cases. This does not qualify historical AI/revision failures or claim exhaustive E-group/human/live-model verification.
+
+[Verification and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_9_10_VERIFICATION.md) · [CA-CONTRACT-5](contextual-assistance-v5.openapi.json).
+
+
+## Contextual assistance tasks 11–14 — 17 December 2026
+
+Task 11–14 evidence includes 264 agent/HTTP tests, 20 frozen parser/replay tests, the 13-case enabled functional panel plus disabled/legacy case, seven disposable regression modes and observer reporter/mechanics validation. The 76 original specifications have group-level executed references; exact preview variants retain reviewer-pending status. The new ten-case live-model six-field subset failed (8/10, 48/60); all started failures were retained. Human trials and independent review have not been run.
+
+[Verification/handoff and limits](P3_CONTEXTUAL_ASSISTANCE_TASKS_11_14_VERIFICATION.md) · [Trial/review protocol](P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md) · [CA-CONTRACT-6](contextual-assistance-v6.openapi.json).
+
+
+## Customer workspace tasks 4–6 / SUB-ENTRY-01/02 verification — 17 December 2026
+
+The authorized entry/journey implementation extends CWS-04–08/11 and preserves CWS-01–03/09–10/12–14 from [the approved design](P3_CUSTOMER_WORKSPACE_DESIGN.md#10-implementation-work-packages-and-acceptance). The executable `--poc3-subscription-journey` mode verifies both entries, recurring/first-period qualification, explicit quote-only save and reviewed trusted confirmation, duplicate-click/lost-response recovery across tabs/reload, foreign-session refusal, stale/fresh contextual candidate, existing Advisor fallback, actual successful/held fulfilment and inventory refresh/read failure separation. New checks create exactly two completed subscriptions and one held order only in a verified disposable database. [Full verification and handoff](P3_CUSTOMER_WORKSPACE_TASKS_4_6_VERIFICATION.md) records regression commands, observed assertions, source hashes, cleanup and pending human/platform gates. Existing P3 test IDs and earlier failed model/legacy gates are preserved.
+
+## AIQ-01–08 — quality/reliability correction
+
+| ID | Required behavior / evidence |
+|---|---|
+| AIQ-01 | Exact Hindol/Dev Patel descriptive-tax/affordability requests reach product advice with explicit scope and full needs confirmation; gross499 no match,599 fixture recommendation588.82; no quote/order write. |
+| AIQ-02 | Spaced types/lowercase names parse; actual pay/refund/activate/submit remains unsupported. Frozen30-case routing/scope and16-case explicit-reference panels; stateful references use existing release/ownership regression. |
+| AIQ-03 | Raw cold failures retained; matched8192-context readiness separate; managed cold reports MODEL_LOADING before user inference; warm eight-second calls measured independently. No inference retry. |
+| AIQ-04 | Original10/six-field extraction panel rerun; inspected20/six-case panels separate from eight newly authored unexecuted cases. Invalid/group/missing/contradictory facts retain manual confirmation. |
+| AIQ-05 | V011 upgrade preserves all seven populated source tables; reader/app privileges verified. Same-ID/ABA/evidence-only changes invalidate old tokens; fresh token works. |
+| AIQ-06 | Uncommitted concurrent correction permits consistent old read; after commit old token409. All seven trigger tables advance revisions; rollback leaves version/data unchanged. Final engine mismatch/failure publishes no mixed findings. |
+| AIQ-07 | First supported positive contributor is selected deterministically by amount; remaining model choices bounded. Raw rank-assisted model priority and real hybrid priority scored separately, zero-model cases identified. |
+| AIQ-08 | Newly frozen150-trial hybrid-versus-rules billing batch; scoped readers only, all failures/model counts retained, unchanged business/audit/revision snapshots, disposable cleanup; affected contextual/commercial/inventory/legacy regressions. |
+
+See [verification and remaining gates](P3_AI_QUALITY_VERIFICATION.md). No automatic formal release or independent-review acceptance follows these author checks.
+
+## CA-SEARCH-01 — customer lookup clarification
+
+`CA-NAV-01` / SNAG-003: verified contextual customer card opens the exact Customer 360 Overview, retaining selected non-default account and conversation. Check no-account entry, pagination, stale/foreign cards, cross-tab changes during reads, unavailable/canceled reads, Stay/Discard, keyboard access and pending-confirmation guards. [Author results and outstanding browser checks](P3_CUSTOMER_360_LINK_VERIFICATION.md).
+
+Customer lookup regression `CA-SEARCH-01` (19 December 2026): verify fresh bare name/reference and full search command, complete-command clarification, no-match refinement, retained product needs, explicit choice, conflicting references and unrecognized prose. Exercise both run creation and HTTP `/turns`. See [correction report and test commands](P3_CUSTOMER_SEARCH_CORRECTION.md). These checks do not imply model-quality or voice-accuracy acceptance.
+
+## CA-REG-READY-01 — registration model readiness
+
+`CA-REG-READY-01` (20 December 2026): execute the Lionel Messi name-only request with cold/warm model; check loading progress, bounded wait, retained input and incomplete draft. Test explicit preparation retry, original receipt replay, stale/foreign scope/draft, cancellation and readiness-to-chat race. Uncertain saves must not expose preparation retry. Verify precise failure reason and stable processing reference through HTTP polling. [Results and operator retest](P3_REGISTRATION_READINESS_VERIFICATION.md).
+
+`CA-PROD-READY-01` (21 December 2026): use the exact Avisek/45 GB/Basic OTT/monthly budget within 899 rupees request. Check recognized ceiling variants, rejected malformed/ranged/conflicting/non-INR budgets, cold/warm bounded preparation and loading progress, retained unconfirmed needs on initial/follow-up fallback, explicit retry/replay, stale/foreign/advisory/context/cancellation guards and separate structured confirmation before matching. Polling retains the processing reference. Verify the fallback form displays POSTPAID, one line, 45 GB, BASIC and 899.00 recurring, confirmation remains unchecked and retry is visible. Actual-model probes use synthetic in-memory CRM reads and never match or write. [Results and owner retest](P3_PRODUCT_READINESS_VERIFICATION.md).
+
+## VOI-T01–10 — local dictation
+
+| ID | Check |
+|---|---|
+| VOI-T01 | No microphone on load; explicit gesture/permission; denial/missing device/unsupported browser preserves typing. |
+| VOI-T02 | Actual AudioWorklet/resampling/canonical WAV;30-second auto-stop, Stop and media-track cleanup. |
+| VOI-T03 | Late permission grant after cancel stops all tracks; cancellation during upload/ASR kills only owned work. |
+| VOI-T04 | Transcript is separate/editable; explicit append/replace; combined4000limit retains both texts on overflow. |
+| VOI-T05 | Insertion alone sends nothing; only explicit Ask dispatches; spoken confirmation cannot confirm trusted actions. |
+| VOI-T06 | Session/origin/composer/version/UUID/schema/size/duration/silence controls reject invalid requests before inference. |
+| VOI-T07 | Scope/expiry/disconnect/deadline invalidates pending recognition; fresh workspace read rejects cross-tab changes before insertion. |
+| VOI-T08 | One active recognizer; immediate busy/replay rejection; foreign cancellation denied; private files/children cleaned; no transcript/audio logging. |
+| VOI-T09 | Disabled/unconfigured local voice preserves all affected keyboard/customer/commercial/billing/order/subscription behavior. |
+| VOI-T10 | Frozen synthetic base/small CPU/Metal panel, actual ASR HTTP smoke independent of Core/Gemma; failed accuracy and pending real-speaker/CSR trials retained. |
+
+[Commands and actual results](../voice/VOICE_INPUT_VERIFICATION.md); [manual/observed trial pack](../voice/VOICE_MANUAL_REVIEW.md). No human observations are inferred from synthetic clips or browser fake microphones.
+
+`CA-CATALOG-LOOKUP-01` (23 December 2026): test the owner's two Family 899 phrasings and original Family 1199 member-plan wording fresh and after objective/customer clarification. Verify customer/account/model independence, exact latest active wording and initial/history retention, canonical and published-name matching, related family components/shared allowance/net pricing, two-product comparison, unknown/ambiguous products, stable paginated revision/date, duplicate/repeated cursor rejection, bounded incomplete search, dependency failure and stale scope. Check unchanged session draft/advisory/quote and continued personal/alternative-plan/write boundaries. Owned HTTP follow-up, origin/session checks, replay and stale versions remain enforced. [SNAG-007 fix and evidence](P3_CATALOG_LOOKUP_VERIFICATION.md).

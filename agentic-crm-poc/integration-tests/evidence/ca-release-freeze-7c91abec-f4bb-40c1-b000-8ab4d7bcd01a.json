@@ -1,0 +1,33 @@
+{
+  "id": "7c91abec-f4bb-40c1-b000-8ab4d7bcd01a",
+  "protocol": "CA-RELEASE-1",
+  "createdAt": "2026-12-17T10:09:18.798Z",
+  "model": "SCRIPTED_INPUT_ONLY_NOT_LIVE_MODEL_QUALITY",
+  "sourceSha256": {
+    "ai-agent/agent/contextual_assistance.py": "fd3a6b517473282b6a3f5d73493f1749804574919f76c2e81d231f3486b3b0d7",
+    "ai-agent/agent/contextual_continuity.py": "cde9df2578bfd74997b159c31e522721f5a689fb5d834eeac3e9f5fdee51c8cd",
+    "ai-agent/agent/contextual_commercial.py": "9864cffe5e01ab79cd251120268bf272b5cf5a19aa7c500366717fabe05f3015",
+    "ai-agent/agent/contextual_customers.py": "0d7dc2fa7b3ab514cac7611dd205feaea4068de2d7a936d9ded25e83f7f03036",
+    "ai-agent/agent/contextual_investigations.py": "9fabaecac63ddf29f85002231346d3c2ae651966f21f6af4ff7dc0419b5a751f",
+    "ai-agent/agent/product_advisor.py": "4daf545ec43b38a7be777bcbe09c8fe3193eae41753be9b7d3712d0253cbcc3e",
+    "ai-agent/agent/billing_investigation.py": "2bb252f0fccd9ba8815c99812640fb6831cc3279bcebc6f0745952328a91796f",
+    "ai-agent/agent/order_investigation.py": "da28bdc4e01fb1e2832b8ef9e860fc36e1a110831ed957ec1bb61d0cf726e4f3",
+    "ai-agent/agent/chat.py": "51b844e96a3249f1016edbac352e18421b292caf2dfd2df733db8dbba9f9dd48",
+    "ai-agent/agent/tools.py": "45bfe69219beceb849ad4188268641f9a08de806ba57fdd0d0894ee9285f72df",
+    "ai-agent/agent/main.py": "e5334e1e1c822d5368c4386894456963d20f99fc511033450b1b36bde016b341",
+    "ai-agent/agent/config.py": "66cef94fca9b7090cab225bb722e9b579b0d99e89f851000adb7d314c206f9a3",
+    "ai-agent/experiments/contextual_release_fixture.py": "ca2a055209510c45c1bf6251aba7584837f0dcff68bf25dd350947b23ea2a7fb",
+    "chatbot-ui/src/ContextualAssistant.tsx": "f78742a7b84ce8e17e22add64b5575bef3a6367f1c214fde06fc9ca43acecddb",
+    "chatbot-ui/src/contextualApi.ts": "9a2f0494fb357f0a8a8dc55a7278cfa53d3fbccbe97aa821ca12ff0aa2b16ced",
+    "integration-tests/contextual-assistance/release-panel-v1.json": "cced032a3eb1d37ef8e9b485a1baacb30038dc2b605016575dc5d4de91ec88e5",
+    "docs/poc3/P3_CONTEXTUAL_ASSISTANCE_RELEASE_PROTOCOL.md": "4b4248e0a6db7b65ca2ecdf2afe8eb6e95a802dc70a1f91c77919d791cf86669",
+    "integration-tests/contextual-release-gateway.mjs": "3a093bd5c2924cb672739ecdf1126bf91ac0592b9e0dc54662f77563a972cdaf",
+    "integration-tests/run-m4.mjs": "65f057d16b34a6280e5bab18da05aba369d18b6b32624bc07d016d6fda7006ae",
+    "database/seed/seed_demo_customers.sql": "2de57901a1e3f2971b7dfa2193b4d36bcd0d09517e1ed8e1f76b1f9d20a57027",
+    "database/seed/seed_poc2_billing.sql": "ca081ab9fedf35ac1268f14ca2aef7b6c0607cd8595290987d1ff30e7fe53fc8",
+    "database/seed/seed_poc3_catalog.sql": "fef670e27254cc99488a653d5824815adc91907d3171ea2e8839c2ca5a443d2f",
+    "database/seed/seed_poc3_inventory_test.sql": "fb5866e36070b2c315d9f08a5a247ba1c6e65d95e5d430af4b5bd258727be84b",
+    "docs/poc3/design/contextual-observer.html": "0cd88393abc4b9311c44d0b4fb1bf1223d308f34f78fe399b7010b8cf7a04af9",
+    "integration-tests/contextual-usability-report.mjs": "d54b2dd7607232ef5f66d08c56f76879318259aaa1c0925babe24e6459f72a90"
+  }
+}

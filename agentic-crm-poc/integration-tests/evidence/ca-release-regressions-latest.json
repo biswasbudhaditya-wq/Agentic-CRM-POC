@@ -1,0 +1,70 @@
+{
+  "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+  "status": "PASS",
+  "suites": [
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc3-contextual-release",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:29:50.689Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 12814,
+      "completedAt": "2026-12-17T04:30:03.509Z"
+    },
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc3-contextual-customers",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:30:03.509Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 9789,
+      "completedAt": "2026-12-17T04:30:13.298Z"
+    },
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc3-contextual-commercial",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:30:13.299Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 8530,
+      "completedAt": "2026-12-17T04:30:21.829Z"
+    },
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc3-contextual-investigations",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:30:21.830Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 20401,
+      "completedAt": "2026-12-17T04:30:42.231Z"
+    },
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc3-m12-invoices",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:30:42.232Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 4184,
+      "completedAt": "2026-12-17T04:30:46.416Z"
+    },
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc2-m2",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:30:46.416Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 2904,
+      "completedAt": "2026-12-17T04:30:49.321Z"
+    },
+    {
+      "attemptId": "74e2e577-b5a5-49bc-ab4e-00a1db1505eb",
+      "mode": "--poc2-m3",
+      "status": "PASS",
+      "startedAt": "2026-12-17T04:30:49.321Z",
+      "exitCode": 0,
+      "automatedSuiteMs": 6114,
+      "completedAt": "2026-12-17T04:30:55.435Z"
+    }
+  ],
+  "humanHandlingTime": "NOT_MEASURED"
+}

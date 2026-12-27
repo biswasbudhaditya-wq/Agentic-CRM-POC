@@ -61,7 +61,7 @@ try {
   await send('Network.enable'); await send('Page.enable');
   await send('Page.navigate', { url: origin + '/poc3/orders' });
   await until(`document.querySelector('.p3-preview-note')?.innerText.includes('Demo CSR session active')`, 'demo session');
-  assert.match(await evaluate('document.body.innerText'), /Select a customer and account/);
+  assert.match(await evaluate('document.body.innerText'), /Select the customer for this workspace/);
   const quote = await evaluate(`(async()=>{
     const search=await (await fetch('/api/manual/customers?customerRef=CRM-000001')).json();
     let w=await (await fetch('/api/workspace')).json();
@@ -82,15 +82,18 @@ try {
   })()`);
   assert.match(quote, /^[0-9a-f-]{36}$/);
   await send('Page.navigate', { url: origin + '/poc3/quotes/' + quote });
+  await until(`!!document.querySelector('.cws-order-approval input')`, 'exact quote acknowledgment');
+  assert.equal(await evaluate(`document.querySelector('.p3-order-review button.p3-primary').disabled`),true);
+  await evaluate(`document.querySelector('.cws-order-approval input').click()`);
   await until(`document.querySelector('.p3-order-review button.p3-primary')?.disabled === false`, 'reviewed quote');
   assert.match(await evaluate(`document.querySelector('.p3-order-review').innerText`), /₹588.82/);
   assert.match(await evaluate(`document.querySelector('.p3-order-review').innerText`), /BA-000001/);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m8-order-review-desktop.png');
+  await screenshot('subscription-regression-m8-review-desktop.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await wait(100);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m8-order-review-390px.png');
+  await screenshot('subscription-regression-m8-review-390px.png');
   assert.equal(await evaluate(`{const button=document.querySelector('.p3-order-review button.p3-primary');
     button.focus(); document.activeElement===button}`), true);
   await evaluate(`{const original=window.fetch; window.fetch=async (...args)=>{
@@ -102,18 +105,18 @@ try {
   await until(`document.querySelector('.p3-order-recovery button')?.disabled === false`, 'saved uncertain transaction');
   assert.match(await evaluate(`document.querySelector('.p3-order-recovery').innerText`), /Check original transaction/);
   await evaluate(`document.querySelector('.p3-order-recovery button').click()`);
-  await until(`location.pathname.startsWith('/poc3/orders/')`, 'order route');
+  await until(`location.pathname.includes('/orders/')`, 'order route');
   await until(`document.querySelector('.p3-order-detail')?.innerText.includes('Fulfilment timeline')`, 'order timeline');
   const detailText=await evaluate(`document.querySelector('.p3-order-detail').innerText`);
   assert.match(detailText, /ACKNOWLEDGED/);
   assert.match(detailText, /PENDING/);
   assert.match(detailText, /No product or service is active/);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m8-order-status-390px.png');
+  await screenshot('subscription-regression-m8-status-390px.png');
   await send('Emulation.clearDeviceMetricsOverride');
   await send('Page.navigate', { url: origin + '/poc3/orders' });
   await until(`document.querySelector('.p3-order-list')?.innerText.includes('ORD-')`, 'order list');
-  await screenshot('poc3-m8-order-list-desktop.png');
+  await screenshot('subscription-regression-m8-list-desktop.png');
   const expiringQuote = await evaluate(`(async()=>{
     const w=await (await fetch('/api/workspace')).json();
     const needs={version:2,connectionType:'POSTPAID',budget:{amount:'600.00',basis:'RECURRING',hard:true},

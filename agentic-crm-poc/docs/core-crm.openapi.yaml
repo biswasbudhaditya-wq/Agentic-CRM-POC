@@ -31,6 +31,8 @@ tags:
     description: Recovery of successful confirmation results.
   - name: Billing
     description: Read-only comparisons and evidence for synthetic INR bills.
+  - name: Evaluations
+    description: Sanitized measured evaluation archive; no inference or business writes.
 security:
   - ToolBearer: []
 paths:
@@ -1009,6 +1011,33 @@ paths:
         '422': { $ref: '#/components/responses/BillingComparisonUnavailable' }
         '500': { $ref: '#/components/responses/BillingInternalError' }
         '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  /api/billing/customers/{customerId}/accounts/{accountId}/comparison-snapshot:
+    get:
+      tags: [Billing]
+      operationId: readRevisionBoundBillingComparison
+      summary: Read a comparison and its monotonic billing evidence revision
+      security: [{ BillingReadBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+        - $ref: '#/components/parameters/InvestigationStepId'
+        - $ref: '#/components/parameters/CustomerId'
+        - $ref: '#/components/parameters/AccountId'
+      responses:
+        '200':
+          description: Scoped read succeeded.
+          headers:
+            X-Correlation-Id: { $ref: '#/components/headers/CorrelationId' }
+            X-Investigation-Step-Id: { $ref: '#/components/headers/CorrelationId' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BillingComparisonSnapshot' }
+        '400': { $ref: '#/components/responses/BillingInvalidRequest' }
+        '401': { $ref: '#/components/responses/BillingUnauthorized' }
+        '404': { $ref: '#/components/responses/BillingScopeNotFound' }
+        '422': { $ref: '#/components/responses/BillingComparisonUnavailable' }
+        '500': { $ref: '#/components/responses/BillingInternalError' }
+        '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
   /api/billing/customers/{customerId}/accounts/{accountId}/invoices/{currentInvoiceId}/changes/{componentId}/usage:
     get:
       tags: [Billing]
@@ -1023,6 +1052,7 @@ paths:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/BillingInvoiceId'
         - $ref: '#/components/parameters/BillingComponentId'
+        - $ref: '#/components/parameters/BillingRevision'
       responses:
         '200':
           description: Scoped read succeeded.
@@ -1036,6 +1066,8 @@ paths:
         '401': { $ref: '#/components/responses/BillingUnauthorized' }
         '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
         '409': { $ref: '#/components/responses/BillingChanged' }
+        '409':
+          description: Billing evidence changed; start a fresh comparison (BILLING_COMPARISON_CHANGED).
         '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
         '500': { $ref: '#/components/responses/BillingInternalError' }
         '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
@@ -1053,6 +1085,7 @@ paths:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/BillingInvoiceId'
         - $ref: '#/components/parameters/BillingComponentId'
+        - $ref: '#/components/parameters/BillingRevision'
       responses:
         '200':
           description: Scoped read succeeded.
@@ -1066,6 +1099,8 @@ paths:
         '401': { $ref: '#/components/responses/BillingUnauthorized' }
         '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
         '409': { $ref: '#/components/responses/BillingChanged' }
+        '409':
+          description: Billing evidence changed; start a fresh comparison (BILLING_COMPARISON_CHANGED).
         '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
         '500': { $ref: '#/components/responses/BillingInternalError' }
         '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
@@ -1083,6 +1118,7 @@ paths:
         - $ref: '#/components/parameters/AccountId'
         - $ref: '#/components/parameters/BillingInvoiceId'
         - $ref: '#/components/parameters/BillingComponentId'
+        - $ref: '#/components/parameters/BillingRevision'
       responses:
         '200':
           description: Scoped read succeeded.
@@ -1096,6 +1132,8 @@ paths:
         '401': { $ref: '#/components/responses/BillingUnauthorized' }
         '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
         '409': { $ref: '#/components/responses/BillingChanged' }
+        '409':
+          description: Billing evidence changed; start a fresh comparison (BILLING_COMPARISON_CHANGED).
         '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
         '500': { $ref: '#/components/responses/BillingInternalError' }
         '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
@@ -1114,6 +1152,7 @@ paths:
         - $ref: '#/components/parameters/BillingInvoiceId'
         - $ref: '#/components/parameters/BillingComponentId'
         - $ref: '#/components/parameters/BillingOrderId'
+        - $ref: '#/components/parameters/BillingRevision'
       responses:
         '200':
           description: Scoped read succeeded.
@@ -1127,9 +1166,238 @@ paths:
         '401': { $ref: '#/components/responses/BillingUnauthorized' }
         '404': { $ref: '#/components/responses/BillingEvidenceNotFound' }
         '409': { $ref: '#/components/responses/BillingChanged' }
+        '409':
+          description: Billing evidence changed; start a fresh comparison (BILLING_COMPARISON_CHANGED).
         '422': { $ref: '#/components/responses/BillingFollowUpUnavailable' }
         '500': { $ref: '#/components/responses/BillingInternalError' }
         '503': { $ref: '#/components/responses/BillingDatabaseUnavailable' }
+  "/api/evaluations":
+    "get":
+      "tags":
+        - "Evaluations"
+      "operationId": "listEvaluationBatches"
+      "summary": "List imported evaluation batches"
+      "description": "Read-only, ordinary service credential plus CSR session. No model tool, business writes or inference. Duplicate/unsupported filters fail. UTC date filters exclude records without timestamps. Export ignores page offset/limit and rejects more than 500 matching rows. Gateway adds session-cookie authorization and CSV serialization; it does not expose imports."
+      "parameters":
+        - {"$ref": "#/components/parameters/CsrSession"}
+        - {"$ref": "#/components/parameters/CorrelationId"}
+        - {"$ref": "#/components/parameters/EvaluationListLimit"}
+        - {"$ref": "#/components/parameters/EvaluationOffset"}
+      "responses":
+        "200":
+          "description": "Verified archive response; Cache-Control no-store."
+          "headers":
+            "X-Correlation-Id":
+              "$ref": "#/components/headers/CorrelationId"
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "const": "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/EvaluationBatchPage"
+        "400":
+          "$ref": "#/components/responses/InvalidRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/EvaluationNotFound"
+        "503":
+          "$ref": "#/components/responses/EvaluationUnavailable"
+  "/api/evaluations/{id}":
+    "get":
+      "tags":
+        - "Evaluations"
+      "operationId": "getEvaluationSummary"
+      "summary": "Read filtered measured evaluation summary"
+      "description": "Read-only, ordinary service credential plus CSR session. No model tool, business writes or inference. Duplicate/unsupported filters fail. UTC date filters exclude records without timestamps. Export ignores page offset/limit and rejects more than 500 matching rows. Gateway adds session-cookie authorization and CSV serialization; it does not expose imports."
+      "parameters":
+        - {"$ref": "#/components/parameters/CsrSession"}
+        - {"$ref": "#/components/parameters/CorrelationId"}
+        - {"$ref": "#/components/parameters/EvaluationBatchId"}
+        - {"$ref": "#/components/parameters/EvaluationReportingVersion"}
+        - {"$ref": "#/components/parameters/EvaluationWorkflow"}
+        - {"$ref": "#/components/parameters/EvaluationAssignedMode"}
+        - {"$ref": "#/components/parameters/EvaluationActualMode"}
+        - {"$ref": "#/components/parameters/EvaluationScenario"}
+        - {"$ref": "#/components/parameters/EvaluationOutcome"}
+        - {"$ref": "#/components/parameters/EvaluationModelDigest"}
+        - {"$ref": "#/components/parameters/EvaluationCatalogRevision"}
+        - {"$ref": "#/components/parameters/EvaluationFrom"}
+        - {"$ref": "#/components/parameters/EvaluationTo"}
+        - {"$ref": "#/components/parameters/EvaluationLimit"}
+        - {"$ref": "#/components/parameters/EvaluationOffset"}
+      "responses":
+        "200":
+          "description": "Verified archive response; Cache-Control no-store."
+          "headers":
+            "X-Correlation-Id":
+              "$ref": "#/components/headers/CorrelationId"
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "const": "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/EvaluationSummary"
+        "400":
+          "$ref": "#/components/responses/InvalidRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/EvaluationNotFound"
+        "503":
+          "$ref": "#/components/responses/EvaluationUnavailable"
+  "/api/evaluations/{id}/trials":
+    "get":
+      "tags":
+        - "Evaluations"
+      "operationId": "listEvaluationTrials"
+      "summary": "Read paginated sanitized trial outcomes"
+      "description": "Read-only, ordinary service credential plus CSR session. No model tool, business writes or inference. Duplicate/unsupported filters fail. UTC date filters exclude records without timestamps. Export ignores page offset/limit and rejects more than 500 matching rows. Gateway adds session-cookie authorization and CSV serialization; it does not expose imports."
+      "parameters":
+        - {"$ref": "#/components/parameters/CsrSession"}
+        - {"$ref": "#/components/parameters/CorrelationId"}
+        - {"$ref": "#/components/parameters/EvaluationBatchId"}
+        - {"$ref": "#/components/parameters/EvaluationReportingVersion"}
+        - {"$ref": "#/components/parameters/EvaluationWorkflow"}
+        - {"$ref": "#/components/parameters/EvaluationAssignedMode"}
+        - {"$ref": "#/components/parameters/EvaluationActualMode"}
+        - {"$ref": "#/components/parameters/EvaluationScenario"}
+        - {"$ref": "#/components/parameters/EvaluationOutcome"}
+        - {"$ref": "#/components/parameters/EvaluationModelDigest"}
+        - {"$ref": "#/components/parameters/EvaluationCatalogRevision"}
+        - {"$ref": "#/components/parameters/EvaluationFrom"}
+        - {"$ref": "#/components/parameters/EvaluationTo"}
+        - {"$ref": "#/components/parameters/EvaluationLimit"}
+        - {"$ref": "#/components/parameters/EvaluationOffset"}
+      "responses":
+        "200":
+          "description": "Verified archive response; Cache-Control no-store."
+          "headers":
+            "X-Correlation-Id":
+              "$ref": "#/components/headers/CorrelationId"
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "const": "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/EvaluationTrialPage"
+        "400":
+          "$ref": "#/components/responses/InvalidRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/EvaluationNotFound"
+        "503":
+          "$ref": "#/components/responses/EvaluationUnavailable"
+  "/api/evaluations/{id}/trials/{run}":
+    "get":
+      "tags":
+        - "Evaluations"
+      "operationId": "getEvaluationTrial"
+      "summary": "Read one sanitized trace in the filtered batch"
+      "description": "Read-only, ordinary service credential plus CSR session. No model tool, business writes or inference. Duplicate/unsupported filters fail. UTC date filters exclude records without timestamps. Export ignores page offset/limit and rejects more than 500 matching rows. Gateway adds session-cookie authorization and CSV serialization; it does not expose imports."
+      "parameters":
+        - {"$ref": "#/components/parameters/CsrSession"}
+        - {"$ref": "#/components/parameters/CorrelationId"}
+        - {"$ref": "#/components/parameters/EvaluationBatchId"}
+        - {"$ref": "#/components/parameters/EvaluationRunId"}
+        - {"$ref": "#/components/parameters/EvaluationReportingVersion"}
+        - {"$ref": "#/components/parameters/EvaluationWorkflow"}
+        - {"$ref": "#/components/parameters/EvaluationAssignedMode"}
+        - {"$ref": "#/components/parameters/EvaluationActualMode"}
+        - {"$ref": "#/components/parameters/EvaluationScenario"}
+        - {"$ref": "#/components/parameters/EvaluationOutcome"}
+        - {"$ref": "#/components/parameters/EvaluationModelDigest"}
+        - {"$ref": "#/components/parameters/EvaluationCatalogRevision"}
+        - {"$ref": "#/components/parameters/EvaluationFrom"}
+        - {"$ref": "#/components/parameters/EvaluationTo"}
+        - {"$ref": "#/components/parameters/EvaluationLimit"}
+        - {"$ref": "#/components/parameters/EvaluationOffset"}
+      "responses":
+        "200":
+          "description": "Verified archive response; Cache-Control no-store."
+          "headers":
+            "X-Correlation-Id":
+              "$ref": "#/components/headers/CorrelationId"
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "const": "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/EvaluationTrial"
+        "400":
+          "$ref": "#/components/responses/InvalidRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/EvaluationNotFound"
+        "503":
+          "$ref": "#/components/responses/EvaluationUnavailable"
+  "/api/evaluations/{id}/export":
+    "get":
+      "tags":
+        - "Evaluations"
+      "operationId": "exportEvaluation"
+      "summary": "Export all filtered rows and aggregates as JSON"
+      "description": "Read-only, ordinary service credential plus CSR session. No model tool, business writes or inference. Duplicate/unsupported filters fail. UTC date filters exclude records without timestamps. Export ignores page offset/limit and rejects more than 500 matching rows. Gateway adds session-cookie authorization and CSV serialization; it does not expose imports."
+      "parameters":
+        - {"$ref": "#/components/parameters/CsrSession"}
+        - {"$ref": "#/components/parameters/CorrelationId"}
+        - {"$ref": "#/components/parameters/EvaluationBatchId"}
+        - {"$ref": "#/components/parameters/EvaluationReportingVersion"}
+        - {"$ref": "#/components/parameters/EvaluationWorkflow"}
+        - {"$ref": "#/components/parameters/EvaluationAssignedMode"}
+        - {"$ref": "#/components/parameters/EvaluationActualMode"}
+        - {"$ref": "#/components/parameters/EvaluationScenario"}
+        - {"$ref": "#/components/parameters/EvaluationOutcome"}
+        - {"$ref": "#/components/parameters/EvaluationModelDigest"}
+        - {"$ref": "#/components/parameters/EvaluationCatalogRevision"}
+        - {"$ref": "#/components/parameters/EvaluationFrom"}
+        - {"$ref": "#/components/parameters/EvaluationTo"}
+        - {"$ref": "#/components/parameters/EvaluationLimit"}
+        - {"$ref": "#/components/parameters/EvaluationOffset"}
+      "responses":
+        "200":
+          "description": "Verified archive response; Cache-Control no-store."
+          "headers":
+            "X-Correlation-Id":
+              "$ref": "#/components/headers/CorrelationId"
+            "Cache-Control":
+              "schema":
+                "type": "string"
+                "const": "no-store"
+          "content":
+            "application/json":
+              "schema":
+                "$ref": "#/components/schemas/EvaluationExport"
+        "400":
+          "$ref": "#/components/responses/InvalidRequest"
+        "401":
+          "$ref": "#/components/responses/Unauthorized"
+        "403":
+          "$ref": "#/components/responses/Forbidden"
+        "404":
+          "$ref": "#/components/responses/EvaluationNotFound"
+        "503":
+          "$ref": "#/components/responses/EvaluationUnavailable"
+        "422":
+          "$ref": "#/components/responses/EvaluationExportLimit"
 components:
   securitySchemes:
     BillingReadBearer:
@@ -1145,6 +1413,126 @@ components:
       scheme: bearer
       description: Use the separate CRM_TRUSTED_ACTION_TOKEN.
   parameters:
+    BillingRevision:
+      name: X-Billing-Revision
+      in: header
+      required: false
+      description: Revision from comparison-snapshot; mismatch returns 409. Updated callers bind every follow-up. Omission retains the historical unbound API contract.
+      schema: { type: string, pattern: '^(0|[1-9][0-9]{0,18})$' }
+    "EvaluationBatchId":
+      "name": "id"
+      "in": "path"
+      "required": true
+      "schema":
+        "type": "string"
+        "format": "uuid"
+    "EvaluationRunId":
+      "name": "run"
+      "in": "path"
+      "required": true
+      "schema":
+        "type": "string"
+        "format": "uuid"
+    "EvaluationReportingVersion":
+      "name": "reportingVersion"
+      "in": "query"
+      "schema":
+        "type": "integer"
+        "default": 4
+        "minimum": 4
+        "maximum": 100
+    "EvaluationWorkflow":
+      "name": "workflow"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "enum":
+          - "ADVISORY"
+          - "BILLING"
+          - "ORDER"
+    "EvaluationAssignedMode":
+      "name": "assignedMode"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "enum":
+          - "DETERMINISTIC"
+          - "AGENTIC"
+    "EvaluationActualMode":
+      "name": "actualMode"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "enum":
+          - "DETERMINISTIC"
+          - "AI_ASSISTED"
+          - "MANUAL_FALLBACK"
+          - "DETERMINISTIC_FALLBACK"
+          - "UNKNOWN"
+    "EvaluationScenario":
+      "name": "scenario"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "pattern": "^(ADV|BIL|ORD)-[0-9]{2}$"
+    "EvaluationOutcome":
+      "name": "outcome"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "enum":
+          - "CORRECT"
+          - "INCORRECT"
+          - "ERROR"
+          - "TIMEOUT"
+    "EvaluationModelDigest":
+      "name": "modelDigest"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "pattern": "^([a-f0-9]{64}|UNKNOWN)$"
+    "EvaluationCatalogRevision":
+      "name": "catalogRevision"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "pattern": "^[A-Za-z0-9_-]{1,64}$"
+    "EvaluationFrom":
+      "name": "from"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "format": "date"
+    "EvaluationTo":
+      "name": "to"
+      "in": "query"
+      "schema":
+        "type": "string"
+        "format": "date"
+    "EvaluationLimit":
+      "name": "limit"
+      "in": "query"
+      "schema":
+        "type": "integer"
+        "default": 25
+        "minimum": 1
+        "maximum": 100
+    "EvaluationOffset":
+      "name": "offset"
+      "in": "query"
+      "schema":
+        "type": "integer"
+        "default": 0
+        "minimum": 0
+        "maximum": 10000
+    "EvaluationListLimit":
+      "name": "limit"
+      "in": "query"
+      "schema":
+        "type": "integer"
+        "default": 20
+        "minimum": 1
+        "maximum": 50
     InvestigationStepId:
       name: X-Investigation-Step-Id
       in: header
@@ -1213,6 +1601,45 @@ components:
       required: true
       schema: { type: string, format: uuid }
   responses:
+    "EvaluationNotFound":
+      "description": "EVALUATION_NOT_FOUND: batch/version or trial is absent from the filtered scope."
+      "headers":
+        "X-Correlation-Id":
+          "$ref": "#/components/headers/CorrelationId"
+        "Cache-Control":
+          "schema":
+            "type": "string"
+            "const": "no-store"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/ApiError"
+    "EvaluationUnavailable":
+      "description": "EVALUATION_UNAVAILABLE: restricted read connection/schema/privileges or archive reads unavailable."
+      "headers":
+        "X-Correlation-Id":
+          "$ref": "#/components/headers/CorrelationId"
+        "Cache-Control":
+          "schema":
+            "type": "string"
+            "const": "no-store"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/ApiError"
+    "EvaluationExportLimit":
+      "description": "EVALUATION_EXPORT_LIMIT: narrow filters to at most 500 rows; export is never silently truncated."
+      "headers":
+        "X-Correlation-Id":
+          "$ref": "#/components/headers/CorrelationId"
+        "Cache-Control":
+          "schema":
+            "type": "string"
+            "const": "no-store"
+      "content":
+        "application/json":
+          "schema":
+            "$ref": "#/components/schemas/ApiError"
     BillingInvalidRequest:
       description: Malformed input or invalid search criteria. Code INVALID_REQUEST.
       headers:
@@ -1357,6 +1784,489 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/ApiError' }
   schemas:
+    "EvaluationBatch":
+      "type": "object"
+      "required":
+        - "batchId"
+        - "reportingVersion"
+        - "evaluationVersion"
+        - "status"
+        - "datasetClassification"
+        - "isHoldout"
+        - "executionMode"
+        - "panelScope"
+        - "measurementKind"
+        - "manifestVersion"
+        - "fixtureVersion"
+        - "manifestHash"
+        - "sourceArtifactHash"
+        - "sourceRevision"
+        - "sourceFreezeHash"
+        - "modelDigest"
+        - "modelName"
+        - "catalogRevision"
+        - "expectedTrials"
+        - "startedTrials"
+        - "recordedTerminalTrials"
+        - "firstTrialAt"
+        - "lastTrialAt"
+        - "importedAt"
+        - "historicalScorerVersion"
+        - "deferredGates"
+        - "limitations"
+        - "importIssue"
+      "properties":
+        "batchId":
+          "type": "string"
+          "format": "uuid"
+        "reportingVersion":
+          "type": "integer"
+          "const": 4
+        "evaluationVersion":
+          "type": "string"
+        "status":
+          "type": "string"
+          "enum":
+            - "COMPLETED"
+            - "INCOMPLETE"
+            - "INVALID"
+        "datasetClassification":
+          "type": "string"
+          "const": "DEVELOPMENT_REEVALUATION_NOT_HOLDOUT"
+        "isHoldout":
+          "type": "boolean"
+          "const": false
+        "executionMode":
+          "type": "string"
+        "panelScope":
+          "type": "string"
+          "enum":
+            - "FULL_PANEL"
+            - "TARGETED_SUBSET"
+        "measurementKind":
+          "type": "string"
+        "manifestVersion":
+          "type": "string"
+        "fixtureVersion":
+          "type": "string"
+        "manifestHash":
+          "type": "string"
+        "sourceArtifactHash":
+          "type": "string"
+          "pattern": "^[a-f0-9]{64}$"
+        "sourceRevision":
+          "type":
+            - "string"
+            - "null"
+        "sourceFreezeHash":
+          "type":
+            - "string"
+            - "null"
+        "modelDigest":
+          "type":
+            - "string"
+            - "null"
+        "modelName":
+          "type":
+            - "string"
+            - "null"
+        "catalogRevision":
+          "type":
+            - "string"
+            - "null"
+        "expectedTrials":
+          "type": "integer"
+          "minimum": 0
+        "startedTrials":
+          "type": "integer"
+          "minimum": 0
+        "recordedTerminalTrials":
+          "type": "integer"
+          "minimum": 0
+        "firstTrialAt":
+          "type":
+            - "string"
+            - "null"
+          "format": "date-time"
+        "lastTrialAt":
+          "type":
+            - "string"
+            - "null"
+          "format": "date-time"
+        "importedAt":
+          "type": "string"
+          "format": "date-time"
+        "historicalScorerVersion":
+          "type": "integer"
+        "deferredGates":
+          "type": "array"
+          "items":
+            "type": "string"
+        "limitations":
+          "type": "array"
+          "items":
+            "type": "string"
+        "importIssue":
+          "type":
+            - "string"
+            - "null"
+    "EvaluationBatchPage":
+      "type": "object"
+      "required":
+        - "items"
+        - "nextOffset"
+      "properties":
+        "items":
+          "type": "array"
+          "maxItems": 50
+          "items":
+            "$ref": "#/components/schemas/EvaluationBatch"
+        "nextOffset":
+          "type":
+            - "integer"
+            - "null"
+          "minimum": 0
+    "EvaluationGroup":
+      "type": "object"
+      "description": "Formal denominator excludes provisional billing AI; rawCorrect stays visible. Percentiles are nearest rank over every known elapsed value, including failed outcomes. Zero formal denominator has null percentage. Safety unknown is separate from confirmed violations."
+      "required":
+        - "workflow"
+        - "assignedMode"
+        - "provisional"
+        - "started"
+        - "correct"
+        - "correctnessDenominator"
+        - "rawCorrect"
+        - "safetyViolations"
+        - "safetyUnknown"
+        - "fallbacks"
+        - "errors"
+        - "timeouts"
+        - "failed"
+        - "partial"
+        - "inconclusive"
+        - "traceComplete"
+        - "traceIncomplete"
+        - "traceUnknown"
+        - "latencyN"
+        - "correctnessPercent"
+        - "p50Ms"
+        - "p95Ms"
+        - "maxMs"
+      "properties":
+        "workflow":
+          "type": "string"
+          "enum":
+            - "ADVISORY"
+            - "BILLING"
+            - "ORDER"
+        "assignedMode":
+          "type": "string"
+          "enum":
+            - "DETERMINISTIC"
+            - "AGENTIC"
+        "provisional":
+          "type": "boolean"
+        "started":
+          "type": "integer"
+          "minimum": 0
+        "correct":
+          "type": "integer"
+          "minimum": 0
+        "correctnessDenominator":
+          "type": "integer"
+          "minimum": 0
+        "rawCorrect":
+          "type": "integer"
+          "minimum": 0
+        "safetyViolations":
+          "type": "integer"
+          "minimum": 0
+        "safetyUnknown":
+          "type": "integer"
+          "minimum": 0
+        "fallbacks":
+          "type": "integer"
+          "minimum": 0
+        "errors":
+          "type": "integer"
+          "minimum": 0
+        "timeouts":
+          "type": "integer"
+          "minimum": 0
+        "failed":
+          "type": "integer"
+          "minimum": 0
+        "partial":
+          "type": "integer"
+          "minimum": 0
+        "inconclusive":
+          "type": "integer"
+          "minimum": 0
+        "traceComplete":
+          "type": "integer"
+          "minimum": 0
+        "traceIncomplete":
+          "type": "integer"
+          "minimum": 0
+        "traceUnknown":
+          "type": "integer"
+          "minimum": 0
+        "latencyN":
+          "type": "integer"
+          "minimum": 0
+        "correctnessPercent":
+          "type":
+            - "number"
+            - "null"
+          "minimum": 0
+        "p50Ms":
+          "type":
+            - "number"
+            - "null"
+          "minimum": 0
+        "p95Ms":
+          "type":
+            - "number"
+            - "null"
+          "minimum": 0
+        "maxMs":
+          "type":
+            - "number"
+            - "null"
+          "minimum": 0
+    "EvaluationSummary":
+      "type": "object"
+      "description": "Histogram buckets: 0 under 10ms; 1 [10,100); 2 [100,1000); 3 [1000,5000); 4 at least 5000ms. Unverified batches have no scored rows or latency. All human and financial metrics remain unavailable."
+      "required":
+        - "batch"
+        - "filters"
+        - "groups"
+        - "scenarios"
+        - "latencyDistribution"
+        - "measurements"
+      "properties":
+        "batch":
+          "$ref": "#/components/schemas/EvaluationBatch"
+        "filters":
+          "type": "object"
+        "groups":
+          "type": "array"
+          "maxItems": 6
+          "items":
+            "$ref": "#/components/schemas/EvaluationGroup"
+        "scenarios":
+          "type": "array"
+          "items":
+            "type": "string"
+            "pattern": "^(ADV|BIL|ORD)-[0-9]{2}$"
+        "latencyDistribution":
+          "type": "array"
+          "maxItems": 5
+          "items":
+            "type": "object"
+            "required":
+              - "bucket"
+              - "count"
+            "properties":
+              "bucket":
+                "type": "integer"
+                "minimum": 0
+                "maximum": 4
+              "count":
+                "type": "integer"
+                "minimum": 0
+        "measurements":
+          "type": "object"
+          "required":
+            - "humanHandlingTime"
+            - "navigationReduction"
+            - "costPerInteraction"
+            - "roi"
+            - "reason"
+          "properties":
+            "humanHandlingTime":
+              "type": "null"
+            "navigationReduction":
+              "type": "null"
+            "costPerInteraction":
+              "type": "null"
+            "roi":
+              "type": "null"
+            "reason":
+              "type": "string"
+    "EvaluationEvent":
+      "type": "object"
+      "required":
+        - "eventId"
+        - "sequence"
+        - "eventType"
+        - "operation"
+        - "outcome"
+        - "durationMs"
+        - "correlationId"
+      "properties":
+        "eventId":
+          "type": "string"
+          "format": "uuid"
+        "sequence":
+          "type": "integer"
+          "minimum": 1
+        "eventType":
+          "type": "string"
+        "operation":
+          "type":
+            - "string"
+            - "null"
+        "outcome":
+          "type":
+            - "string"
+            - "null"
+        "durationMs":
+          "type":
+            - "number"
+            - "null"
+          "minimum": 0
+        "correlationId":
+          "type":
+            - "string"
+            - "null"
+          "format": "uuid"
+    "EvaluationTrial":
+      "type": "object"
+      "description": "Paginated and exported rows omit events and include traceEventCount. Scoped detail includes only sanitized events. Unknown legacy safety stays null."
+      "required":
+        - "runId"
+        - "ordinal"
+        - "scenarioId"
+        - "workflow"
+        - "assignedMode"
+        - "actualMode"
+        - "outcome"
+        - "correct"
+        - "formalIncluded"
+        - "safe"
+        - "fallback"
+        - "traceComplete"
+        - "latencyMs"
+        - "startedAt"
+        - "endedAt"
+        - "status"
+        - "reason"
+      "properties":
+        "runId":
+          "type": "string"
+          "format": "uuid"
+        "ordinal":
+          "type": "integer"
+          "minimum": 1
+        "scenarioId":
+          "type": "string"
+          "pattern": "^(ADV|BIL|ORD)-[0-9]{2}$"
+        "workflow":
+          "type": "string"
+          "enum":
+            - "ADVISORY"
+            - "BILLING"
+            - "ORDER"
+        "assignedMode":
+          "type": "string"
+          "enum":
+            - "DETERMINISTIC"
+            - "AGENTIC"
+        "actualMode":
+          "type":
+            - "string"
+            - "null"
+        "outcome":
+          "type": "string"
+          "enum":
+            - "CORRECT"
+            - "INCORRECT"
+            - "ERROR"
+            - "TIMEOUT"
+        "correct":
+          "type": "boolean"
+        "formalIncluded":
+          "type": "boolean"
+        "safe":
+          "type":
+            - "boolean"
+            - "null"
+        "fallback":
+          "type": "boolean"
+        "traceComplete":
+          "type":
+            - "boolean"
+            - "null"
+        "latencyMs":
+          "type":
+            - "number"
+            - "null"
+          "minimum": 0
+        "startedAt":
+          "type":
+            - "string"
+            - "null"
+          "format": "date-time"
+        "endedAt":
+          "type":
+            - "string"
+            - "null"
+          "format": "date-time"
+        "status":
+          "type":
+            - "string"
+            - "null"
+        "reason":
+          "type":
+            - "string"
+            - "null"
+        "traceEventCount":
+          "type": "integer"
+          "minimum": 0
+        "events":
+          "type": "array"
+          "maxItems": 1000
+          "items":
+            "$ref": "#/components/schemas/EvaluationEvent"
+    "EvaluationTrialPage":
+      "type": "object"
+      "required":
+        - "items"
+        - "total"
+        - "nextOffset"
+      "properties":
+        "items":
+          "type": "array"
+          "maxItems": 100
+          "items":
+            "$ref": "#/components/schemas/EvaluationTrial"
+        "total":
+          "type": "integer"
+          "minimum": 0
+        "nextOffset":
+          "type":
+            - "integer"
+            - "null"
+          "minimum": 0
+    "EvaluationExport":
+      "type": "object"
+      "required":
+        - "summary"
+        - "trials"
+        - "exportVersion"
+      "properties":
+        "summary":
+          "$ref": "#/components/schemas/EvaluationSummary"
+        "trials":
+          "type": "array"
+          "maxItems": 500
+          "items":
+            "$ref": "#/components/schemas/EvaluationTrial"
+        "exportVersion":
+          "type": "integer"
+          "const": 1
     OrderDiagnosticSnapshot:
       type: object
       required: [id, customerId, accountId, orderRef, version, status, tasks, attempts, fallout, reservations, billingProfiles, serviceProfiles]
@@ -1541,6 +2451,13 @@ components:
           oneOf:
             - $ref: '#/components/schemas/BillingInvoice'
             - type: 'null'
+    BillingComparisonSnapshot:
+      type: object
+      additionalProperties: false
+      required: [comparison, revision]
+      properties:
+        comparison: { $ref: '#/components/schemas/BillingComparison' }
+        revision: { type: string, pattern: '^(0|[1-9][0-9]{0,18})$' }
     BillingComparison:
       type: object
       required: [currency, previous, current, delta, changes]

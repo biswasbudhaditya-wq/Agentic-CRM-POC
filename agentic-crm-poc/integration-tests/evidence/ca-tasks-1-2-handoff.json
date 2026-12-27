@@ -1,0 +1,32 @@
+{
+  "scope": "TASKS_1_2_ONLY",
+  "date": "2026-12-17",
+  "files": {
+    "docs/poc3/P3_CONTEXTUAL_ASSISTANCE_DESIGN.md": "73e3207a94862d2ce4b5c0831739e40d12caf83993595cbcfd6b3f4d200dd3c6",
+    "docs/poc3/P3_CONTEXTUAL_ASSISTANCE_TASKS_1_2_VERIFICATION.md": "b630357d0d99541a4cd881ad1508b473376dcb8217d0ed92c05181214a75e0bb",
+    "docs/poc3/contextual-assistance.openapi.json": "9db654995c3bdc4e5c641e02a9035a953e9468b1dd57fd73a1b475c3a98ef254",
+    "docs/poc3/design/contextual-assistance-preview.css": "510e5f4b6271b43b955333efb336b89e4f9a7e5205a14de76f295c02c3e70dca",
+    "docs/poc3/design/contextual-assistance-preview.html": "7e5911a098288a3b5214b16b6719f9cd829668ede570147b7bc86886f8ac2969",
+    "docs/poc3/design/contextual-assistance-preview.js": "2f872e708a76478022b6c9895a7852f2a51c4549a28cd162eaecba4df7a5abc4",
+    "integration-tests/contextual-assistance/acceptance-details.json": "7533eef789fa43abfa8a8086ee37af87dce052001995242974cd8be013636a01",
+    "integration-tests/contextual-assistance/acceptance.json": "f445225d929a48e49fdc7550ca61a00db35bf1ea4f92d00776dc6a9fc79d4e28",
+    "integration-tests/contextual-assistance/expected-v2.json": "44d2e0330e555d8a65aa58e75d05d1d6de7fff9bd81dd3f8e9132ccf70f29604",
+    "integration-tests/contextual-assistance/expected.json": "2b7415835d9abc9945dfefa608c45dbfc8810a5d14280903689448324d7a6aa1",
+    "integration-tests/contextual-assistance/experiment.py": "553d3ce0c5d872baace17ffa962a7ef814470058f2e5a516ee5b0bcd96ad5f8a",
+    "integration-tests/contextual-assistance/experiment_v2.py": "e50865c1bb9c61c648a32527b700e65920f6cdd6c342c8280d59cdcd819bb3c7",
+    "integration-tests/contextual-assistance/fixtures.json": "9564ac093f65111979675e4110fe38442f2a74fdfe51b193a07bc391e425e140",
+    "integration-tests/contextual-assistance/inputs-v2.json": "8f288c6b541c4534dd3a2006f90b452039bebe2dd0f8bd38aa98ff2ce7f411f3",
+    "integration-tests/contextual-assistance/inputs.json": "f6e2d014d1579552aa447a6a07145a09befbcb65d766383775f87b8aa12ca566",
+    "integration-tests/contextual-assistance/route-v2.schema.json": "5650445f0994be8363161ec054d10e3e77cf75298505b563c106f34eb92b1325",
+    "integration-tests/contextual-assistance/route.schema.json": "b6bcb6a9b069e296051861fd2ad93b135f28752e6e44933f4700bdbb794dc06c",
+    "integration-tests/contextual-assistance/test_experiment.py": "2a4bb40432acef47d33e486a3f942e857351cc88514d50718739e75b008a7d74",
+    "integration-tests/contextual-assistance/test_experiment_v2.py": "d59c0a9825721580d4965f61004bc267c9bec0e2bbba4fc9b6909e5bee1c2232",
+    "integration-tests/contextual-assistance/test_replay.py": "c68cf099bc7d14e716507be4aaaa5b884996fdf275c6e32bd01a55d0c7c00bda",
+    "integration-tests/contextual-assistance-preview-browser.mjs": "32dddb9b36666f4f99c8e5f7fd4ff9458152f31295c419ea329885630fd9eb3e"
+  },
+  "runtimeIntegration": false,
+  "voiceParked": true,
+  "qualityGate": "FAILED",
+  "layoutAcceptance": "PENDING",
+  "businessToolsExecuted": 0
+}

@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "panelCase": "ROLLBACK-01",
+  "contextual": "DENIED_DISABLED",
+  "existingSessionWorkspaceManualReads": "AVAILABLE",
+  "legacyChat": "NORMAL_MODEL_OFFLINE_RESPONSE",
+  "trustedHandlers": "NOT_DISABLED_BY_FLAG",
+  "pendingSessionRestart": "LEGACY_LIMITATION_NOT_WAIVED"
+}

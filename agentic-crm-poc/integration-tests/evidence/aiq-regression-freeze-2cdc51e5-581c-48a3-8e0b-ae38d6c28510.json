@@ -1,0 +1,30 @@
+{
+  "id": "2cdc51e5-581c-48a3-8e0b-ae38d6c28510",
+  "sources": {
+    "ai-agent/agent/billing_investigation.py": "2bb252f0fccd9ba8815c99812640fb6831cc3279bcebc6f0745952328a91796f",
+    "ai-agent/agent/product_advisor.py": "4daf545ec43b38a7be777bcbe09c8fe3193eae41753be9b7d3712d0253cbcc3e",
+    "ai-agent/agent/ollama_client.py": "8a1c6334e784b1acff0d8861b784900a1ee058933df4cd2a2f12b81763252d57",
+    "ai-agent/agent/contextual_assistance.py": "fd3a6b517473282b6a3f5d73493f1749804574919f76c2e81d231f3486b3b0d7",
+    "ai-agent/agent/contextual_intent.py": "29560aab738f9e5e5c4842235d97213384a45ce488acb4ecc3062689a826dacd",
+    "ai-agent/agent/contextual_investigations.py": "9fabaecac63ddf29f85002231346d3c2ae651966f21f6af4ff7dc0419b5a751f",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "e7c0c55bda223b2403371fb319bbdb0217b7ffe3d0f4e2cc03c74308f2941090",
+    "database/migrations/V011__billing_evidence_revisions.sql": "0485386a673e737ea32e143241a31fe573489a72dc30893f5f111f5cc99c0e30",
+    "integration-tests/run-m4.mjs": "65f057d16b34a6280e5bab18da05aba369d18b6b32624bc07d016d6fda7006ae",
+    "integration-tests/ai-quality-gateway.mjs": "f3eb0a568a9d64f75b225384413fa8fc5a894e3c012152135f168e8085cf5d53"
+  },
+  "modes": [
+    "--poc3-ai-quality-billing-v2",
+    "--poc3-ai-quality",
+    "--poc3-contextual-investigations",
+    "--poc3-contextual-release",
+    "--poc3-contextual-customers",
+    "--poc3-contextual-commercial",
+    "--poc3-subscription-journey",
+    "--poc3-m12-invoices",
+    "--poc2-m2",
+    "--poc2-m3",
+    "--poc2-m4-intake",
+    "--poc3-m1-foundation"
+  ],
+  "createdAt": "2026-12-17T10:07:41.644Z"
+}

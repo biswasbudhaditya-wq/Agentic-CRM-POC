@@ -13,7 +13,7 @@ const held = process.env.CRM_TEST_HELD_ORDER_ID;
 assert.ok(origin?.startsWith('http://127.0.0.1:'));
 assert.match(db ?? '', /^agentic_crm_poc3_m11_diagnostic_test_[a-z0-9_]+$/);
 assert.match(held ?? '', /^[0-9a-f-]{36}$/);
-const profile = await mkdtemp(join(tmpdir(), 'poc3-m11-browser-'));
+const profile = await mkdtemp(join(tmpdir(), 'subscription-regression-poc3-m11-browser-'));
 const chrome = process.env.CRM_TEST_CHROME_BIN ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const child = spawn(chrome, ['--headless=new', '--no-first-run', '--disable-background-networking',
   '--remote-debugging-port=0', '--window-size=1280,900', `--user-data-dir=${profile}`, 'about:blank'], { stdio: 'ignore' });
@@ -106,7 +106,7 @@ try {
   assert.match(result, /EVD-[0-9a-f-]{36}/);
   assert.match(result, /resource support team/);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m11-rules-desktop.png');
+  await screenshot('subscription-regression-poc3-m11-rules-desktop.png');
 
   await evaluate(`document.querySelectorAll('.p3-order-diagnosis-actions button')[1].click()`);
   await until(`document.querySelector('.p3-order-diagnosis-result')?.innerText.includes('DETERMINISTIC FALLBACK')`, 'model-offline fallback');
@@ -124,19 +124,22 @@ try {
   await evaluate(`Array.from(document.querySelectorAll('.p3-order-diagnosis-result button')).find(b=>b.innerText.includes('Check diagnosis')).click()`);
   await until(`document.querySelector('.p3-order-diagnosis [role=status]')?.innerText.includes('stale')`, 'stale diagnosis');
   assert.equal(await evaluate(`!!document.querySelector('.p3-order-diagnosis-result')`), false);
-  await screenshot('poc3-m11-stale-desktop.png');
+  await screenshot('subscription-regression-poc3-m11-stale-desktop.png');
   await evaluate(`Array.from(document.querySelectorAll('.p3-order-diagnosis [role=status] button')).find(b=>b.innerText.includes('Restart')).click()`);
   await until(`document.querySelector('.p3-order-diagnosis-result')?.innerText.includes('DETERMINISTIC FALLBACK')`, 'restarted diagnosis');
   assert.equal(await evaluate(`!!document.querySelector('.p3-order-diagnosis [role=status] button')`), false);
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: false });
   await wait(100);
   assert.equal(await evaluate('document.documentElement.scrollWidth <= innerWidth'), true);
-  await screenshot('poc3-m11-fallback-390px.png');
+  await screenshot('subscription-regression-poc3-m11-fallback-390px.png');
   const switched = await evaluate(`(async()=>{
     const search=await (await fetch('/api/manual/customers?customerRef=CRM-000002')).json();
     const w=await (await fetch('/api/workspace')).json();
-    const next=await (await fetch('/api/workspace/selection',{method:'POST',headers:{'Content-Type':'application/json'},
+    let next=await (await fetch('/api/workspace/selection',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({contextVersion:w.contextVersion,kind:'CUSTOMER',id:search.items[0].id})})).json();
+    const accounts=await(await fetch('/api/manual/customers/'+search.items[0].id+'/accounts')).json();
+    next=await(await fetch('/api/workspace/selection',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({contextVersion:next.contextVersion,kind:'ACCOUNT',id:accounts.items[0].id})})).json();
     return next.customer.customerRef;
   })()`);
   assert.equal(switched, 'CRM-000002');

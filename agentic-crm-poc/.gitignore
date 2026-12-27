@@ -1,0 +1,7 @@
+# Local speech binaries, models, build tools and transient benchmark audio.
+.voice-runtime/
+
+# Generated Python caches and local macOS metadata.
+__pycache__/
+*.py[cod]
+.DS_Store

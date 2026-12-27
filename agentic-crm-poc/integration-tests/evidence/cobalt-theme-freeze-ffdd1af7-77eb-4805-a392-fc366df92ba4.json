@@ -1,0 +1,19 @@
+{
+  "id": "ffdd1af7-77eb-4805-a392-fc366df92ba4",
+  "modes": [
+    "--poc3-customer-workspace"
+  ],
+  "sources": {
+    "integration-tests/cobalt-theme-verification.mjs": "710f356cb03fac4f72570a3ad6144bf40d77b3cc9a813aabfbe4ce9d1e84ec47",
+    "chatbot-ui/src/customerWorkspace.css": "a3b1eb1a0d075638672663f8b69f23c2783ccfd8685932ae0cd155c670a721fe",
+    "chatbot-ui/src/TraditionalCrmLive.tsx": "579f690a0ec07a490973e32a6691021cc61e11b52dc4355b38f17c3ef7bb2de1",
+    "chatbot-ui/src/CustomerWorkspace.tsx": "5e03bcd974bb64d99eb8c334f0ad4c2f63ae70c0807fe59a1ddbb1287f3acd3d",
+    "integration-tests/customer-workspace-browser.mjs": "bdf5c603780c2ee4a954b3c2875a10b379bfa87734063b5964eb5a96d27b0d00",
+    "integration-tests/voice-browser.mjs": "b69cbaf09492e0e68e57c82fe1fb193eea728af6479b8740d163e4ad611989a6",
+    "integration-tests/voice-gateway.mjs": "7533a8cd996738e142637bfa2c107e3dade4d13c6b0848e7e80b13821ca0e5aa",
+    "integration-tests/run-m4.mjs": "8157200d61bdad96e863c74b1cc68b0e5ea545aa0c7d2aee361e9dd2f1a7bf47",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "e7c0c55bda223b2403371fb319bbdb0217b7ffe3d0f4e2cc03c74308f2941090"
+  },
+  "scope": "Approved Cobalt & Navy presentation; existing customer/voice functional assertions preserved",
+  "evidencePrefix": "cobalt-"
+}

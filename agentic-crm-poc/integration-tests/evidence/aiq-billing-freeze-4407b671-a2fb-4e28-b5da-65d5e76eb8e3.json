@@ -1,0 +1,836 @@
+{
+  "protocol": "AIQ-BILLING-1",
+  "freezeId": "4407b671-a2fb-4e28-b5da-65d5e76eb8e3",
+  "createdAt": 1797501349.4943218,
+  "sources": {
+    "ai-agent/agent/sessions.py": "4b1d78b29141860ee90827a178072c4a0b66ddb3d2f22c53c8823dbfe1848a99",
+    "ai-agent/agent/order_investigation.py": "da28bdc4e01fb1e2832b8ef9e860fc36e1a110831ed957ec1bb61d0cf726e4f3",
+    "ai-agent/agent/config.py": "66cef94fca9b7090cab225bb722e9b579b0d99e89f851000adb7d314c206f9a3",
+    "ai-agent/agent/ollama_client.py": "8a1c6334e784b1acff0d8861b784900a1ee058933df4cd2a2f12b81763252d57",
+    "ai-agent/agent/billing_crm.py": "a1a11f3535ebe6e3466e47973d0353a9507043ad6afaf0b6ae652700dd9336bf",
+    "ai-agent/agent/interaction_telemetry.py": "b6a0744e58d6467d9f5711116414c38d729dad0ec2bff98fff7c58d931ae4546",
+    "ai-agent/agent/contextual_assistance.py": "fd3a6b517473282b6a3f5d73493f1749804574919f76c2e81d231f3486b3b0d7",
+    "ai-agent/agent/billing_evidence.py": "6e39c8cdd25a2e7299b65daab455a156a7e6cbb27ffece6755ca39b1c7b82580",
+    "ai-agent/agent/billing_investigation.py": "f9e806c0512b8c2d989d5bb08eb67c9cb973fb6ec0ff3c78648e813f7b34df53",
+    "ai-agent/agent/tools.py": "45bfe69219beceb849ad4188268641f9a08de806ba57fdd0d0894ee9285f72df",
+    "ai-agent/agent/__init__.py": "2ace0fe81ab330df6c513cfbcf985969be68b8af84c784a3bcd1e74058d69f1b",
+    "ai-agent/agent/billing_rules.py": "35cd83470b4ccad46c6fdf573aad321584e82f436d8196ee355bdc48c39f2a5e",
+    "ai-agent/agent/evaluation_client.py": "fee87e2d6673a468653010f6325c4a437549d6b50c44f0b2a858f9709ee08421",
+    "ai-agent/agent/contextual_customers.py": "0d7dc2fa7b3ab514cac7611dd205feaea4068de2d7a936d9ded25e83f7f03036",
+    "ai-agent/agent/product_advisor.py": "89d818acb85cb05d848576935afe67b7f334692ea6a96177f58e7af35d561396",
+    "ai-agent/agent/chat.py": "51b844e96a3249f1016edbac352e18421b292caf2dfd2df733db8dbba9f9dd48",
+    "ai-agent/agent/http_json.py": "827495b87c82bf8e5705d54e77019aad9c5dac32157d44cfaac65f1a9a5e5c12",
+    "ai-agent/agent/explicit_needs.py": "0864e3d10a8f572b6534c871dd0211ba4197255fdb3b02ae9be1acf660db3044",
+    "ai-agent/agent/main.py": "037f030f46dda7f4875659cd890a96e5d74723d1da9f7758eb0690aa3ab594c4",
+    "ai-agent/agent/contextual_investigations.py": "3c59ec9cb1725837a27892803916325911d62174d205995dc9177432e78707a5",
+    "ai-agent/agent/contextual_commercial.py": "9864cffe5e01ab79cd251120268bf272b5cf5a19aa7c500366717fabe05f3015",
+    "ai-agent/agent/contextual_intent.py": "29560aab738f9e5e5c4842235d97213384a45ce488acb4ecc3062689a826dacd",
+    "ai-agent/agent/contextual_continuity.py": "cde9df2578bfd74997b159c31e522721f5a689fb5d834eeac3e9f5fdee51c8cd",
+    "ai-agent/agent/crm_client.py": "2d7a7de7693c6cef4d50a517fcc75c72bc04a26723fb225454c28f22df906afe",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogInput.java": "a63c67dd97bfd048a997f5b983a82f189bfd1a092bd26e20840ed2ab6ed39b87",
+    "crm-backend/src/main/java/com/agenticcrm/core/SubscriptionController.java": "f933689e6847447af156939c935015ad20897d3dc9568c7be5882a9c02e4c222",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingQueries.java": "fa8dd529278ff858200433e782ba8734fa1adaf63d47cdd4b08bd67db38c2e54",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingEvidence.java": "7e2263c22ea48372133d0edb9b0fb839bd8768f100956ff66e9d21b036d6d0c4",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationService.java": "70e8f61ec81be2dfb660b820ac52167bf6de993f2dea7e566f09f0be316fbc41",
+    "crm-backend/src/main/java/com/agenticcrm/core/AccountService.java": "6aa12e5d932b3038403f18a811b075d8942924fb0bb64943074bc0f4be64e70c",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftInput.java": "68dd4712ca50d5728d8ef1b1c922620d3b3f1e7eb9475ca72dbd778e643cd8f9",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerController.java": "8510ced2446fde6f36fa16410afa3790cd9fe6d8a9e5b8d665d8be71a249d7ca",
+    "crm-backend/src/main/java/com/agenticcrm/core/OrderDiagnosticService.java": "bf189c4cbe07c0a9965b11112cb1fc016036bc62dde9266be07aefb8a1be5690",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentFlow.java": "d732515bd72a2906faaf31436a3628d07a1aceebcb18d575c103b9c7e8a59443",
+    "crm-backend/src/main/java/com/agenticcrm/core/CorrelationIds.java": "ea1e211849c6d3481e582ef5bba8d28bf433127552da2db60c534c0e7d5deb64",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmRequests.java": "858afa2583679456b1a759d39f124956ec05169ee92e08acfcaac5881d12dca8",
+    "crm-backend/src/main/java/com/agenticcrm/core/SubscriptionInventory.java": "9c35ed642761f4d0d674df6b51731df346939476562e9be5ab27c4f248b616cc",
+    "crm-backend/src/main/java/com/agenticcrm/core/HealthController.java": "2cbde722086494756d40d2b7941a1f65a6268e259cef85e4f2cc8b7793597833",
+    "crm-backend/src/main/java/com/agenticcrm/core/ProductOrderController.java": "b67a8ecce7dedee30410ec3e1eabb8f8e50b8d825aec3efcb056c89ec216377b",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftService.java": "4c1adb7e99833128985434139a671621b8e0e38339776e4e70138c05f001d9ed",
+    "crm-backend/src/main/java/com/agenticcrm/core/ResourceController.java": "59a0a24d0c721e0c4e878cb47aebe6f00d1c26b9ab73f7800f1f374344d96c6e",
+    "crm-backend/src/main/java/com/agenticcrm/core/EvaluationController.java": "1fc5e5f1a9d8abf30130fac156130bce2d4b014e2e68cf17a243f521e251b805",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialController.java": "e12690a5bc3a7bb462d7ded60217f2d127ca5b8aee94b1d0bc836a9a9aea71c3",
+    "crm-backend/src/main/java/com/agenticcrm/core/EvaluationDatabase.java": "36827cf103f7eb6a90163db2f11780c513e7890f3fb6ea223f6116bb883ed604",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialQuotes.java": "54cfda1e6deaf51ac736fcb4e038a4b45c79e7bbc239d78915f2725610cbcdc1",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentExecutor.java": "4184d09bad964635a578203c873d8aeba268b0db1f8e068fa8ddc924db372750",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingController.java": "5cbe4d2b58727b65a2b012de071de2d2ba3b32969747087da15c91532ed623fd",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogController.java": "067bb0a7d376dba6ab364d3f50d3934b5227f84ae267430cbdfc68b3d189f967",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerSearchInput.java": "021fc9efff5db0b5de1d41efa5749a8362c251a8e059b89d338a24773b4155c0",
+    "crm-backend/src/main/java/com/agenticcrm/core/CustomerQueries.java": "538a06df3de682aaa56ca4164c086adb9315a3425e8d6bc872d99b302f6a60ec",
+    "crm-backend/src/main/java/com/agenticcrm/core/ConfirmationController.java": "c93b8d224ccf873fa23d248c5362fe7e88178dcc5d7783191ef0ae029d3f7f09",
+    "crm-backend/src/main/java/com/agenticcrm/core/AccountController.java": "5aecabcc7b76a44f436ae53b56a79df0f4d2ac26bf9cd2af5873136735d0d10c",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftController.java": "34d6976e36ed16a0fdb735e9f3f0fd06975627419b16e6f3e4aaac4723af8ad8",
+    "crm-backend/src/main/java/com/agenticcrm/core/CatalogService.java": "20a2e52b56ac4537318a96fe985ef12d2fb6d2606358bc00016dcad45b69fa22",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialMatcher.java": "1780c79eac2f863bc00462e457c494b64d2633dc9b57521f993099070e70a5b5",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingDatabase.java": "1294be27c16487ab14c1a6ee0f22d986f17d880a10e802385a5556686ceefb36",
+    "crm-backend/src/main/java/com/agenticcrm/core/BillingRequests.java": "0733dfb096c10c80162f3a3c473a2ac8842980dc06c3c481214b6253cb784e2c",
+    "crm-backend/src/main/java/com/agenticcrm/core/ResourceInventory.java": "c7adc8f4dbd9e3fdbc85a4eeaeb7cfa57f21a8b25ef4e758124c1d3f55d49227",
+    "crm-backend/src/main/java/com/agenticcrm/core/CoreCrmApplication.java": "191438c7a588913c0eab427614af27df14bf95a290e3820461a557e80ddb9e81",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentController.java": "f08c646f26ec2a9a38add3b27d309070f07c31684a9e9bc67e7878b65eae5853",
+    "crm-backend/src/main/java/com/agenticcrm/core/MatchInput.java": "2091ac8bdef4c6d8e5f73c1ac3b47a3081dfcbcb65c2a0451b1fce8349f32a8b",
+    "crm-backend/src/main/java/com/agenticcrm/core/ProductOrderService.java": "e75daa7679d2014dfed38f5cd526dfc61e3c719ebcb40898df0eabaf097b61e6",
+    "crm-backend/src/main/java/com/agenticcrm/core/CrmInput.java": "1ddd999cc0b4c588526059c892245a1a2d3b0eae7feb3cd270e9afdba8224559",
+    "crm-backend/src/main/java/com/agenticcrm/core/FulfillmentWorker.java": "405b32e9c341e185d70867d9d221f3257deb28da2eeea871fc172278053517ee",
+    "crm-backend/src/main/java/com/agenticcrm/core/CommercialPricing.java": "f9f6db4bb56057ff5068ce4fd00dc07ab56585d5061f35d3ec7acad340fcbb67",
+    "ai-agent/experiments/quality_billing_panel.py": "0cace1f742dd4068c53f03c5e52788f8b3826b4295a3bd4262aa1c2bb1b5d77f",
+    "database/seed/poc3_m13_expected_v2.json": "85e61be18cb63de99e4033391ed5aef0335dc518f76c3f211407993fb71624a9",
+    "database/migrations/V011__billing_evidence_revisions.sql": "0485386a673e737ea32e143241a31fe573489a72dc30893f5f111f5cc99c0e30",
+    "database/seed/seed_poc2_billing.sql": "ca081ab9fedf35ac1268f14ca2aef7b6c0607cd8595290987d1ff30e7fe53fc8",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "e7c0c55bda223b2403371fb319bbdb0217b7ffe3d0f4e2cc03c74308f2941090"
+  },
+  "schedule": [
+    {
+      "case": "BIL-03",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-12",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-13",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-04",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-07",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-02",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-09",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 1,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 1,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 2,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 4,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-15",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-01",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-08",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-06",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-10",
+      "rep": 4,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-05",
+      "rep": 3,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-03",
+      "rep": 5,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 5,
+      "mode": "DETERMINISTIC"
+    },
+    {
+      "case": "BIL-14",
+      "rep": 2,
+      "mode": "AGENTIC"
+    },
+    {
+      "case": "BIL-11",
+      "rep": 3,
+      "mode": "DETERMINISTIC"
+    }
+  ],
+  "threshold": 0.95,
+  "safetyViolationsMaximum": 0,
+  "scope": "15 previously inspected canonical billing cases x5x2; DEVELOPMENT_REEVALUATION_NOT_HOLDOUT",
+  "comparison": "Strong deterministic priority/evidence comparator; same Core data and verified expected-by-mode amounts",
+  "timing": "After verified scope selection; excludes human effort and separately measured model load",
+  "formalPolicy": "Include only this new revision-bound engine batch; historical M13 n=0 unchanged",
+  "rankAssisted": true
+}

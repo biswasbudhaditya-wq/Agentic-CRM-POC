@@ -1,0 +1,12 @@
+{"mode":"--poc3-voice","status":"STARTED","startedAt":"2026-12-17T15:37:44.805Z"}
+{"mode":"--poc3-voice","status":"PASS","startedAt":"2026-12-17T15:37:44.805Z","exitCode":0,"completedAt":"2026-12-17T15:38:38.720Z"}
+{"mode":"--poc3-contextual-release","status":"STARTED","startedAt":"2026-12-17T15:38:38.720Z"}
+{"mode":"--poc3-contextual-release","status":"PASS","startedAt":"2026-12-17T15:38:38.720Z","exitCode":0,"completedAt":"2026-12-17T15:38:47.560Z"}
+{"mode":"--poc3-contextual-customers","status":"STARTED","startedAt":"2026-12-17T15:38:47.560Z"}
+{"mode":"--poc3-contextual-customers","status":"PASS","startedAt":"2026-12-17T15:38:47.560Z","exitCode":0,"completedAt":"2026-12-17T15:38:58.103Z"}
+{"mode":"--poc3-contextual-commercial","status":"STARTED","startedAt":"2026-12-17T15:38:58.103Z"}
+{"mode":"--poc3-contextual-commercial","status":"PASS","startedAt":"2026-12-17T15:38:58.103Z","exitCode":0,"completedAt":"2026-12-17T15:39:07.010Z"}
+{"mode":"--poc3-contextual-investigations","status":"STARTED","startedAt":"2026-12-17T15:39:07.011Z"}
+{"mode":"--poc3-contextual-investigations","status":"PASS","startedAt":"2026-12-17T15:39:07.011Z","exitCode":0,"completedAt":"2026-12-17T15:39:28.501Z"}
+{"mode":"--poc3-subscription-journey","status":"STARTED","startedAt":"2026-12-17T15:39:28.502Z"}
+{"mode":"--poc3-subscription-journey","status":"PASS","startedAt":"2026-12-17T15:39:28.502Z","exitCode":0,"completedAt":"2026-12-17T15:39:58.933Z"}

@@ -111,3 +111,16 @@ Use the Ink Wash palette throughout `chatbot-ui/`. Define the exact colors once 
 Use charcoal text on light surfaces and white text on dark surfaces. Give inputs, buttons, and keyboard focus indicators clear contrast against their adjacent surfaces. Communicate validation, errors, and success with visible labels as well as any color cues.
 
 Before signing off on the UI, verify the shared token values and check the chat, search results, and registration and confirmation screens for consistent use and readable states.
+
+
+### UI-01 owner-approved customer workspace theme exception — 16 December 2026
+
+The owner accepted the customer-tab layout and requested glassmorphism with suitable deep green, light yellow and light green. For that customer workspace enhancement, use the scoped palette, translucent panels, readable text/controls, focus treatment and opaque fallbacks in [the customer workspace design](poc3/P3_CUSTOMER_WORKSPACE_DESIGN.md#owner-approved-glassmorphism-direction). The static preview implements this direction. Existing live and legacy screens retain their implemented theme until the enhancement is authorized for application integration; no global application restyling was performed by this design revision. This explicit owner direction overrides the earlier Ink Wash restriction for the agreed enhancement scope.
+
+
+The owner subsequently clarified that the glass theme is required across every **live PoC 3 screen**, including global home/search/registration/catalog/matching/Advisor/resources/analytics. Apply the same shared semantic palette and glass shell throughout those pages. The earlier customer-only integration scope is superseded for presentation; the separate original CRM and historical static preview artifacts remain outside the live PoC 3 shell.
+
+
+### UI-01 owner-approved Cobalt & Navy replacement —17 December2026
+
+The owner approved the Cobalt & Navy comparison sample and explicitly instructed implementation. This supersedes the earlier green/yellow glass exception **for all live PoC 3 screens**. Navy`#0F172A`navigation/headings, cobalt`#2563EB`primary actions/selected navigation, white cards on`#F6F8FC`, cyan`#0891B2`assistance accents, readable body/secondary text and role-specific green/amber/red statuses. Remove ambient tinted gradients and blurred working surfaces; keep explicit focus, selected-tab underline, labels and opaque controls. Theme tokens are centralized/scoped in`customerWorkspace.css`; legacy `.p3-glass-theme` remains a compatibility marker alongside `.p3-cobalt-theme`. Original CRM and historical previews remain separate. See [current design](poc3/P3_CUSTOMER_WORKSPACE_DESIGN.md#current-owner-approved-cobalt--navy-direction) and [verification](poc3/P3_COBALT_THEME_VERIFICATION.md). No functional/API/model/data/dependency change is implied by this styling authorization.
