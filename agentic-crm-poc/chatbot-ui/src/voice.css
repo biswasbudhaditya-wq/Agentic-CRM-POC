@@ -2,3 +2,14 @@
 .voice-heading strong{display:flex;gap:9px;align-items:center;flex-wrap:wrap;color:var(--crm-primary)}.voice-badge{font-size:11px;font-weight:500;border-radius:20px;padding:4px 8px;background:var(--crm-yellow)}
 .voice-help{font-size:13px;line-height:1.5;color:var(--crm-muted)}.voice-actions{display:flex;flex-wrap:wrap;gap:9px}.voice-review{padding:12px;border-radius:10px;background:var(--crm-white)}.voice-review label{font-weight:650}.voice-recording{font-weight:650;color:var(--crm-primary)}.voice-recording span{padding-right:6px}.voice-error{color:var(--crm-text);padding:10px;border-left:4px solid var(--crm-primary);background:var(--crm-yellow)}.voice-input button:focus-visible{outline:3px solid var(--crm-primary);outline-offset:3px}
 @media(max-width:600px){.voice-actions>button{width:100%}.voice-input{padding:11px}.voice-review{padding:9px}}
+/* The recorder shares the request field; transcript review remains an explicit separate step. */
+.p3-contextual .voice-input { border:0; border-radius:0; background:transparent; padding:0; margin:10px 0 14px; min-width:0; }
+.voice-textbox { position:relative; min-width:0; }
+.p3-contextual .voice-textbox > textarea { margin:0; min-height:138px; padding:13px 64px 58px 15px; }
+.p3-contextual .voice-textbox > .voice-mic { position:absolute; right:12px; bottom:12px; width:44px; height:44px; min-width:44px; min-height:44px; margin:0; padding:0; display:inline-flex; align-items:center; justify-content:center; border:1px solid var(--crm-border); border-radius:50%; background:var(--crm-primary); color:var(--crm-white); cursor:pointer; }
+.p3-contextual .voice-mic:hover:not(:disabled) { filter:brightness(.92); }
+.p3-contextual .voice-mic:disabled { opacity:.45; cursor:not-allowed; }
+.p3-contextual .voice-mic.is-recording { background:var(--crm-danger); border-color:var(--crm-danger); box-shadow:0 0 0 4px var(--crm-danger-bg); }
+.p3-contextual .voice-mic svg { flex-shrink:0; pointer-events:none; }
+.voice-input > .voice-help { margin:8px 0; }
+.voice-review { border:1px solid var(--crm-border); }

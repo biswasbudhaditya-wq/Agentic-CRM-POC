@@ -71,6 +71,17 @@ class DraftController {
         });
     }
 
+    @PostMapping("/api/drafts/{id}/discard")
+    ResponseEntity<?> discard(@PathVariable String id, @RequestBody(required = false) JsonNode body,
+            @RequestHeader(name = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+            @RequestHeader(name = CrmRequests.SESSION_HEADER, required = false) String session,
+            @RequestHeader(name = CorrelationIds.HEADER, required = false) String correlationId) {
+        return requests.handle(authorization, session, correlationId, true, context -> {
+            DraftInput.object(body, Set.of("version"), "body");
+            return drafts.discard(context, CrmRequests.uuid(id, "id"), DraftInput.version(body));
+        });
+    }
+
     @ExceptionHandler(HttpMessageNotReadableException.class)
     ResponseEntity<?> malformed(HttpServletRequest request) {
         return CrmRequests.error(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Supply valid JSON.",

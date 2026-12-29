@@ -5,6 +5,7 @@ import os
 from unittest.mock import Mock,patch
 import unittest
 from uuid import uuid4
+from urllib.parse import urlsplit
 
 class ContextualHttpTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
@@ -23,8 +24,9 @@ class ContextualHttpTests(unittest.IsolatedAsyncioTestCase):
         data=raw if raw is not None else json.dumps(body).encode() if body is not None else b''
         headers=[(b'origin',origin.encode()),(b'content-type',b'application/json')]
         if cookie and self.cookie:headers.append((b'cookie',self.cookie.encode()))
+        url=urlsplit(path)
         scope={'type':'http','http_version':'1.1','method':'POST' if body is not None or raw is not None else 'GET','scheme':'http',
-          'path':path,'raw_path':path.encode(),'query_string':b'','headers':headers,'server':('127.0.0.1',3000),'client':('127.0.0.1',1234),'root_path':''}
+          'path':url.path,'raw_path':url.path.encode(),'query_string':url.query.encode(),'headers':headers,'server':('127.0.0.1',3000),'client':('127.0.0.1',1234),'root_path':''}
         sent=False;done=asyncio.Event();messages=[]
         async def receive():
             nonlocal sent

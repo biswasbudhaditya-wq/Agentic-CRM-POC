@@ -1,0 +1,8 @@
+poc3_registration_discard PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/registration-discard-2026-12-29/discard-confirm-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/registration-discard-2026-12-29/discard-confirm-390px.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/registration-discard-2026-12-29/discard-retry-desktop.png
+Registration discard browser passed: Keep/confirm, no resurfacing after another query/reload, lost-response retry, unsaved form, pending-confirmation guard, desktop/390px.
+registration-discard-browser elapsed 2210 ms
+Registration discard: exactly two cancelled drafts/audits, no customer/account/creation transaction writes.
+Registration discard disposable database and services cleaned.

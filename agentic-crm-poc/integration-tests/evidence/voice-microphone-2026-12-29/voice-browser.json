@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "capture": "REAL_AUDIOWORKLET_WITH_CHROME_SYNTHETIC_MICROPHONE",
+  "recognition": "SCRIPTED_ASR_NOT_ACCURACY_EVIDENCE",
+  "cases": [
+    "permission denied typed fallback",
+    "late permission cancellation stops tracks",
+    "actual worklet/resampling/WAV upload",
+    "stop releases tracks",
+    "editable review;no automatic Ask",
+    "append and explicit replace",
+    "only explicit Ask sends one request",
+    "record and transcription cancellation",
+    "4000character combined limit",
+    "real30second auto-stop",
+    "page hide discards transcript",
+    "fresh context check before insertion rejects cross-tab scope change",
+    "desktop/390px,keyboard controls",
+    "zero quote/order/draft POST"
+  ],
+  "voicePosts": 6,
+  "assistantPosts": 1,
+  "runtimeExceptions": []
+}

@@ -1,5 +1,11 @@
 # Agentic Telecom CRM PoC API Contracts
 
+## Owner-approved registration discard — 29 December 2026
+
+Core `POST /api/drafts/{id}/discard` is a **trusted explicit action**, excluded from LLM tool registries. Body is exactly `{version}`. Core locks the session-owned draft, rejects committed/stale/foreign requests, sets CANCELLED with version+1, clears stored duplicate approval and atomically records DRAFT_DISCARD/CANCELLED audit. Repeating the same cancelled version or its immediately previous version returns the same result without a second audit. Cancelled drafts cannot be edited/confirmed; customer/account/creation-transaction rows are untouched. Existing CANCELLED schema state is reused, so no migration is required.
+
+The same browser-facing path requires the demo session and origin, rejects active assistance or a different active draft, validates Core's cancellation response, clears its exact active binding and invalidates associated contextual registration references. It returns `{draft,workspace}` with authoritative cleared-draft workspace and updated context version. Existing customer/account selections remain. Browser confirmation is mandatory; uncertain registration confirmation blocks discard and retains original recovery identifiers. A lost discard response retains the form and exact discard target for explicit replay, without claiming success. Unsaved local forms clear without a server write; after reload, any saved active draft is read and cancelled rather than merely hidden. [Verification](poc3/P3_REGISTRATION_DISCARD_VERIFICATION.md).
+
 **Version 0.1** · **Status: Proposed baseline**
 
 ## 1. Interfaces and conventions
@@ -37,7 +43,7 @@ Paths in endpoint tables are relative to each service's `/api` base path.
 
 ### 2.1 Search and customer details · BR-01–BR-04
 
-Search requires at least one nonblank criterion. Every supplied criterion must be valid and every criterion must match. Name search is a case-insensitive literal substring. Mobile and customer references match exactly after normalization. Results are ordered by normalized name, then customer reference. Apply the 10-result cap and report whether more records matched.
+Search requires at least one nonblank criterion. Every supplied criterion must be valid and every criterion must match. Name search is a case-insensitive literal substring. Mobile search accepts exactly ten ASCII digits (`[0-9]{10}`), preserved as a string including leading zeroes, and matches that exact value. Reject spaces, country prefixes, punctuation, Unicode digits and any shorter/longer value; do not normalize a supplied search mobile. Customer references match exactly after trimming and uppercasing. Results are ordered by normalized name, then customer reference. Apply the 10-result cap and report whether more records matched. This owner-approved SNAG-001 correction changes search validation only; registration keeps its existing 7–15 digit normalization. Core returns 422 `VALIDATION_FAILED` with a `mobile` / `INVALID_MOBILE` field error for an invalid supplied search mobile.
 
 `CustomerSearch` example for `GET /api/customers?name=Rahul%20Das`:
 

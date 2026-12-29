@@ -1,12 +1,10 @@
 package com.agenticcrm.core;
 
-import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,11 +14,19 @@ import org.springframework.transaction.annotation.Transactional;
 class FulfillmentFlow {
     private final NamedParameterJdbcTemplate jdbc;
 
-    FulfillmentFlow(NamedParameterJdbcTemplate jdbc) { this.jdbc = jdbc; }
+    private final ResourceInventory resources;
+    private final SyntheticBillingSetup billing;
+    private final SyntheticServiceSetup services;
+    private final ProductInventoryActivation inventory;
+
+    FulfillmentFlow(NamedParameterJdbcTemplate jdbc,ResourceInventory resources,SyntheticBillingSetup billing,
+            SyntheticServiceSetup services,ProductInventoryActivation inventory) {
+        this.jdbc=jdbc; this.resources=resources; this.billing=billing; this.services=services; this.inventory=inventory;
+    }
 
     @Transactional
     public void execute(FulfillmentExecutor.Claim claim) {
-        Order order = lockOrder(claim.orderId());
+        FulfillmentOrder order = lockOrder(claim.orderId());
         if (order == null || !"IN_PROGRESS".equals(order.status())) return;
         Task task = jdbc.query("""
             SELECT task_type,line_key,state,claim_token,version,lease_until FROM fulfillment_tasks
@@ -74,7 +80,7 @@ class FulfillmentFlow {
 
     @Transactional
     public void reconcile(UUID orderId) {
-        Order order = lockOrder(orderId);
+        FulfillmentOrder order = lockOrder(orderId);
         if (order == null || !"IN_PROGRESS".equals(order.status())) return;
         List<Expired> expired = jdbc.query("""
             SELECT id,attempt_count FROM fulfillment_tasks WHERE order_id=:id AND state='RUNNING'
@@ -105,17 +111,17 @@ class FulfillmentFlow {
         }
     }
 
-    private Order lockOrder(UUID id) {
+    private FulfillmentOrder lockOrder(UUID id) {
         return jdbc.query("""
             SELECT id,quote_id,customer_id,billing_account_id,owner_ref,catalog_revision,status
             FROM product_orders WHERE id=:id FOR UPDATE
-            """, Map.of("id", id), (rs, n) -> new Order((UUID) rs.getObject(1),
+            """, Map.of("id", id), (rs, n) -> new FulfillmentOrder((UUID) rs.getObject(1),
                 (UUID) rs.getObject(2), (UUID) rs.getObject(3), (UUID) rs.getObject(4),
                 rs.getString(5), rs.getString(6), rs.getString(7)))
                 .stream().findFirst().orElse(null);
     }
 
-    private String validate(Order order) {
+    private String validate(FulfillmentOrder order) {
         String status = jdbc.queryForObject("""
             SELECT b.status FROM billing_accounts b WHERE b.id=:account AND b.customer_id=:customer
             """, Map.of("account", order.account(), "customer", order.customer()), String.class);
@@ -127,77 +133,21 @@ class FulfillmentFlow {
         return Boolean.TRUE.equals(sound) ? null : "ACCEPTED_SNAPSHOT_INVALID";
     }
 
-    private String reserve(Order order, String line, String type) {
-        var args = Map.of("order", order.id(), "line", line, "type", type);
-        List<Timestamp> held = jdbc.query("""
-            SELECT expires_at FROM resource_reservations WHERE order_id=:order AND line_key=:line
-              AND resource_type=:type AND state='HELD' FOR UPDATE
-            """, args, (rs, n) -> rs.getTimestamp(1));
-        if (!held.isEmpty()) return held.get(0).toInstant().isAfter(Instant.now())
-                ? null : "RESERVATION_EXPIRED";
-        UUID resource = jdbc.query("""
-            SELECT id FROM resource_inventory WHERE resource_type=:type AND status='AVAILABLE'
-            ORDER BY resource_ref LIMIT 1 FOR UPDATE SKIP LOCKED
-            """, Map.of("type", type), (rs, n) -> (UUID) rs.getObject(1))
-                .stream().findFirst().orElse(null);
-        if (resource == null) return type + "_UNAVAILABLE";
-        jdbc.update("""
-            INSERT INTO resource_reservations(id,resource_id,resource_type,order_id,customer_id,
-                billing_account_id,line_key,state,expires_at)
-            VALUES (:id,:resource,:type,:order,:customer,:account,:line,'HELD',
-                CURRENT_TIMESTAMP + interval '5 minutes')
-            """, new MapSqlParameterSource().addValue("id", UUID.randomUUID())
-                .addValue("resource", resource).addValue("type", type).addValue("order", order.id())
-                .addValue("customer", order.customer()).addValue("account", order.account())
-                .addValue("line", line));
-        jdbc.update("UPDATE resource_inventory SET status='RESERVED',version=version+1 WHERE id=:id",
-                Map.of("id", resource));
-        return null;
+    private String reserve(FulfillmentOrder order,String line,String type) {
+        return resources.reserveForTask(order,line,type);
     }
 
-    private String stageBilling(Order order, String line) {
-        if (!holdsValid(order.id(), line)) return "RESERVATION_EXPIRED";
-        jdbc.update("""
-            INSERT INTO synthetic_billing_profiles(id,order_id,line_key,customer_id,billing_account_id,
-                profile_ref,status)
-            VALUES (:id,:order,:line,:customer,:account,:ref,'STAGED')
-            ON CONFLICT (order_id,line_key) DO NOTHING
-            """, new MapSqlParameterSource().addValue("id", UUID.randomUUID())
-                .addValue("order", order.id()).addValue("line", line)
-                .addValue("customer", order.customer()).addValue("account", order.account())
-                .addValue("ref", "BPROF-" + order.id() + "-" + line));
-        return null;
+    private String stageBilling(FulfillmentOrder order,String line) {
+        if (!resources.holdsValid(order.id(),line)) return "RESERVATION_EXPIRED";
+        return billing.stage(order,line);
     }
 
-    private String stageService(Order order, String line) {
-        if (!holdsValid(order.id(), line)) return "RESERVATION_EXPIRED";
-        Boolean staged = jdbc.queryForObject("""
-            SELECT EXISTS (SELECT 1 FROM synthetic_billing_profiles
-              WHERE order_id=:order AND line_key=:line AND status='STAGED')
-            """, Map.of("order", order.id(), "line", line), Boolean.class);
-        if (!Boolean.TRUE.equals(staged)) return "BILLING_PROFILE_REJECTED";
-        jdbc.update("""
-            INSERT INTO service_inventory(id,order_id,line_key,customer_id,billing_account_id,
-                profile_ref,state)
-            VALUES (:id,:order,:line,:customer,:account,:ref,'STAGED')
-            ON CONFLICT (order_id,line_key) DO NOTHING
-            """, new MapSqlParameterSource().addValue("id", UUID.randomUUID())
-                .addValue("order", order.id()).addValue("line", line)
-                .addValue("customer", order.customer()).addValue("account", order.account())
-                .addValue("ref", "SPROF-" + order.id() + "-" + line));
-        return null;
+    private String stageService(FulfillmentOrder order,String line) {
+        if (!resources.holdsValid(order.id(),line)) return "RESERVATION_EXPIRED";
+        return services.stage(order,line);
     }
 
-    private boolean holdsValid(UUID order, String line) {
-        Integer count = jdbc.queryForObject("""
-            SELECT count(DISTINCT resource_type) FROM resource_reservations
-            WHERE order_id=:order AND line_key=:line AND state='HELD'
-              AND expires_at>CURRENT_TIMESTAMP
-            """, Map.of("order", order, "line", line), Integer.class);
-        return count != null && count == 2;
-    }
-
-    private String activate(Order order) {
+    private String activate(FulfillmentOrder order) {
         List<String> lines = jdbc.query("""
             SELECT line_key FROM product_order_items WHERE order_id=:id AND role='SUBSCRIPTION'
             ORDER BY line_key
@@ -209,135 +159,25 @@ class FulfillmentFlow {
             """, Map.of("id", order.id()), Integer.class);
         if (pending == null || pending != 0) return "PREREQUISITE_INCOMPLETE";
         for (String line : lines) {
-            if (!holdsValid(order.id(), line)) return "RESERVATION_EXPIRED";
-            Boolean staged = jdbc.queryForObject("""
-                SELECT EXISTS (SELECT 1 FROM synthetic_billing_profiles b
-                    JOIN service_inventory s ON s.order_id=b.order_id AND s.line_key=b.line_key
-                    WHERE b.order_id=:order AND b.line_key=:line
-                      AND b.status='STAGED' AND s.state='STAGED')
-                """, Map.of("order", order.id(), "line", line), Boolean.class);
-            if (!Boolean.TRUE.equals(staged)) return "SERVICE_PROFILE_MISMATCH";
+            if (!resources.holdsValid(order.id(), line)) return "RESERVATION_EXPIRED";
+            boolean staged=billing.isStaged(order.id(),line) && services.isStaged(order.id(),line);
+            if (!staged) return "SERVICE_PROFILE_MISMATCH";
         }
         // Lock held rows in stable resource order before assignment and recheck time under lock.
-        List<UUID> holds = jdbc.query("""
-            SELECT resource_id FROM resource_reservations WHERE order_id=:id AND state='HELD'
-            ORDER BY resource_id FOR UPDATE
-            """, Map.of("id", order.id()), (rs, n) -> (UUID) rs.getObject(1));
-        if (holds.size()!=lines.size()*2 || Boolean.TRUE.equals(jdbc.queryForObject("""
-            SELECT EXISTS (SELECT 1 FROM resource_reservations WHERE order_id=:id AND state='HELD'
-              AND expires_at<=CURRENT_TIMESTAMP)
-            """, Map.of("id", order.id()), Boolean.class))) return "RESERVATION_EXPIRED";
-        Instant activation = Instant.now();
-        Map<String,UUID> parents = new java.util.LinkedHashMap<>();
-        List<Item> items = jdbc.query("""
-            SELECT id,line_key,role,offering_id FROM product_order_items WHERE order_id=:id
-            ORDER BY line_key,CASE role WHEN 'SUBSCRIPTION' THEN 0 WHEN 'BASE_PLAN' THEN 1 ELSE 2 END,
-              component_key
-            """, Map.of("id", order.id()), (rs, n) -> new Item((UUID) rs.getObject(1),
-                rs.getString(2), rs.getString(3), (UUID) rs.getObject(4)));
-        for (Item item : items) {
-            UUID product = UUID.randomUUID();
-            jdbc.update("""
-                INSERT INTO product_inventory(id,role,customer_id,billing_account_id,offering_id,
-                    catalog_revision,originating_order_item_id,status,active_from)
-                VALUES (:id,:role,:customer,:account,:offering,:catalog,:item,'ACTIVE',:at)
-                """, new MapSqlParameterSource().addValue("id", product)
-                    .addValue("role", item.role()).addValue("customer", order.customer())
-                    .addValue("account", order.account()).addValue("offering", item.offering())
-                    .addValue("catalog", order.catalog()).addValue("item", item.id())
-                    .addValue("at", Timestamp.from(activation)));
-            if ("SUBSCRIPTION".equals(item.role())) parents.put(item.line(), product);
-            else {
-                UUID parent = parents.get(item.line());
-                if (parent == null) throw new IllegalStateException("missing subscription parent");
-                jdbc.update("""
-                    INSERT INTO product_relationships(parent_id,child_id,customer_id,billing_account_id,
-                        relation,effective_from)
-                    VALUES (:parent,:child,:customer,:account,:role,:at)
-                    """, new MapSqlParameterSource().addValue("parent", parent)
-                        .addValue("child", product).addValue("customer", order.customer())
-                        .addValue("account", order.account()).addValue("role", item.role())
-                        .addValue("at", Timestamp.from(activation)));
-            }
-            jdbc.update("""
-                INSERT INTO product_prices(product_id,charge_code,quote_price_component_id,kind,
-                    net_amount,tax_amount,gross_amount,period,tax_rate_bps)
-                SELECT :product,c.charge_code,c.id,c.kind,c.net_amount,c.tax_amount,c.gross_amount,
-                    c.period,CASE WHEN c.net_amount=0 THEN 0 ELSE
-                      round(c.tax_amount/c.net_amount*10000)::integer END
-                FROM quote_price_components c JOIN product_order_items i ON i.quote_item_id=c.quote_item_id
-                WHERE i.id=:item
-                """, Map.of("product", product, "item", item.id()));
+        List<UUID> holds=resources.lockHoldsForActivation(order.id(),lines.size()*2);
+        if (holds == null) return "RESERVATION_EXPIRED";
+        Instant activation=Instant.now();
+        Map<String,UUID> parents=inventory.activate(order,activation);
+        for (var entry:parents.entrySet()) {
+            resources.assignLine(order,entry.getKey(),entry.getValue(),activation);
+            billing.activate(order.id(),entry.getKey(),entry.getValue(),activation);
+            services.activate(order.id(),entry.getKey(),entry.getValue(),activation);
         }
-        activateGroup(order, parents);
-        for (Map.Entry<String,UUID> entry : parents.entrySet()) {
-            MapSqlParameterSource args = new MapSqlParameterSource().addValue("order", order.id())
-                .addValue("line", entry.getKey()).addValue("subscription", entry.getValue())
-                .addValue("customer", order.customer()).addValue("account", order.account())
-                .addValue("at", Timestamp.from(activation));
-            jdbc.update("""
-                UPDATE resource_reservations SET state='ASSIGNED',version=version+1
-                WHERE order_id=:order AND line_key=:line AND state='HELD'
-                """, args);
-            jdbc.update("""
-                INSERT INTO resource_assignments(id,reservation_id,resource_id,resource_type,
-                    subscription_id,customer_id,billing_account_id,assigned_at)
-                SELECT gen_random_uuid(),id,resource_id,resource_type,:subscription,:customer,:account,:at
-                FROM resource_reservations WHERE order_id=:order AND line_key=:line AND state='ASSIGNED'
-                """, args);
-            jdbc.update("""
-                UPDATE synthetic_billing_profiles SET status='ACTIVE',subscription_id=:subscription,
-                    activated_at=:at WHERE order_id=:order AND line_key=:line AND status='STAGED'
-                """, args);
-            jdbc.update("""
-                UPDATE service_inventory SET state='ACTIVE',subscription_id=:subscription,
-                    active_from=:at WHERE order_id=:order AND line_key=:line AND state='STAGED'
-                """, args);
-        }
-        jdbc.update("""
-            UPDATE resource_inventory SET status='ASSIGNED',version=version+1
-            WHERE id IN (:ids) AND status='RESERVED'
-            """, Map.of("ids", holds));
+        resources.markAssigned(holds);
         return null;
     }
 
-    private void activateGroup(Order order, Map<String,UUID> parents) {
-        String groupRef = jdbc.query("""
-            SELECT configuration->>'familyGroupRef' FROM quotes WHERE id=:id
-            """, Map.of("id", order.quote()), (rs, n) -> rs.getString(1)).get(0);
-        if (groupRef == null) return;
-        Group group = jdbc.query("""
-            SELECT id,(characteristics->>'familySharedDataGb')::integer
-            FROM product_offerings WHERE offering_ref=:ref AND id IN
-              (SELECT offering_id FROM catalog_revision_offerings WHERE catalog_revision=:catalog)
-            """, Map.of("ref", groupRef, "catalog", order.catalog()), (rs, n) ->
-                new Group((UUID) rs.getObject(1), rs.getInt(2)))
-                .stream().findFirst().orElseThrow(() -> new IllegalStateException("missing family offering"));
-        UUID groupId = UUID.randomUUID();
-        jdbc.update("""
-            INSERT INTO subscription_groups(id,customer_id,billing_account_id,source_quote_id,
-                group_offering_id,catalog_revision,shared_allowance_gb,status)
-            VALUES (:id,:customer,:account,:quote,:offering,:catalog,:allowance,'ACTIVE')
-            """, new MapSqlParameterSource().addValue("id", groupId)
-                .addValue("customer", order.customer()).addValue("account", order.account())
-                .addValue("quote", order.quote()).addValue("offering", group.offering())
-                .addValue("catalog", order.catalog()).addValue("allowance", group.allowance()));
-        for (Map.Entry<String,UUID> entry : parents.entrySet()) {
-            String role = jdbc.queryForObject("""
-                SELECT o.characteristics->>'familyMemberRole' FROM product_order_items i
-                JOIN product_offerings o ON o.id=i.offering_id
-                WHERE i.order_id=:order AND i.line_key=:line AND i.role='BASE_PLAN'
-                """, Map.of("order", order.id(), "line", entry.getKey()), String.class);
-            jdbc.update("""
-                INSERT INTO subscription_group_members(group_id,subscription_id,customer_id,
-                    billing_account_id,member_role)
-                VALUES (:group,:subscription,:customer,:account,:role)
-                """, Map.of("group", groupId, "subscription", entry.getValue(),
-                    "customer", order.customer(), "account", order.account(), "role", role));
-        }
-    }
-
-    private void fail(Order order, Task task, FulfillmentExecutor.Claim claim,
+    private void fail(FulfillmentOrder order, Task task, FulfillmentExecutor.Claim claim,
             String reason, String orderStatus, String outcome) {
         jdbc.update("""
             UPDATE fulfillment_attempts SET outcome=:outcome,ended_at=CURRENT_TIMESTAMP,reason_code=:reason
@@ -358,34 +198,14 @@ class FulfillmentFlow {
         stopOrder(order, orderStatus, reason);
     }
 
-    private void stopOrder(Order order, String status, String reason) {
+    private void stopOrder(FulfillmentOrder order, String status, String reason) {
         jdbc.update("""
             UPDATE fulfillment_tasks SET state='SKIPPED',version=version+1,result_code=:reason
             WHERE order_id=:order AND state='PENDING'
             """, Map.of("order", order.id(), "reason", reason));
-        List<UUID> resources = jdbc.query("""
-            SELECT resource_id FROM resource_reservations WHERE order_id=:id AND state='HELD'
-            ORDER BY resource_id FOR UPDATE
-            """, Map.of("id", order.id()), (rs, n) -> (UUID) rs.getObject(1));
-        if (!resources.isEmpty()) {
-            jdbc.update("""
-                UPDATE resource_reservations SET state=:endState,ended_at=CURRENT_TIMESTAMP,
-                    version=version+1 WHERE order_id=:id AND state='HELD'
-                """, Map.of("id", order.id(), "endState",
-                    "RESERVATION_EXPIRED".equals(reason) ? "EXPIRED" : "RELEASED"));
-            jdbc.update("""
-                UPDATE resource_inventory SET status='AVAILABLE',version=version+1
-                WHERE id IN (:ids) AND status='RESERVED'
-                """, Map.of("ids", resources));
-        }
-        jdbc.update("""
-            UPDATE synthetic_billing_profiles SET status='FAILED'
-            WHERE order_id=:id AND status='STAGED'
-            """, Map.of("id", order.id()));
-        jdbc.update("""
-            UPDATE service_inventory SET state='FAILED'
-            WHERE order_id=:id AND state='STAGED'
-            """, Map.of("id", order.id()));
+        resources.releaseForFailure(order.id(),reason);
+        billing.fail(order.id());
+        services.fail(order.id());
         jdbc.update("UPDATE product_order_items SET status=:status WHERE order_id=:id",
                 Map.of("status", status, "id", order.id()));
         jdbc.update("UPDATE product_orders SET status=:status,version=version+1 WHERE id=:id",
@@ -403,7 +223,7 @@ class FulfillmentFlow {
                     "prior", prior, "next", next, "reason", reason));
     }
 
-    private void audit(Order order, String operation, String outcome) {
+    private void audit(FulfillmentOrder order, String operation, String outcome) {
         jdbc.update("""
             INSERT INTO audit_events(id,correlation_id,actor_ref,operation,outcome)
             VALUES (:id,:trace,:actor,:operation,:outcome)
@@ -411,11 +231,7 @@ class FulfillmentFlow {
                     "actor", order.owner(), "operation", operation, "outcome", outcome));
     }
 
-    private record Order(UUID id, UUID quote, UUID customer, UUID account, String owner,
-            String catalog, String status) {}
     private record Task(String type, String line, String state, UUID token, long version,
             Instant lease) {}
     private record Expired(UUID id, int count) {}
-    private record Item(UUID id, String line, String role, UUID offering) {}
-    private record Group(UUID offering, int allowance) {}
 }

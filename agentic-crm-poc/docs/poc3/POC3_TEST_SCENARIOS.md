@@ -1,5 +1,44 @@
 # PoC 3 — Test scenarios and verification
 
+## Registration discard — 29 December 2026
+
+| ID | Steps and expected result |
+|---|---|
+| REG-DISCARD-01 | Prepare a registration through AI Assistance. Choose Discard registration, then Keep registration: draft/form retained and no discard request. Confirm discard instead: form and active draft clear; another customer query and reload do not restore the form. |
+| REG-DISCARD-02 | Reload with a saved active draft but no local form object. Open New customer and Discard registration: load and identify the saved draft, cancel it after explicit confirmation and clear the workspace binding. |
+| REG-DISCARD-03 | Lose a successful discard response. Retain the form and exact target, disable Keep while uncertain and explicitly retry the same version. One cancellation/audit only; no customer confirmation or duplicate creation. |
+| REG-DISCARD-04 | Discard an unsaved local form: no server draft write. With pending/uncertain registration confirmation, disable discard and retain original status/retry recovery. |
+| REG-DISCARD-05 | Direct API checks: ordinary token/foreign session/stale version/committed draft rejected. Cancelled draft cannot be edited or confirmed. Audit failure rolls cancellation back. Concurrent confirm/discard serializes to exactly one terminal outcome. Gateway invalid/malformed/transport failures retain the active binding. |
+
+[Executed checks, evidence and owner retest](P3_REGISTRATION_DISCARD_VERIFICATION.md). Author verification does not replace owner or independent review.
+
+`VOICE-MIC-01` (29 December 2026): verify the44pxicon button remains inside the request textarea on desktop/390px with reserved text space, correct accessible Start/Stop names and keyboard Enter activation without form submission. Verify pressed Stop state during actual synthetic-microphone recording, disabled control during transcript review, permission failure and late permission cancellation, explicit stop/cancel,30second auto-stop, microphone track release, retained typing, editable/append/replace transcript, size/context guards and only explicit Ask dispatch. [Actual verification and screenshots](../voice/VOICE_MICROPHONE_VERIFICATION.md). ASR quality is not re-scored by this UI change.
+
+## Module-boundary correction checks — 28 December 2026
+
+| ID | Verification |
+|---|---|
+| ARCH-B01 | Analytics API/results/error/filter/pagination/export and restricted-reader parity before and after controller/service/repository extraction; empty/populated responsive UI and unchanged business rows. |
+| ARCH-B02 | Real Spring proxies reject all15internal task operations outside an existing transaction before SQL; each mutation stays in its owning resource/billing/service/product domain. |
+| ARCH-B03 | Early assignment failure and new final order-completion failure roll back products, assignments, profile/service activation and task success together; bounded expired-lease recovery completes once. |
+| ARCH-B04 | Family activation, resource shortage/expiry, technical attempt exhaustion, shared-pool contention, fresh/upgrade fixtures, stale claims, actual JVM restart and expiry/activation serialization retain established outcomes. |
+| ARCH-B05 | Registration/account idempotence/concurrency/rollback, billing/order diagnosis and subscription entry/quote/confirmation/progress/recovery/inventory remain passing on verified disposable fixtures. Legacy mobile smoke uses approved ten-digit search criteria and asserts formatted/short/long/Unicode rejection. |
+
+[Actual commands, results, limitations and frozen evidence](P3_MODULE_BOUNDARY_VERIFICATION.md). Author verification does not close independent or owner acceptance gates.
+
+## Targeted SNAG-001/002 regression cases
+
+| ID | Steps and expected result |
+|---|---|
+| SNAG-001-SEARCH-01 | Choose Mobile number in manual search. Empty/7/9 digits keep Search disabled. Enter exactly ten ASCII digits: Search enables. Submit a synthetic leading-zero number: the exact string reaches search. |
+| SNAG-001-SEARCH-02 | Paste 11/15 digits, country prefix, spaces, punctuation, letters or Unicode digits. Reject the whole invalid paste with inline guidance; do not silently truncate or dispatch. Typed invalid values remain blocked. |
+| SNAG-001-SEARCH-03 | Bypass the textbox via UI API wrapper, manual gateway and Core parser. Invalid lengths/formatting/control characters fail before fetch/Core dispatch/database lookup. Gateway rejection preserves selected customer/account, quote, pending review and context version. Core gives 422 with a mobile field error. |
+| SNAG-001-SEARCH-04 | Name/reference/combined criteria and session/duplicate-parameter guards retain their existing behavior. Registration's 7–15 digit normalization remains valid and its 6/16-digit bounds remain invalid. |
+| SNAG-002-CONTEXT-01 | With an existing selected customer/account, open New customer. Show neutral registration banner; AI Assistance explicitly labels retained IDs as other-task context. No selection or draft write is caused by navigation. |
+| SNAG-002-CONTEXT-02 | Edit registration locally, navigate away, choose Stay: retain local form and neutral banner. Navigate again, choose Discard: return to the prior workspace context. Existing trusted confirmation remains separate. |
+
+[Verification, runnable isolated fixture, limits and deployment instructions](P3_MOBILE_SEARCH_REGISTRATION_CONTEXT_VERIFICATION.md). Author browser checks are synthetic; owner/independent acceptance is pending.
+
 Version 0.9 | 10 December 2026 | Detailed design candidate for P3-M0 owner review. Approved scope and P3-ADR-001–005 remain binding. New UI details, measurement protocols and thresholds require approval before coding.
 
 ## 1. Test strategy and release gates

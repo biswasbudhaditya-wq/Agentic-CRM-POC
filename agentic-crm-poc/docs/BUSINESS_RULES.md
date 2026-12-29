@@ -13,7 +13,7 @@ The [architecture](ARCHITECTURE.md) defines the component boundaries. The [requi
 | ID | Rule | Requirements |
 | --- | --- | --- |
 | BR-01 | Accept name, mobile number, or customer reference. Require at least one nonblank criterion. Reject a supplied criterion that fails validation. When multiple criteria are supplied, all must match. | FR-01 |
-| BR-02 | Match mobile numbers exactly using the canonical form from BR-05. Trim and uppercase customer references before exact lookup. Trim names, collapse internal whitespace, and compare case-insensitively using a literal substring. Sort by normalized name, then by customer reference for a stable order. | FR-01 |
+| BR-02 | Mobile search requires exactly ten ASCII digits, preserved as a string and matched exactly; reject other lengths, spaces, formatting and country prefixes before lookup. This SNAG-001 search correction does not change registration normalization in BR-05. Trim and uppercase customer references before exact lookup. Trim names, collapse internal whitespace, and compare case-insensitively using a literal substring. Sort by normalized name, then by customer reference for a stable order. | FR-01 |
 | BR-03 | Return up to 10 matches per search. An empty list means no matches. If more than 10 match, indicate that the list is truncated and ask the CSR to refine the search. If multiple records match, let the CSR select a returned customer before retrieving details. | FR-02, FR-03 |
 | BR-04 | For the demo CSR, show name, customer reference, and mobile with only the last four digits visible in search results. Customer details may also show status and email when present. Exclude the synthetic identity reference from both views. The owning CSR may see the exact draft attributes on the review card before confirming. | FR-02, FR-03, FR-07 |
 
@@ -53,6 +53,8 @@ The database enforces unique normalized identity references across customers. Sh
 **Traceability:** FR-06–FR-09, SR-03.
 
 ## 4. Draft lifecycle
+
+**REG-DISCARD — owner-approved 29 December 2026:** An explicit CSR discard confirmation may cancel an owned unfinished draft at its reviewed version. Cancellation and its audit commit together; stale/foreign/committed drafts cannot be discarded. Cancelled drafts cannot be edited or confirmed. Replaying the successful cancellation's same or immediately previous version returns the existing result without another audit. Existing customers/accounts are never deleted. Pending or uncertain registration confirmation blocks UI discard and retains the original transaction recovery. Clear saved registration UI/context only after verified cancellation; uncertain discard keeps its target for explicit retry. Unsaved local forms need no server write. [Contract](API_CONTRACTS.md#owner-approved-registration-discard--29-december-2026) and [verification](poc3/P3_REGISTRATION_DISCARD_VERIFICATION.md).
 
 | ID | Condition or event | Required result | Requirements |
 | --- | --- | --- | --- |

@@ -1,0 +1,12 @@
+poc3_voice PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+Voice real gateway boundary checks passed.
+voice-gateway elapsed 1939 ms
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-microphone-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-microphone-390px.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-microphone-recording.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-review-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-review-390px.png
+Voice capture/review/cleanup and explicit-send browser checks passed.
+voice-browser elapsed 48678 ms
+Voice API/browser: no audio-triggered CRM dispatch, no customer/account writes; explicit Ask only.
+Voice disposable database, reader and services cleaned.

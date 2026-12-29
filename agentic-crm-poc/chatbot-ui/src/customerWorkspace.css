@@ -123,7 +123,7 @@
 .p3-glass-theme .p3-contextual .ca-request { background: var(--crm-selected); }
 .p3-glass-theme .p3-contextual .ca-result { background: var(--crm-white); }
 .p3-glass-theme .p3-contextual .ca-scope { color: var(--crm-muted); }
-.p3-glass-theme .voice-input { background: var(--crm-ai-soft); border-color: #a5ddea; }
+.p3-glass-theme .voice-input { background: transparent; }
 .p3-glass-theme .voice-heading strong, .p3-glass-theme .voice-recording { color: var(--crm-ai-text); }
 .p3-glass-theme .voice-badge { background: var(--crm-selected); color: #1e40af; }
 .p3-glass-theme .voice-error { background: var(--crm-danger-bg); color: var(--crm-danger); border-left-color: var(--crm-danger); }

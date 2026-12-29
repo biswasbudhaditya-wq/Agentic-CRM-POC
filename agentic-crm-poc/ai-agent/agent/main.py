@@ -18,7 +18,7 @@ from .evaluation_client import EvaluationClient, EvaluationReadError, export_csv
 from .chat import ChatService
 from .config import Settings
 from .contextual_assistance import ContextualAssistance, ContextualError
-from .contextual_customers import RegistrationCapability
+from .contextual_customers import RegistrationCapability, draft_record
 from .interaction_telemetry import record as record_interaction
 from .crm_client import AccountOutcomeUnknown, ConfirmationOutcomeUnknown, CrmClient, CrmInvalidResponse, CrmUnavailable, TrustedCrmClient
 from .ollama_client import ModelInvalidResponse, ModelUnavailable, OllamaClient
@@ -493,6 +493,8 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
                 name not in permitted or not value.strip() for name, value in fields):
             raise AgentError(400, "INVALID_REQUEST", "Supply one nonblank name, mobile or customerRef criterion per field.")
         criteria = dict(fields)
+        if "mobile" in criteria and not re.fullmatch(r"[0-9]{10}", criteria["mobile"]):
+            raise AgentError(422, "INVALID_MOBILE", "Supply exactly 10 digits for mobile search, without spaces or a country code.")
         with session.lock:
             revoke_pending_order_review(session, request.state.correlation_id)
             status, payload = crm.search(criteria, session.reference, request.state.correlation_id)
@@ -1098,6 +1100,39 @@ def create_app(*, model=None, choose_billing_follow_up=None) -> FastAPI:
             if status == 200:
                 bind_draft(session, payload)
         return JSONResponse(status_code=status, content=payload)
+
+    @app.post("/api/drafts/{id}/discard", summary="Explicitly discard an owned registration draft")
+    def discard_draft(id: str, body: ReviewedDraftRequest, request: Request) -> JSONResponse:
+        require_ui_origin(request)
+        session = require_session(request)
+        draft_id = resource_uuid(id)
+        with session.lock:
+            if any(run.busy for run in session.contextual_runs.values()):
+                raise AgentError(409, "ASSISTANCE_IN_PROGRESS", "Stop or finish the current assistance before discarding registration.")
+            if session.active_draft_id is not None and session.active_draft_id != draft_id:
+                raise AgentError(409, "STALE_DRAFT", "A different registration is active. Review it before discarding.")
+            status, payload = trusted_crm.discard_draft(draft_id, body.version, session.reference, request.state.correlation_id)
+            if status == 200:
+                draft_record(payload)
+                if (payload.get("draftId") != str(draft_id) or payload.get("state") != "CANCELLED"
+                        or type(payload.get("version")) is not int or payload["version"] not in {body.version, body.version + 1}
+                        or not isinstance(payload.get("attributes"), dict) or not isinstance(payload.get("validation"), dict)):
+                    raise CrmInvalidResponse
+                if session.active_draft_id == draft_id:
+                    session.active_draft_id = None
+                    session.active_draft_version = None
+                    session.selection_epoch += 1
+                for run in session.contextual_runs.values():
+                    if run.draft_binding and run.draft_binding[0] == str(draft_id):
+                        run.state, run.cards, run.offers = "CANCELLED", [], {}
+                        run.draft_binding = None
+                        run.receipts.clear()
+                        run.completed_cards.clear()
+                        run.history.clear()
+                        run.pending_task = None
+                        run.version += 1
+                return JSONResponse(content={"draft": payload, "workspace": session.workspace()})
+            return JSONResponse(status_code=status, content=payload)
 
     @app.patch("/api/manual/drafts/{id}", summary="Edit the active manual registration draft")
     def manual_edit_draft(id: str, body: ManualDraftEditRequest, request: Request) -> JSONResponse:

@@ -1,5 +1,7 @@
 # Agentic Telecom CRM — Architecture
 
+> **Historical PoC 1 baseline.** The scope, UI and six-table model below describe the verified November 2026 prototype. For the current approved PoC 3 architecture use [POC3_ARCHITECTURE.md](poc3/POC3_ARCHITECTURE.md) and its ADRs. Later approved extensions include [AI Assistance](poc3/P3_CONTEXTUAL_ASSISTANCE_DESIGN.md) and [experimental local dictation](voice/VOICE_INPUT_DESIGN.md). The [module-boundary correction handoff](poc3/P3_MODULE_BOUNDARY_VERIFICATION.md) records the December 2026 service/repository extraction. Preserve the remainder as historical evidence rather than treating its exclusions as current PoC 3 exclusions.
+
 **Version** 0.1 · **Status** PoC 1 as implemented and verified · **Date** 29 November 2026
 
 ## 1. Purpose and scope

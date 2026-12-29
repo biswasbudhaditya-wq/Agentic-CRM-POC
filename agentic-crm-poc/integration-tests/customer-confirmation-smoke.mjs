@@ -175,3 +175,34 @@ for (const { index, table, condition } of [
 }
 assert.equal(sql(countSql), "59|59|59|9|9");
 console.log("Confirmation smoke test passed: recovery, authorization, draft validation, concurrent retries and conflicts, and atomic rollback.");
+
+// Explicit draft discard is an owned/versioned trusted action, never a customer deletion.
+const beforeDiscard = sql(countSql);
+const abandoned = await draft(94);
+const discardDraft = (value, overrides={}) => request('/api/drafts/' + value.draftId + '/discard', {
+  method:'POST', token:trusted, body:{version:value.version}, ...overrides });
+expect(await discardDraft(abandoned,{token:tool}),403,'FORBIDDEN');
+expect(await discardDraft(abandoned,{session:owner+'-foreign'}),404,'DRAFT_NOT_FOUND');
+expect(await discardDraft(abandoned,{body:{version:abandoned.version+1}}),409,'STALE_DRAFT');
+expect(await discardDraft(primary),409,'DRAFT_ALREADY_COMMITTED');
+const cancelled = expect(await discardDraft(abandoned),200);
+assert.equal(cancelled.state,'CANCELLED');assert.equal(cancelled.version,abandoned.version+1);
+assert.deepEqual(expect(await discardDraft(abandoned),200),cancelled);
+assert.equal(sql(`SELECT count(*) FROM audit_events WHERE operation='DRAFT_DISCARD' AND draft_id='${abandoned.draftId}'`),'1');
+assert.equal(expect(await request('/api/drafts/'+abandoned.draftId),200).state,'CANCELLED');
+expect(await request('/api/drafts/'+abandoned.draftId,{method:'PATCH',body:{version:cancelled.version,attributes:{fullName:'Must not reopen'}}}),409,'DRAFT_CANCELLED');
+expect(await confirm(attempt(cancelled)),409,'DRAFT_CANCELLED');
+assert.equal(sql(countSql),beforeDiscard);
+const interrupted = await draft(95);
+sql("ALTER TABLE audit_events ADD CONSTRAINT discard_fault CHECK(operation <> 'DRAFT_DISCARD') NOT VALID");
+try {
+  expect(await discardDraft(interrupted),500,'INTERNAL_ERROR');
+  assert.equal(expect(await request('/api/drafts/'+interrupted.draftId),200).state,'READY');
+} finally { sql('ALTER TABLE audit_events DROP CONSTRAINT discard_fault'); }
+expect(await discardDraft(interrupted),200);
+const competing = await draft(96);
+const race = await Promise.all([confirm(attempt(competing)),discardDraft(competing)]);
+const finalDraft = expect(await request('/api/drafts/'+competing.draftId),200);
+if (race[0].status===201) {expect(race[1],409,'DRAFT_ALREADY_COMMITTED');assert.equal(finalDraft.state,'COMMITTED');}
+else {expect(race[0],409,'DRAFT_CANCELLED');expect(race[1],200);assert.equal(finalDraft.state,'CANCELLED');}
+console.log('Registration discard: trusted ownership/version, replay, no reopen/confirmation, audit rollback and confirm/discard race passed.');

@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { setTimeout as wait } from 'node:timers/promises';
 
 const db = process.env.CRM_TEST_DB;
-assert.match(db ?? '', /^agentic_crm_poc3_m10_(?:flow|flow_upgrade|flow_family|flow_partial|flow_fault|flow_limit|flow_expiry)_test_[a-z0-9_]+$/);
+assert.match(db ?? '', /^agentic_crm_poc3_m10_(?:flow|flow_upgrade|flow_family|flow_partial|flow_fault|flow_latefault|flow_limit|flow_expiry)_test_[a-z0-9_]+$/);
 const core = process.env.CRM_API_URL;
 const customer = 'a0000000-0000-4000-8000-000000000001';
 const account = 'a0000000-0000-4000-8002-000000000001';
@@ -106,12 +106,14 @@ function expireClaim(id) {
     sql('ALTER TABLE fulfillment_tasks ENABLE TRIGGER fulfillment_tasks_transition_guard');
   }
 }
-if (['fault', 'limit', 'expiry'].includes(process.env.CRM_M10_SCENARIO)) {
-  // Disposable activation fault: force the assignment insert to fail mid-transaction.
+if (['fault', 'latefault', 'limit', 'expiry'].includes(process.env.CRM_M10_SCENARIO)) {
+  const lateFault = process.env.CRM_M10_SCENARIO === 'latefault';
+  const faultTable = lateFault ? 'product_orders' : 'resource_assignments';
+  // Disposable-only failure: either first assignment or final order completion after all domain effects.
   sql(`CREATE FUNCTION test_assignment_fault() RETURNS trigger LANGUAGE plpgsql AS $$
     BEGIN RAISE EXCEPTION 'injected activation rollback'; END; $$;
-    CREATE TRIGGER test_assignment_fault BEFORE INSERT ON resource_assignments
-    FOR EACH ROW EXECUTE FUNCTION test_assignment_fault();`);
+    CREATE TRIGGER test_assignment_fault BEFORE ${lateFault ? 'UPDATE' : 'INSERT'} ON ${faultTable}
+    FOR EACH ROW ${lateFault ? "WHEN (NEW.status='COMPLETED')" : ''} EXECUTE FUNCTION test_assignment_fault();`);
   const item = await order();
   async function awaitActivation(number) {
     const until = Date.now() + 14000;
@@ -130,6 +132,15 @@ if (['fault', 'limit', 'expiry'].includes(process.env.CRM_M10_SCENARIO)) {
   assert.equal(sql('SELECT count(*) FROM resource_assignments'), '0');
   assert.equal(sql(`SELECT count(*) FROM resource_reservations WHERE order_id='${item.orderId}'
     AND state='HELD'`), '2');
+  if (lateFault) {
+    assert.equal(sql(`SELECT status FROM product_orders WHERE id='${item.orderId}'`), 'IN_PROGRESS');
+    assert.equal(sql("SELECT count(*) FROM resource_inventory WHERE status='ASSIGNED'"), '0');
+    assert.equal(sql("SELECT count(*) FROM synthetic_billing_profiles WHERE status='ACTIVE'"), '0');
+    assert.equal(sql("SELECT count(*) FROM service_inventory WHERE state='ACTIVE'"), '0');
+    assert.equal(sql("SELECT count(*) FROM synthetic_billing_profiles WHERE status='STAGED'"), '1');
+    assert.equal(sql("SELECT count(*) FROM service_inventory WHERE state='STAGED'"), '1');
+    assert.equal(sql(`SELECT count(*) FROM fulfillment_tasks WHERE order_id='${item.orderId}' AND task_type='ACTIVATE' AND state='SUCCEEDED'`), '0');
+  }
   if (process.env.CRM_M10_SCENARIO === 'limit') {
     for (let attempt = 1; attempt <= 3; attempt += 1) {
       if (attempt > 1) { await awaitActivation(attempt); await wait(500); }
@@ -147,7 +158,7 @@ if (['fault', 'limit', 'expiry'].includes(process.env.CRM_M10_SCENARIO)) {
     console.log('P3-M10 three-attempt technical limit and cleanup passed.');
     process.exit(0);
   }
-  sql('DROP TRIGGER test_assignment_fault ON resource_assignments; DROP FUNCTION test_assignment_fault();');
+  sql(`DROP TRIGGER test_assignment_fault ON ${faultTable}; DROP FUNCTION test_assignment_fault();`);
   if (process.env.CRM_M10_SCENARIO === 'expiry') {
     sql(`UPDATE resource_reservations SET expires_at=created_at + interval '1 second',
       version=version+1 WHERE order_id='${item.orderId}' AND state='HELD'`);

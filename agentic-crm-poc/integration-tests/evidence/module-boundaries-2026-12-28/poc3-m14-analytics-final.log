@@ -1,0 +1,14 @@
+Evaluation read pool binding and restricted login verified.
+poc3_m14_analytics PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m14-analytics-empty.png
+P3-M14 analytics browser verification passed.
+poc3-m14-browser elapsed 1057 ms
+P3-M14 analytics API passed 429 assertions; no business mutations.
+poc3-m14-api elapsed 798 ms
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m14-analytics-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m14-analytics-390px.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m14-analytics-trace.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/poc3-m14-analytics-incomplete.png
+P3-M14 analytics browser verification passed.
+poc3-m14-browser elapsed 2601 ms
+M14 disposable database, reader logins and services cleaned up.

@@ -3,6 +3,8 @@ package com.agenticcrm.core;
 import static com.agenticcrm.core.CrmRequests.failure;
 
 import java.time.Instant;
+import java.sql.Timestamp;
+import org.springframework.transaction.annotation.Propagation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -142,6 +144,103 @@ class ResourceInventory {
             WHERE id IN (:ids) AND status='RESERVED'
             """, Map.of("ids", resources));
         return resources.size();
+    }
+
+    // Task-level operations join the coordinator transaction; no HTTP endpoint exposes these methods.
+    @Transactional(propagation = Propagation.MANDATORY)
+    public String reserveForTask(FulfillmentOrder order, String line, String type) {
+        var args = Map.of("order", order.id(), "line", line, "type", type);
+        List<Timestamp> held = jdbc.query("""
+            SELECT expires_at FROM resource_reservations WHERE order_id=:order AND line_key=:line
+              AND resource_type=:type AND state='HELD' FOR UPDATE
+            """, args, (rs, n) -> rs.getTimestamp(1));
+        if (!held.isEmpty()) return held.get(0).toInstant().isAfter(Instant.now())
+                ? null : "RESERVATION_EXPIRED";
+        UUID resource = jdbc.query("""
+            SELECT id FROM resource_inventory WHERE resource_type=:type AND status='AVAILABLE'
+            ORDER BY resource_ref LIMIT 1 FOR UPDATE SKIP LOCKED
+            """, Map.of("type", type), (rs, n) -> (UUID) rs.getObject(1))
+                .stream().findFirst().orElse(null);
+        if (resource == null) return type + "_UNAVAILABLE";
+        jdbc.update("""
+            INSERT INTO resource_reservations(id,resource_id,resource_type,order_id,customer_id,
+                billing_account_id,line_key,state,expires_at)
+            VALUES (:id,:resource,:type,:order,:customer,:account,:line,'HELD',
+                CURRENT_TIMESTAMP + interval '5 minutes')
+            """, new MapSqlParameterSource().addValue("id", UUID.randomUUID())
+                .addValue("resource", resource).addValue("type", type).addValue("order", order.id())
+                .addValue("customer", order.customer()).addValue("account", order.account())
+                .addValue("line", line));
+        jdbc.update("UPDATE resource_inventory SET status='RESERVED',version=version+1 WHERE id=:id",
+                Map.of("id", resource));
+        return null;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public boolean holdsValid(UUID order, String line) {
+        Integer count = jdbc.queryForObject("""
+            SELECT count(DISTINCT resource_type) FROM resource_reservations
+            WHERE order_id=:order AND line_key=:line AND state='HELD'
+              AND expires_at>CURRENT_TIMESTAMP
+            """, Map.of("order", order, "line", line), Integer.class);
+        return count != null && count == 2;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public List<UUID> lockHoldsForActivation(UUID orderId,int expected) {
+        List<UUID> holds = jdbc.query("""
+            SELECT resource_id FROM resource_reservations WHERE order_id=:id AND state='HELD'
+            ORDER BY resource_id FOR UPDATE
+            """, Map.of("id", orderId), (rs, n) -> (UUID) rs.getObject(1));
+        if (holds.size()!=expected || Boolean.TRUE.equals(jdbc.queryForObject("""
+            SELECT EXISTS (SELECT 1 FROM resource_reservations WHERE order_id=:id AND state='HELD'
+              AND expires_at<=CURRENT_TIMESTAMP)
+            """, Map.of("id", orderId), Boolean.class))) return null;
+        return holds;
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void assignLine(FulfillmentOrder order,String line,UUID subscription,Instant activation) {
+        var args=new MapSqlParameterSource().addValue("order",order.id()).addValue("line",line)
+            .addValue("subscription",subscription).addValue("customer",order.customer())
+            .addValue("account",order.account()).addValue("at",Timestamp.from(activation));
+            jdbc.update("""
+                UPDATE resource_reservations SET state='ASSIGNED',version=version+1
+                WHERE order_id=:order AND line_key=:line AND state='HELD'
+                """, args);
+            jdbc.update("""
+                INSERT INTO resource_assignments(id,reservation_id,resource_id,resource_type,
+                    subscription_id,customer_id,billing_account_id,assigned_at)
+                SELECT gen_random_uuid(),id,resource_id,resource_type,:subscription,:customer,:account,:at
+                FROM resource_reservations WHERE order_id=:order AND line_key=:line AND state='ASSIGNED'
+                """, args);
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void markAssigned(List<UUID> holds) {
+        jdbc.update("""
+            UPDATE resource_inventory SET status='ASSIGNED',version=version+1
+            WHERE id IN (:ids) AND status='RESERVED'
+            """, Map.of("ids", holds));
+    }
+
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void releaseForFailure(UUID orderId,String reason) {
+        List<UUID> resources = jdbc.query("""
+            SELECT resource_id FROM resource_reservations WHERE order_id=:id AND state='HELD'
+            ORDER BY resource_id FOR UPDATE
+            """, Map.of("id", orderId), (rs, n) -> (UUID) rs.getObject(1));
+        if (!resources.isEmpty()) {
+            jdbc.update("""
+                UPDATE resource_reservations SET state=:endState,ended_at=CURRENT_TIMESTAMP,
+                    version=version+1 WHERE order_id=:id AND state='HELD'
+                """, Map.of("id", orderId, "endState",
+                    "RESERVATION_EXPIRED".equals(reason) ? "EXPIRED" : "RELEASED"));
+            jdbc.update("""
+                UPDATE resource_inventory SET status='AVAILABLE',version=version+1
+                WHERE id IN (:ids) AND status='RESERVED'
+                """, Map.of("ids", resources));
+        }
     }
 
     record Item(String resourceRef, String resourceType, String syntheticIdentifier, String status) {}

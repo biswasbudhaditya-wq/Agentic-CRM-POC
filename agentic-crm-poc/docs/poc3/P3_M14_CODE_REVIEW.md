@@ -1,5 +1,7 @@
 # P3-M14 author code review
 
+**Subsequent architecture review, 28 December 2026:** The original review below verified query authorization/results but did not resolve controller-to-repository separation. The later owner-approved correction moves reporting SQL to `EvaluationRepository` and calculation/orchestration to `EvaluationService`, retaining `EvaluationDatabase` isolation. Original line references describe the historical implementation. See [current source mapping and verification](P3_MODULE_BOUNDARY_VERIFICATION.md). Independent human review remains pending.
+
 **Date:** 16 December 2026. **Scope:** locally implemented M14 reporting/analytics changes. Independent human review remains deferred by the owner.
 
 No new Critical or High finding was identified in this author review. The result is bounded by the verification below; it does not close the previously deferred billing AI, priority or business-evidence gates.

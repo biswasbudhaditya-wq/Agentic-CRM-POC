@@ -1,0 +1,25 @@
+phase5 PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: /api/customers?mobile=%2B%28202%29+555-0102
+
+422 !== 200
+
+    at get (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/customer-read-smoke.mjs:20:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/customer-read-smoke.mjs:53:18 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 422,
+  expected: 200,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.16.0
+customer-read-smoke failed
+
+1 !== 0
+

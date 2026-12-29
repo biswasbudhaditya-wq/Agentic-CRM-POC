@@ -24,12 +24,11 @@ record CustomerSearchInput(String name, String mobile, String customerRef) {
                     "Provide a name, mobile number, or customer reference.");
         }
         String name = CrmInput.normalizeName(value(parameters, "name", 120));
-        String mobile = value(parameters, "mobile", 32);
+        String mobile = parameters.containsKey("mobile") ? parameters.getFirst("mobile") : "";
         String customerRef = value(parameters, "customerRef", 64).toUpperCase(Locale.ROOT);
         if (parameters.containsKey("mobile")) {
-            mobile = CrmInput.mobileDigits(mobile);
-            if (mobile == null) {
-                throw validationFailure("mobile", "INVALID_MOBILE", "Supply a mobile number with 7 to 15 digits.");
+            if (mobile == null || !mobile.matches("[0-9]{10}")) {
+                throw validationFailure("mobile", "INVALID_MOBILE", "Supply exactly 10 digits for mobile search, without spaces or a country code.");
             }
         }
         return new CustomerSearchInput(name, mobile, customerRef);

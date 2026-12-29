@@ -179,6 +179,10 @@ class CrmClient(_CrmTransport):
 
 
 class TrustedCrmClient(_CrmTransport):
+    def discard_draft(self, draft_id, version, session, trace):
+        return _record(self._request("POST", f"/drafts/{draft_id}/discard", session, trace, {"version": version}),
+                       "draftId", draft_id, {"version", "state", "attributes", "validation", "expiresAt"})
+
     def authorize_order_review(self, quote_id, needs_version, advisory, session, trace):
         body = {"needsVersion": needs_version}
         if advisory is not None:

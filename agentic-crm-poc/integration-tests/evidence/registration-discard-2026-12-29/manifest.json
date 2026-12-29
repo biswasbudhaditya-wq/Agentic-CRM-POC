@@ -1,0 +1,80 @@
+{
+  "date": "2026-12-29",
+  "timezone": "Asia/Calcutta",
+  "baselineCommit": "3ba3103e9dde07c6950302560ff3bea231ab277b",
+  "branch": "poc3-development",
+  "scope": "Explicit confirmed registration draft discard; current working tree includes earlier authorized changes.",
+  "results": {
+    "agentTests": {
+      "passed": 363,
+      "log": "agent-final-corrected.log"
+    },
+    "nodeTests": {
+      "passed": 36,
+      "log": "node-final.log"
+    },
+    "coreBuild": "PASS",
+    "frontendBuild": "PASS",
+    "coreRegression": "PASS",
+    "browserFinal": "PASS",
+    "browserDatabase": {
+      "cancelledDrafts": 2,
+      "discardAudits": 2,
+      "customers": 50,
+      "accounts": 50,
+      "creationTransactions": 0,
+      "cleanup": "PASS"
+    }
+  },
+  "limitations": [
+    "Scripted registration model fixture; not a model-quality evaluation.",
+    "Owner/independent acceptance pending.",
+    "Owner live services and records untouched.",
+    "No migration, dependency install, commit or push.",
+    "In-memory session lifetime and prior AI/voice/human gates unchanged."
+  ],
+  "sourceAndBuildSha256": {
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftController.java": "ff5176e65db01d3404d0391e10ef12170c6d837e5a69850a94420f34498e2dee",
+    "crm-backend/src/main/java/com/agenticcrm/core/DraftService.java": "8c337f1c5b9fc88cc33f44c8a0a854bc9d7a3a1f5a1a5e76e0bda67ff1b08f9a",
+    "ai-agent/agent/crm_client.py": "0eb2e78403e48f308e6b0336d5dfc1563880a282a85175fa6d45282f91b68144",
+    "ai-agent/agent/main.py": "ff4d7912b8540a67c33ef8c4ca32a7bd041fa7117514de1c123a181ec147a385",
+    "ai-agent/tests/test_registration_discard_http.py": "87c54c80382c70f9166e555463b43e4f9f1d2d275a1ad571fe174d6068d5db82",
+    "chatbot-ui/src/TraditionalCrmLive.tsx": "664227764ca44c62a1d252ae567e5596c8ab435f7688910dc6477cf0f46965d0",
+    "chatbot-ui/src/ContextualAssistant.tsx": "2e9dee1b08e6bc5c1dded4ff81ee8d19671b50987654118510f55cfa19de0c9e",
+    "chatbot-ui/src/traditionalApi.ts": "d0dc3ffdd0873f5843a7968a752296035969be512bcf3df4da1cf6c95e09b0a7",
+    "chatbot-ui/src/workspaceApi.ts": "b87df02eeb92533fc2e7fdec3db5fd97505931506c7fcee6efafa04a93164cb6",
+    "integration-tests/customer-confirmation-smoke.mjs": "964b4f7c2426c333dc2570a13c2e92f5fb1e4b73303b6614fb44efd0f9ab1ef7",
+    "integration-tests/registration-discard-browser.mjs": "b1780380040229ad7e13b12ea4706db031da3295fb1e468d46d5e5c91077090f",
+    "integration-tests/run-m4.mjs": "d84eec870d8d4b12283d66926dbaff1dcff8276817b45ac87bdc859574b7c730",
+    "docs/core-crm.openapi.yaml": "924e79e192330076f4dbafdd52853a1855fef31e12c49bf7cec2ce63a138fd89",
+    "docs/API_CONTRACTS.md": "4b2c680c7353ffce1d171e44fd3b9d3a0b177756bcf6e832f8e3948b457cd31f",
+    "docs/BUSINESS_RULES.md": "f078095c2fe6d394b86b26dd06c6ce1c6ffe7fc1f9a7519482dfbba135e14d58",
+    "docs/poc3/POC3_API_CONTRACTS.md": "7f40e345d0301969ced6944646d2daa3c1829a2bf915b9c136ef31abb1643aec",
+    "docs/poc3/POC3_UI_DESIGN.md": "fc80bb47466b3053bc9adf430b393b6016bc4a0e66bfc9d56df3bc206eee0f89",
+    "docs/poc3/POC3_TEST_SCENARIOS.md": "fc13b2cc8e0d33b6f95aed6ef04ef43f1f323b7561776d2c2e5098a040a9ec02",
+    "docs/poc3/P3_REGISTRATION_DISCARD_VERIFICATION.md": "64b6f27cfd81307f0d3d4782ff86bdd02d531c96feff9084be1e1c7ac90acbf2",
+    "docs/poc3/P3_SNAG_LIST.md": "261a17da168bc02dfa4ee2f4d11f0736b415e16d3eb0a773a367a8304c039fae",
+    "README.md": "243b59adaed6d0397bf1bb7e6ea56a9ea3d753d10a2eba6c3bbc2a20d918910f",
+    "MEMORY.md": "8029174e1d26b19bff91a321c6053e997b694cebb59bd706607b33009c82bea7",
+    "crm-backend/target/crm-backend-0.1.0-SNAPSHOT.jar": "8a693c92ce30491bdd676571f7c7b8b60a912c06a6790ad0d602df5ac50441d1",
+    "chatbot-ui/dist/assets/index-7clspoS0.css": "5ee732bde374aa1cce6ebacef98b1d69e92df2b509a965d7cd517cd197681b50",
+    "chatbot-ui/dist/assets/index-C3LMT3qz.js": "e1d4cae3e84fe96a8f1b671887ffdf5f7a431468c9e30f04d74a9243b2fe848b",
+    "chatbot-ui/dist/index.html": "cb200d421639a6178b525c31f6503310041af2c21d284078b742821f43f54bce"
+  },
+  "evidenceSha256": {
+    "agent-final-corrected.log": "719db4fd26771384e7c9bb5e9e5f889c7b693b00fc0862ec03f81baa79a770d4",
+    "agent-final.log": "bee03df379ae8c4431d46420e5178ea9f755446187b5b6ef610e2dd5c542d3ff",
+    "agent-tests.log": "bbdeb24b6ba04aad7ed6c0994ab017aec2a9b394820b0077e0693c2d35430900",
+    "browser-final.log": "b05dff51a7145e44a40fe82511f2e16ad55923d63cf5784a3c7d56224c8425ba",
+    "browser-harness-setup-failure.log": "2c9cc69f43d0b34f95a5035b1f2283196f4f6baf71479523b81e323321f7c7cd",
+    "browser-regression.log": "8401c9448708c584e9954cb35cc8611b46076842773ef7585b8b17e4ed74eed4",
+    "browser-selector-failure.log": "e626199d08935a1114a293c3d70c1fced5bf4f597cb73cbe3431accde0cb9bc1",
+    "core-build.log": "9fe125b3625d658dead60d5532550743127bc1a644a8541cf86adc331b1e2524",
+    "core-regression.log": "780298fa06e9687ea228793aaa4cb9a3729e094bd7f0a02538d3948706e76601",
+    "discard-confirm-390px.png": "2c5e836e956f2a9170f454b7257c4bb46b2d630f491bcf51744174b9c39d2bed",
+    "discard-confirm-desktop.png": "36c4994b3caf64f62104007615330795182961a1d5e5835c7e7059de8c38d8d1",
+    "discard-retry-desktop.png": "668c6470ebb8e6063b3cfd66d14baa07c905322fb85c4f12a8b4634db13f8e42",
+    "node-final.log": "70606c81ad018abfe461b081f23265a21c1784f4ccea875e75055f7beef70076",
+    "ui-build.log": "a59453aa25bd903e1f8d5c4c8d53605e0f0db9a1a81e4c93599d437f403ebc61"
+  }
+}

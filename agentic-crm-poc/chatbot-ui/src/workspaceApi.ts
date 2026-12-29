@@ -13,7 +13,7 @@ export type WorkspaceContext = {
   allowedActions: string[];
 };
 
-function valid(value: unknown): value is WorkspaceContext {
+export function isWorkspaceContext(value: unknown): value is WorkspaceContext {
   if (!isRecord(value) || !Number.isSafeInteger(value.contextVersion) || Number(value.contextVersion) < 0 ||
       !Array.isArray(value.allowedActions) || !value.allowedActions.every((action) => typeof action === 'string') ||
       value.subscription !== null ||
@@ -56,7 +56,7 @@ async function request(method: 'GET' | 'POST', body?: object, signal?: AbortSign
       response.status, typeof error.code === 'string' ? error.code : undefined,
       response.headers.get('X-Correlation-Id') ?? undefined);
   }
-  if (!valid(payload)) throw new AgentRequestError('The workspace returned invalid context.', 502);
+  if (!isWorkspaceContext(payload)) throw new AgentRequestError('The workspace returned invalid context.', 502);
   return payload;
 }
 

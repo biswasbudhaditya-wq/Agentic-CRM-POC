@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-29",
+  "scope": "Owner-approved inline microphone presentation; existing dictation safety preserved",
+  "baselineCommit": "3ba3103e9dde07c6950302560ff3bea231ab277b",
+  "frontendBuild": "PASS",
+  "disposableVoiceGatewayBrowser": "PASS",
+  "ownerAcceptance": "PENDING",
+  "independentReview": "PENDING",
+  "recognition": "SCRIPTED_ASR_NOT_QUALITY_EVIDENCE",
+  "capture": "SYNTHETIC_MICROPHONE_REAL_AUDIOWORKLET",
+  "liveServicesRestarted": false,
+  "schemaOrBackendChanges": false,
+  "initialFailures": [
+    "incomplete keyboard harness event",
+    "outdated pre-SNAG-008 active-context text expectation"
+  ],
+  "sources": {
+    "chatbot-ui/src/VoiceInput.tsx": "0f335dc52ddff461238d9a18bbab855e59c2592eb10eb31b74790c33da287a35",
+    "chatbot-ui/src/ContextualAssistant.tsx": "2068fe8fca8dee6c2e3df38da3c2b0938062574e72a13652c02da2bc8b65203c",
+    "chatbot-ui/src/voice.css": "89c6e2bd6e9fc95ce295fbd9ce73ec8189f6acd39c93456ce70fdebeaa81e763",
+    "chatbot-ui/src/customerWorkspace.css": "0b47900b496622f6931afb0e73f35f44f5374a9007f6ff3d7de69fce2b2b8ee3",
+    "integration-tests/voice-browser.mjs": "23c3fae30f5691757de07b0a19a4650d8906861383b7bd821cdb9c23880e956a"
+  },
+  "artifacts": {
+    "voice-microphone-390px.png": "f19334e30792ef5f828e8c88040a8ae2f513c0b4696cab5cfc1b67d45d7421c5",
+    "voice-review-desktop.png": "d1eb2b9a941f7501673aa4653aeb36dbc7fc7fcc339f81be8712e599fcf3e570",
+    "initial-keyboard-harness-failure.log": "db00a35d3c230e63fe13fe4b827714e03379fa14b13b1a24743684a694f0d99a",
+    "voice-review-390px.png": "05e3d16b9bf0363c93e676322ac8a97a3913bc4a801ce1a90e99c86900a83eea",
+    "voice-microphone-recording.png": "8eb7ff311350cb5f3acea88d821416493b90ee52c48ce20a17064977ebd5e625",
+    "voice-browser.json": "3228a6dc6e93cf7d203eedc820724cdaeb3105344a6a1840b4aab388f9301554",
+    "previous-scope-expectation-failure.log": "bcb05881f3ea7bd28d04d120a12b4996170200af76a785295e96bdc614c30165",
+    "voice-microphone-desktop.png": "4f72b4d0449033f5c29e585616c3e29ac01b117e0cad445d9ec761bac0c3d28e",
+    "verification.log": "b899c605a03c0ce05bb2c71196385291a4475fcbf19544710d4d294d153909dd",
+    "voice-gateway.json": "d302ada484a7f81354ee64137f5be8ffc457c143a190b7782de1f236a206d84d"
+  }
+}

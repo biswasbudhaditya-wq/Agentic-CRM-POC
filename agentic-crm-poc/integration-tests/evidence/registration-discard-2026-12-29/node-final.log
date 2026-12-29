@@ -1,0 +1,46 @@
+✔ opens the exact selected customer with its non-default account and account pagination intact (0.775917ms)
+✔ opens a selected customer without requiring an account selection (0.085292ms)
+✔ rejects a stale or foreign card before any request (0.203834ms)
+✔ cross-tab scope change blocks detail reads before opening (0.293083ms)
+✔ scope changes while profile/account reads are pending suppress navigation data (0.145084ms)
+✔ foreign profile response, unavailable reads and canceled navigation cannot open a customer (0.607958ms)
+Observer reporter validation passed with synthetic validator fixtures only; no human study result generated.
+✔ integration-tests/contextual-usability-report.test.mjs (37.421958ms)
+✔ customer tabs have canonical routes and distinct owned detail intent (0.6615ms)
+✔ legacy URLs retain their existing screen and detail interpretation (0.089125ms)
+✔ malformed paths and ambiguous account intent cannot resolve to record content (0.086375ms)
+✔ new subscription precedes generic inventory ID parsing and remains scoped intent (0.066792ms)
+1:46:20 PM [vite] (client) Re-optimizing dependencies because vite config has changed
+✔ SNAG-001: frontend blocks invalid mobile before fetch and preserves exact valid criteria (124.1655ms)
+✔ evaluation schedules are seeded, separate, and contain five trials per fixture (2.8855ms)
+✔ scoring requires the scoped read, exact amounts, trace, and actual verified source IDs (8.222834ms)
+✔ summary counts correct partial outcomes and keeps missing latency out of percentiles (0.232875ms)
+✔ live panel threshold requires 27 correct results in a complete panel without billing writes (0.189375ms)
+✔ adaptation pairs require the expected reads for both arms of the same repetition (2.218459ms)
+✔ frozen 50-case manifest yields 500 reproducible ordered trials (11.125583ms)
+✔ scorer uses independent exact values and preserves billing AI exclusion (0.145417ms)
+✔ summary keeps missing latency unavailable and all started failures in denominator (0.911125ms)
+✔ event validator rejects duplicate and missing sequence (7.303875ms)
+✔ no-increase expectations distinguish rules reconciliation from legacy early exit (0.416709ms)
+✔ saved batch independently replays and safety amendment cites source bytes (16.092875ms)
+✔ legacy manifest hashes replay independently after a new manifest becomes default (2.842417ms)
+✔ replay rejects changed manifest, score, or saved bytes (5.236917ms)
+✔ request deadline covers both delayed headers and delayed JSON body (248.08975ms)
+✔ late response after an event-loop pause remains a failed outcome (1201.048625ms)
+✔ archive preserves measured counts, corrected traces and sanitized rows (49.555375ms)
+✔ legacy timeouts stay failed with unknown safety, not confirmed unsafe (16.443833ms)
+✔ invalid and aborted artifacts require explicit unscored metadata-only import (25.070833ms)
+✔ v4 recognizes only documented, fully observed no-model billing exits (1.3105ms)
+✔ missing, duplicate, unpaired and uncorrelated events remain incomplete (1.62775ms)
+✔ metadata never infers holdout from full mode or a legacy developmentSet boolean (1.658042ms)
+✔ EVAL-3 remains 480/500 under frozen policy; derived v4 reports 500/500 with identical outcomes (27.614ms)
+✔ new v4 batches validate explicit metadata and reject contradictory holdout labels (2.265875ms)
+✔ historical missing-observation smoke and aborted batches cannot become valid exports (4.96975ms)
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1505.397083

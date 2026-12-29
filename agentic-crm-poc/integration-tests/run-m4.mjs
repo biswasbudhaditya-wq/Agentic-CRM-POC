@@ -263,6 +263,19 @@ async function main() {
     },{billingApi:true,onCleanup:r=>{assert.ok(r.databaseRemoved&&r.loginRemoved&&r.servicesStopped);console.log('Observed-trial disposable database/login/services cleaned.');}});}finally{process.off('SIGINT',stopHuman);process.off('SIGTERM',stopHuman);}
     return;
   }
+  if(process.argv[2]==='--poc3-registration-discard'){
+    assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
+    await withCore('poc3_registration_discard',async({db,settings,children})=>{
+      const origin='http://127.0.0.1:'+await localhostPort();
+      const {config}=await startAgent(children,settings,{CRM_UI_ORIGIN:origin,CRM_CONTEXTUAL_ASSISTANCE_ENABLED:'true'},['experiments.contextual_customer_fixture:app']);
+      await startWorkspaceProxy(children,origin,config);
+      await test('registration-discard-browser',{...config,CRM_TEST_UI_ORIGIN:origin});
+      assert.equal(sql(db,"SELECT count(*) FROM registration_drafts WHERE state='CANCELLED'"),'2');
+      assert.equal(sql(db,"SELECT count(*) FROM audit_events WHERE operation='DRAFT_DISCARD'"),'2');
+      assert.equal(sql(db,'SELECT (SELECT count(*) FROM customers),(SELECT count(*) FROM billing_accounts),(SELECT count(*) FROM creation_transactions)'),'50|50|0');
+      console.log('Registration discard: exactly two cancelled drafts/audits, no customer/account/creation transaction writes.');
+    },{onCleanup:r=>{assert.ok(r.databaseRemoved&&r.servicesStopped);console.log('Registration discard disposable database and services cleaned.');}});return;
+  }
   if(process.argv[2]==='--poc3-voice'){
     assert.equal(process.argv.length,3);env.CRM_FULFILLMENT_ENABLED='false';
     await withCore('poc3_voice',async({db,settings,children,psql})=>{
@@ -731,7 +744,7 @@ async function main() {
     assert.equal(process.argv.length, 3);
     env.CRM_FULFILLMENT_ENABLED = 'true';
     for (const [prefix, billing] of [['poc3_m10_flow_family', false],
-      ['poc3_m10_flow_partial', false], ['poc3_m10_flow_fault', false],
+      ['poc3_m10_flow_partial', false], ['poc3_m10_flow_fault', false], ['poc3_m10_flow_latefault', false],
       ['poc3_m10_flow_limit', false], ['poc3_m10_flow_expiry', false],
       ['poc3_m10_flow', false], ['poc3_m10_flow_upgrade', true]]
       .filter(([prefix]) => !process.env.CRM_M10_ONLY ||
@@ -750,6 +763,7 @@ async function main() {
         try { await test('poc3-m10-fulfillment', {
           ...settings, CRM_M10_SCENARIO: prefix.endsWith('_family') ? 'family'
             : prefix.endsWith('_partial') ? 'partial' : prefix.endsWith('_fault') ? 'fault'
+              : prefix.endsWith('_latefault') ? 'latefault'
               : prefix.endsWith('_limit') ? 'limit' : prefix.endsWith('_expiry') ? 'expiry' : 'pool',
         }); }
         catch (error) { console.error(core.log.slice(-12000)); throw error; }

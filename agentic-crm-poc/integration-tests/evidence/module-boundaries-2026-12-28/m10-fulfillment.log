@@ -1,0 +1,32 @@
+poc3_m10_flow_family PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 atomic three-line family activation passed.
+poc3-m10-fulfillment elapsed 14282 ms
+P3-M10 poc3_m10_flow_family disposable database and Core cleaned up.
+poc3_m10_flow_partial PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 partial hold cleanup after SIM shortage passed.
+poc3-m10-fulfillment elapsed 3093 ms
+P3-M10 poc3_m10_flow_partial disposable database and Core cleaned up.
+poc3_m10_flow_fault PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 activation rollback and bounded expired-lease recovery passed.
+poc3-m10-fulfillment elapsed 7000 ms
+P3-M10 poc3_m10_flow_fault disposable database and Core cleaned up.
+poc3_m10_flow_latefault PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 activation rollback and bounded expired-lease recovery passed.
+poc3-m10-fulfillment elapsed 7028 ms
+P3-M10 poc3_m10_flow_latefault disposable database and Core cleaned up.
+poc3_m10_flow_limit PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 three-attempt technical limit and cleanup passed.
+poc3-m10-fulfillment elapsed 9052 ms
+P3-M10 poc3_m10_flow_limit disposable database and Core cleaned up.
+poc3_m10_flow_expiry PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 expired holds block activation and release resources.
+poc3-m10-fulfillment elapsed 6962 ms
+P3-M10 poc3_m10_flow_expiry disposable database and Core cleaned up.
+poc3_m10_flow PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 deterministic success, eight-way pool competition, fallout and activation passed.
+poc3-m10-fulfillment elapsed 12446 ms
+P3-M10 poc3_m10_flow disposable database and Core cleaned up.
+poc3_m10_flow_upgrade PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 deterministic success, eight-way pool competition, fallout and activation passed.
+poc3-m10-fulfillment elapsed 12457 ms
+P3-M10 poc3_m10_flow_upgrade disposable database and Core cleaned up.

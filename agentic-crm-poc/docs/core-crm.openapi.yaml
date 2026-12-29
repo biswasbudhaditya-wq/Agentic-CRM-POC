@@ -74,8 +74,8 @@ paths:
           example: Priya Sen
         - name: mobile
           in: query
-          description: Exact match after mobile normalization.
-          schema: { type: string, maxLength: 32 }
+          description: Exactly ten ASCII digits, preserved including leading zeroes. No spaces, formatting or country prefix; exact match. Search only; registration validation is unchanged.
+          schema: { type: string, minLength: 10, maxLength: 10, pattern: '^[0-9]{10}$' }
         - name: customerRef
           in: query
           description: Exact match after trimming and uppercasing.
@@ -792,6 +792,36 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '500': { $ref: '#/components/responses/InternalError' }
         '503': { $ref: '#/components/responses/DatabaseUnavailable' }
+  /api/drafts/{id}/discard:
+    post:
+      tags: [Registration drafts]
+      operationId: discardRegistrationDraft
+      summary: Explicitly cancel an owned unfinished registration
+      description: Locks the owned draft, checks the supplied version and changes it to CANCELLED with an incremented version and an atomic audit event. Repeating the same cancelled version or its immediately preceding version returns the same result without another audit. Committed registrations cannot be discarded. Existing customers and accounts are never deleted.
+      security: [{ TrustedActionBearer: [] }]
+      parameters:
+        - $ref: '#/components/parameters/ResourceId'
+        - $ref: '#/components/parameters/CsrSession'
+        - $ref: '#/components/parameters/CorrelationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [version]
+              properties:
+                version: { type: integer, minimum: 1, maximum: 2147483647 }
+      responses:
+        '200': { $ref: '#/components/responses/Draft' }
+        '400': { $ref: '#/components/responses/InvalidRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503': { $ref: '#/components/responses/DatabaseUnavailable' }
   /api/drafts/{id}/duplicate-review:
     post:
       tags: [Registration drafts]
@@ -858,7 +888,8 @@ paths:
           schema: { type: string, maxLength: 120 }
         - name: mobile
           in: query
-          schema: { type: string, maxLength: 32 }
+          description: Exactly ten ASCII digits, preserved including leading zeroes. No spaces, formatting or country prefix; exact match.
+          schema: { type: string, minLength: 10, maxLength: 10, pattern: '^[0-9]{10}$' }
         - name: customerRef
           in: query
           schema: { type: string, maxLength: 64 }

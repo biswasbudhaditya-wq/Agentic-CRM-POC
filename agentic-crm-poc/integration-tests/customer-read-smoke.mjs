@@ -50,8 +50,13 @@ assert.deepEqual(await search({ name: "Missing Fictional Customer" }), { items: 
 
 const byName = await search({ name: "Priya Sen" });
 assert.deepEqual(byName.items.map((item) => item.customerRef), ["CRM-000002", "CRM-000004"]);
-const byMobile = await search({ mobile: "+(202) 555-0102" });
+const byMobile = await search({ mobile: "2025550102" });
 assert.deepEqual(byMobile.items.map((item) => item.customerRef), ["CRM-000003", "CRM-000002"]);
+// Owner-approved SNAG-001 search contract; registration normalization remains separate.
+for (const mobile of ["+(202) 555-0102", "202555010", "20255501022", "２０２５５５０１０２"]) {
+  const rejected = await get("/api/customers?" + new URLSearchParams({ mobile }), 422);
+  assert.equal(rejected.fieldErrors[0].code, "INVALID_MOBILE");
+}
 const capped = await search({ name: "a" });
 assert.equal(capped.items.length, 10);
 assert.equal(capped.hasMore, true);

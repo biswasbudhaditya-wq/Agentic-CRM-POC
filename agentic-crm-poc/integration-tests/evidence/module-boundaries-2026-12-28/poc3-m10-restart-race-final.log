@@ -1,0 +1,4 @@
+poc3_m10_restart_race PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+P3-M10 real JVM SIGKILL/restart and lease recovery passed.
+P3-M10 timed expiry/activation serialization passed (2987 ms; EXPIRED_0; HELD).
+P3-M10 restart/race disposable database and Core cleaned up.

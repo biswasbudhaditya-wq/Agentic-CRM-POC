@@ -1,5 +1,15 @@
 # PoC 3 — API and tool contract design
 
+**Registration discard, owner-approved 29 December 2026:** Explicit button/confirmation uses `POST /api/drafts/{id}/discard` with exact draft version. Core trusted API returns CANCELLED; gateway returns `{draft,workspace}`, clears active registration references and preserves customer/account selection. Ownership/version/committed checks, atomic audit, idempotent replay and existing confirmation recovery are retained. No LLM cancellation tool is exposed. [Detailed contract](../API_CONTRACTS.md#owner-approved-registration-discard--29-december-2026) and [verification](P3_REGISTRATION_DISCARD_VERIFICATION.md).
+
+**Module-boundary implementation update (28 December 2026):** Evaluation routes now delegate through `EvaluationService` and `EvaluationRepository`; fulfilment mutations delegate to resource, synthetic billing/service and product activation owners inside the existing Core transaction. This is an internal extraction: URLs, payloads, authentication, status/error codes, export limits and trusted actions remain as documented. No OpenAPI wire-schema change is required. [Verification](P3_MODULE_BOUNDARY_VERIFICATION.md).
+
+## Targeted search validation correction — SNAG-001
+
+The owner authorized exactly ten ASCII digits for mobile **search**. `GET /api/manual/customers?mobile=0123456789` validates the raw decoded string before any Core dispatch, review revocation or workspace change. A nonblank invalid mobile returns 422 `INVALID_MOBILE` with the ten-digit message; empty/unknown/duplicate query parameters retain 400 `INVALID_REQUEST`. The UI API wrapper also rejects invalid mobiles before fetch. Core customer and billing customer searches share `CustomerSearchInput` and independently enforce the same raw ten-digit rule (422 `VALIDATION_FAILED`, field error `mobile` / `INVALID_MOBILE`). Leading zeroes remain significant; no formatting/country-code normalization is performed for search. Search AND semantics, cap, name/reference handling and session authorization remain unchanged.
+
+Registration keeps its existing 7–15 digit normalization. SNAG-005 natural-language phone extraction/dispatch remains separate. SNAG-002 is presentation-only and introduces no API or workspace mutation. [Verification and operator handoff](P3_MOBILE_SEARCH_REGISTRATION_CONTEXT_VERIFICATION.md).
+
 Version 0.9 | 10 December 2026 | Detailed design candidate for P3-M0 owner review. Approved architecture/ADRs remain binding; new wire formats, fixture values, constraints and policies below require approval before coding.
 
 ## 1. Contract strategy

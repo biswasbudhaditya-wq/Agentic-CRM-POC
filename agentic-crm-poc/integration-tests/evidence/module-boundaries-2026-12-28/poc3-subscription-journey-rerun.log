@@ -1,0 +1,10 @@
+poc3_subscription_journey PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/subscription-journey-price-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/subscription-journey-recovery-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/subscription-journey-inventory-390px.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/subscription-journey-contextual-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/subscription-journey-contextual-390px.png
+Subscription entry/journey/progress/recovery browser checks passed.
+subscription-journey-browser elapsed 29870 ms
+Subscription journey: two completed subscriptions, one held order, no duplicate order or customer/account/invoice mutation.
+Subscription journey owned services, database and reader cleaned up.

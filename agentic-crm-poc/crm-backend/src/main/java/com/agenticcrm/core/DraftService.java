@@ -74,6 +74,28 @@ class DraftService {
     }
 
     @Transactional
+    public DraftResponse discard(CrmRequests.Context context, UUID id, int version) {
+        Draft draft = lockOwnedDraft(context, id);
+        if ("COMMITTED".equals(draft.state())) {
+            throw failure(HttpStatus.CONFLICT, "DRAFT_ALREADY_COMMITTED", "This registration already created a customer. It cannot be discarded.");
+        }
+        if ("CANCELLED".equals(draft.state()) && (version == draft.version() || version == draft.version() - 1)) {
+            return draft.response();
+        }
+        if (version != draft.version()) {
+            throw failure(HttpStatus.CONFLICT, "STALE_DRAFT", "Reload the draft before discarding it.");
+        }
+        Draft cancelled = new Draft(draft.id(), draft.owner(), Math.addExact(draft.version(), 1), "CANCELLED",
+                draft.attributes(), new Snapshot(draft.snapshot().validation(), null), draft.expiresAt());
+        save(cancelled);
+        jdbc.update("""
+                INSERT INTO audit_events (id, correlation_id, actor_ref, operation, outcome, draft_id)
+                VALUES (:id, :trace, :actor, 'DRAFT_DISCARD', 'CANCELLED', :draft)
+                """, Map.of("id", UUID.randomUUID(), "trace", context.correlationId(), "actor", context.session(), "draft", id));
+        return cancelled.response();
+    }
+
+    @Transactional
     public DraftResponse review(CrmRequests.Context context, UUID id, int version, Set<UUID> candidates) {
         Draft original = lockOwnedDraft(context, id);
         editable(original, version);

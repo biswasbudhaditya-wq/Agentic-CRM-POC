@@ -13,6 +13,7 @@
 .p3-live-search input { grid-column: 2; grid-row: 2; }
 .p3-live-search select, .p3-live-search input { min-width: 0; height: 2.8rem; padding: .6rem .75rem; color: var(--ink-wash-charcoal); background: var(--ink-wash-white); border: 1px solid var(--ink-wash-slate); border-radius: .45rem; }
 .p3-live-search button { grid-column: 3; grid-row: 2; height: 2.8rem; }
+.p3-live-search p { grid-column: 1 / -1; margin: 0; font-size: .8rem; }
 .p3-live-has-more { padding-top: 1rem; color: var(--ink-wash-slate); }
 .p3-live-form .p3-live-actions { margin-top: 1.25rem; }
 .p3-live-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; margin-top: 1rem; }

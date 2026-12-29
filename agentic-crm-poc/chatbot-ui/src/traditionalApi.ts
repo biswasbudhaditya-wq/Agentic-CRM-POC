@@ -2,10 +2,14 @@ import { AgentRequestError } from './agentApi';
 import { isAccountPage, isAccountSummary, isCustomerDetail, isCustomerSearch, isDraft, isRecord,
   type AccountPage, type AccountSummary, type CustomerDetail, type CustomerSearch, type Draft } from './crmRecords';
 import type { PendingAccountCreate } from './accountPending';
+import { isWorkspaceContext, type WorkspaceContext } from './workspaceApi';
 
 type Method = 'GET' | 'POST' | 'PATCH';
 export type ManualAttributes = Draft['attributes'];
 export type SearchCriteria = { name?: string; mobile?: string; customerRef?: string };
+export const mobileSearchMessage = 'Supply exactly 10 digits for mobile search, without spaces or a country code.';
+export const isMobileSearchValue = (value: unknown): value is string =>
+  typeof value === 'string' && value.length === 10 && /^[0-9]{10}$/.test(value);
 
 async function request(path: string, method: Method, body?: object, idempotencyKey?: string,
   signal?: AbortSignal): Promise<unknown> {
@@ -33,6 +37,9 @@ async function request(path: string, method: Method, body?: object, idempotencyK
 }
 
 export async function searchCustomers(criteria: SearchCriteria, signal?: AbortSignal): Promise<CustomerSearch> {
+  if (criteria.mobile !== undefined && !isMobileSearchValue(criteria.mobile)) {
+    throw new AgentRequestError(mobileSearchMessage, 422, 'INVALID_MOBILE');
+  }
   const query = new URLSearchParams(criteria as Record<string, string>);
   const result = await request('/api/manual/customers?' + query, 'GET', undefined, undefined, signal);
   if (isCustomerSearch(result) && result.items.length <= 10) return result;
@@ -71,4 +78,12 @@ export async function editManualDraft(draft: Draft, attributes: ManualAttributes
     { version: draft.version, attributes });
   if (isDraft(result) && result.draftId === draft.draftId && result.version > draft.version) return result;
   throw new AgentRequestError('Core CRM returned an invalid updated draft.', 502);
+}
+
+export async function discardRegistration(draft: Draft): Promise<{ draft: Draft; workspace: WorkspaceContext }> {
+  const value = await request('/api/drafts/' + encodeURIComponent(draft.draftId) + '/discard', 'POST', { version: draft.version });
+  if (isRecord(value) && isDraft(value.draft) && value.draft.draftId === draft.draftId && value.draft.state === 'CANCELLED' &&
+      [draft.version, draft.version + 1].includes(value.draft.version) && isWorkspaceContext(value.workspace) && value.workspace.draft === null)
+    return { draft: value.draft, workspace: value.workspace };
+  throw new AgentRequestError('Discard could not be verified. Keep this draft and retry the same discard request.', 502);
 }

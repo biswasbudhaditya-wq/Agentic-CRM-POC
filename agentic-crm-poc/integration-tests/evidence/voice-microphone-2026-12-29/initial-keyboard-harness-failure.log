@@ -1,0 +1,33 @@
+poc3_voice PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+Voice real gateway boundary checks passed.
+voice-gateway elapsed 2025 ms
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-microphone-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/voice-microphone-2026-12-29/voice-microphone-390px.png
+file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/voice-browser.mjs:52
+    throw new Error('Timed out waiting for ' + label + ': ' + String(await evaluate('document.querySelector(".p3-contextual")?.innerText')));
+          ^
+
+Error: Timed out waiting for keyboard microphone activation and denied permission: AI ASSISTANCE
+
+One request, in context
+
+Search customers, review registration, find eligible products, investigate billing and review orders here. Trusted business actions keep their explicit review.
+
+Ready
+
+No customer selected · No account selected
+
+Describe the objective or answer the current clarification
+
+Experimental · English · local Speak, review, then Ask.
+
+Ask AI assistant
+    at until (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/voice-browser.mjs:52:11)
+    at async file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/voice-browser.mjs:81:3
+
+Node.js v24.16.0
+Voice disposable database, reader and services cleaned.
+voice-browser failed
+
+1 !== 0
+

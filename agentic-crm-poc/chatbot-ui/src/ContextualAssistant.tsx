@@ -13,13 +13,13 @@ import type { Needs } from './commercialApi';
 import {VoiceInput} from './VoiceInput';
 import type { CustomerCardTarget } from './customerWorkspaceRead';
 
-type Props = { workspace: WorkspaceContext | null; active: boolean; visible?: boolean; scopeLocked: boolean;
+type Props = { workspace: WorkspaceContext | null; active: boolean; visible?: boolean; registrationMode?: boolean; scopeLocked: boolean;
   guard: (action: () => void) => void; onWorkspace: (context: WorkspaceContext) => void; onExpired: (error: AgentRequestError) => void; onScopeBusy: (busy: boolean) => void;
   onSubscription: (candidate: SubscriptionCandidate) => void;
   onOpenCustomer: (target: CustomerCardTarget) => void;
-  onDraft: (draft: Draft) => void; onOpenRegistration: () => void; onCloseRegistration: () => void; registrationPanel: ReactNode; registrationComplete: boolean };
+  onDraft: (draft: Draft) => void; onOpenRegistration: () => void; onCloseRegistration: () => void; registrationPanel: ReactNode; registrationComplete: boolean; registrationDiscarded?: number };
 
-export function ContextualAssistant({ workspace, active, visible = true, scopeLocked, guard, onWorkspace, onExpired, onScopeBusy, onSubscription, onOpenCustomer, onDraft, onOpenRegistration, onCloseRegistration, registrationPanel, registrationComplete }: Props) {
+export function ContextualAssistant({ workspace, active, visible = true, registrationMode = false, scopeLocked, guard, onWorkspace, onExpired, onScopeBusy, onSubscription, onOpenCustomer, onDraft, onOpenRegistration, onCloseRegistration, registrationPanel, registrationComplete, registrationDiscarded = 0 }: Props) {
   const [input,setInput] = useState('');
   const [run,setRun] = useState<ContextualRun | null>(null);
   const [busy,setBusy] = useState(false);
@@ -61,6 +61,13 @@ export function ContextualAssistant({ workspace, active, visible = true, scopeLo
   useEffect(() => {
     if(registrationComplete){sequence.current++;abort.current?.abort();sending.current=false;onScopeBusy(false);live.current=null;setRun(null);setBusy(false);setPending(null);setInput('');setNotice('Registration confirmed by Core CRM.');}
   },[registrationComplete,onScopeBusy]);
+  useEffect(() => {
+    if (registrationDiscarded) {
+      sequence.current++;abort.current?.abort();sending.current=false;onScopeBusy(false);live.current=null;
+      setRun(null);setBusy(false);setPending(null);setInput('');setPreviousRequest(null);setError('');
+      setNotice('Registration discarded. You can ask another question or start a new registration.');
+    }
+  },[registrationDiscarded,onScopeBusy]);
   useEffect(() => () => { sequence.current++;abort.current?.abort();onScopeBusy(false); },[onScopeBusy]);
 
   async function accept(next: ContextualRun, token: number, signal: AbortSignal) {
@@ -148,7 +155,7 @@ export function ContextualAssistant({ workspace, active, visible = true, scopeLo
     <div className="p3-card-head"><div><p className="p3-eyebrow">AI ASSISTANCE</p><h2 id="contextual-title">One request, in context</h2>
       <p>Search customers, review registration, find eligible products, investigate billing and review orders here. Trusted business actions keep their explicit review.</p></div>
       <span className="ca-state">{enabled===false?'Disabled':run?.state === 'COMPLETED' ? run.cards.some(c=>['CUSTOMER_DETAIL','ACCOUNT_LIST','SUBSCRIPTION_LIST','SUBSCRIPTION_DETAIL'].includes(c.kind))?'Customer request complete':run.cards.some(c=>['INVOICE_DETAIL','INVOICE_LIST','CATALOG_FACTS','BILLING_ANALYSIS','ORDER_ASSISTANCE','ORDER_LIST'].includes(c.kind))?'Request complete':'Scope preparation complete' : run ? run.state.replaceAll('_',' ') : active ? 'Ready' : 'Session unavailable'}</span></div>
-    <p className="ca-scope">{workspace?.customer?.customerRef ?? 'No customer selected'} · {workspace?.account?.accountRef ?? 'No account selected'}</p>
+    <p className="ca-scope">{registrationMode && 'Workspace for other CRM tasks: '}{workspace?.customer?.customerRef ?? 'No customer selected'} · {workspace?.account?.accountRef ?? 'No account selected'}{registrationMode && '. Not used for new customer registration.'}</p>
     {enabled===false&&<p className="ca-notice">AI Assistance is disabled. Use existing CRM workflows; trusted transaction recovery remains available.</p>}
     {(scopeLocked||!!readPendingOrder()) && <p className="ca-notice">A CRM operation or confirmation is pending. Scope changes are paused; its recovery reference is retained.</p>}
     {run && <div className="ca-conversation"><p className="ca-request">{run.activeMessage}</p>
@@ -189,7 +196,7 @@ export function ContextualAssistant({ workspace, active, visible = true, scopeLo
           <button type="button" className="p3-secondary" disabled={busy || voiceBusy || !!pending || !active || locked} onClick={()=>choose(action)}>{action.label}</button>}
       </div>)}</div>
       <p className="ca-muted">{run.actualMode==='MIXED'?'Deterministic reads and AI-assisted preparation · explicit needs review required':run.actualMode==='AI_ASSISTED'?'AI-assisted preparation · needs and trusted business actions require their explicit review':'Verified deterministic CRM reads and matching'}</p></div>}
-    {registrationPanel&&<div className="ca-registration" aria-label="Contextual registration review"><button type="button" className="p3-secondary" disabled={busy||voiceBusy||scopeLocked||!!readPendingOrder()} onClick={onCloseRegistration}>Close registration review</button>{registrationPanel}</div>}
+    {registrationPanel&&<div className="ca-registration" aria-label="Contextual registration review"><p><strong>New customer registration</strong> · Creates a separate customer and default billing account.</p><button type="button" className="p3-secondary" disabled={busy||voiceBusy||scopeLocked||!!readPendingOrder()} onClick={onCloseRegistration}>Close registration review</button>{registrationPanel}</div>}
     {error && <p role="alert" className="p3-assistant-error">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {busy && <p role="status">{run?.cards.some(c=>c.kind==='LIMITATION'&&c.data.code==='MODEL_LOADING')?'AI model is loading. Your request is retained…':'Verifying the request and current context…'}</p>}
@@ -202,10 +209,11 @@ export function ContextualAssistant({ workspace, active, visible = true, scopeLo
       <button type="button" className="p3-secondary" onClick={()=>setPreviousRequest(null)}>Dismiss previous request</button>
     </details>}
     <form className="ca-composer" onSubmit={submit}><label htmlFor="ca-message">Describe the objective or answer the current clarification</label>
-      <textarea id="ca-message" maxLength={4000} rows={3} value={input} onChange={e=>setInput(e.target.value)} disabled={!active || busy || !!pending || locked}
-        placeholder="Customer Hindol wants a postpaid line, 35 GB and basic OTT within ₹600 monthly" />
       <VoiceInput active={active && visible} disabled={busy||!!pending||locked} contextVersion={scopeVersion} hasTypedText={!!input.trim()} onBusy={setVoiceBusy} onExpired={onExpired} onScopeVerified={onWorkspace}
-        onApply={(text,mode)=>{const next=mode==='replace'||!input.trim()?text:input.trimEnd()+'\n'+text;if(next.length>4000)return false;setInput(next);return true;}} />
+        onApply={(text,mode)=>{const next=mode==='replace'||!input.trim()?text:input.trimEnd()+'\n'+text;if(next.length>4000)return false;setInput(next);return true;}}>
+        <textarea id="ca-message" maxLength={4000} rows={3} value={input} onChange={e=>setInput(e.target.value)} disabled={!active || busy || !!pending || locked}
+          placeholder="Customer Hindol wants a postpaid line, 35 GB and basic OTT within ₹600 monthly" />
+      </VoiceInput>
       <div className="p3-live-actions"><button type="submit" className="p3-primary" disabled={!active || busy || voiceBusy || !!pending || locked || !input.trim()}>Ask AI assistant</button>
         {busy && <button type="button" className="p3-secondary" onClick={()=>void stop()}>Stop assistance</button>}
         {pending && !busy && <button type="button" className="p3-secondary" onClick={()=>guard(()=>void execute(pending))}>Recover original read</button>}</div>

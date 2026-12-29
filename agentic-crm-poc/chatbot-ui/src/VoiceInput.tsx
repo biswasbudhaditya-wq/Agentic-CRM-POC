@@ -1,12 +1,12 @@
-import {useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState,type ReactNode} from 'react';
 import {AgentRequestError} from './agentApi';
 import {beginVoiceCapture,captureSupported,type VoiceCapture} from './voiceCapture';
 import {cancelVoice,transcribeVoice,voiceAvailability,type VoiceAvailability} from './voiceApi';
 import {getWorkspace,type WorkspaceContext} from './workspaceApi';
 import './voice.css';
 type Phase='idle'|'permission'|'recording'|'transcribing'|'review';
-type Props={active:boolean;disabled:boolean;contextVersion:number|undefined;hasTypedText:boolean;onApply:(text:string,mode:'append'|'replace')=>boolean;onBusy:(busy:boolean)=>void;onExpired:(error:AgentRequestError)=>void;onScopeVerified:(scope:WorkspaceContext)=>void};
-export function VoiceInput({active,disabled,contextVersion,hasTypedText,onApply,onBusy,onExpired,onScopeVerified}:Props){
+type Props={children:ReactNode;active:boolean;disabled:boolean;contextVersion:number|undefined;hasTypedText:boolean;onApply:(text:string,mode:'append'|'replace')=>boolean;onBusy:(busy:boolean)=>void;onExpired:(error:AgentRequestError)=>void;onScopeVerified:(scope:WorkspaceContext)=>void};
+export function VoiceInput({children,active,disabled,contextVersion,hasTypedText,onApply,onBusy,onExpired,onScopeVerified}:Props){
  const[phase,setPhase]=useState<Phase>('idle'),[seconds,setSeconds]=useState(0),[transcript,setTranscript]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[availability,setAvailability]=useState<VoiceAvailability|null>(null),[applying,setApplying]=useState(false);
  const generation=useRef(0),controller=useRef<AbortController|null>(null),capture=useRef<VoiceCapture|null>(null),utterance=useRef<string|null>(null),stopping=useRef(false),phaseRef=useRef<Phase>('idle');
  const finishRef=useRef<()=>void>(()=>{}),applyRef=useRef(onApply);applyRef.current=onApply;phaseRef.current=phase;
@@ -55,14 +55,23 @@ export function VoiceInput({active,disabled,contextVersion,hasTypedText,onApply,
  }
 
  const supported=captureSupported();
+ const microphoneLabel=phase==='recording'?'Stop recording':phase==='permission'?'Waiting for microphone permission':phase==='transcribing'?'Transcribing voice input':phase==='review'?'Review transcript below':'Start voice input';
+ const microphoneDisabled=!active||disabled||!supported||!availability?.available||!['idle','recording'].includes(phase);
  return <div className="voice-input" aria-label="Voice input">
-  <div className="voice-heading"><strong>Voice input <span className="voice-badge">Experimental · English · local</span></strong></div>
-  <p className="voice-help">Speak, review the text, then Ask. Voice never sends or confirms a CRM action.</p>
+  <div className="voice-textbox">{children}
+   <button type="button" className={'voice-mic'+(phase==='recording'?' is-recording':'')} aria-label={microphoneLabel} title={microphoneLabel}
+    aria-pressed={phase==='recording'} aria-busy={phase==='permission'||phase==='transcribing'} aria-describedby="voice-guidance"
+    onClick={()=>void (phase==='recording'?finish():start())} disabled={microphoneDisabled}>
+    <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+     {phase==='recording'?<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>:<><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></>}
+    </svg>
+   </button>
+  </div>
+  <p id="voice-guidance" className="voice-help"><span className="voice-badge">Experimental · English · local</span> Speak, review, then Ask.</p>
   {!supported&&<p className="voice-help">Microphone capture needs a supported browser on localhost or HTTPS. Keyboard input remains available.</p>}
   {supported&&!availability?.available&&<p className="voice-help">Voice is not enabled on this agent. Continue typing; local voice setup is required.</p>}
-  {phase==='idle'&&<button type="button" className="p3-secondary voice-mic" onClick={()=>void start()} disabled={!active||disabled||!supported||!availability?.available}>Start voice input</button>}
   {phase==='permission'&&<><p role="status">Waiting for microphone permission…</p><button type="button" className="p3-secondary" onClick={()=>discard()}>Cancel voice input</button></>}
-  {phase==='recording'&&<><p role="status" className="voice-recording"><span aria-hidden="true">●</span> Recording · {seconds}s / 30s</p><div className="voice-actions"><button type="button" className="p3-secondary" onClick={()=>void finish()}>Stop recording</button><button type="button" className="p3-secondary" onClick={()=>discard()}>Cancel voice input</button></div></>}
+  {phase==='recording'&&<><p role="status" className="voice-recording"><span aria-hidden="true">●</span> Recording · {seconds}s / 30s · Click the stop icon to finish.</p><button type="button" className="p3-secondary" onClick={()=>discard()}>Cancel voice input</button></>}
   {phase==='transcribing'&&<><p role="status">Transcribing locally… Microphone released.</p><button type="button" className="p3-secondary" onClick={()=>discard()}>Cancel transcription</button></>}
   {phase==='review'&&<div className="voice-review"><label htmlFor="voice-transcript">Review and edit transcript</label><textarea id="voice-transcript" rows={3} maxLength={4000} value={transcript} onChange={e=>setTranscript(e.target.value)} disabled={!active||disabled||applying}/><p>{transcript.length}/4000 characters · not sent</p><div className="voice-actions">
    <button type="button" className="p3-secondary" disabled={!transcript.trim()||disabled||!active||applying} onClick={()=>void apply('append')}>{hasTypedText?'Append transcript':'Use transcript'}</button>

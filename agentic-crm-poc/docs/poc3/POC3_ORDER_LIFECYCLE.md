@@ -1,5 +1,7 @@
 # PoC 3 — Order lifecycle and simulated fulfilment
 
+**Current implementation boundary:** Owner-approved December 2026 extraction keeps the persistent state machine and outer activation transaction in `FulfillmentFlow`. Resource, billing setup, service setup and product inventory mutations execute through their owning Spring services using `MANDATORY` transaction participation. Final completion, resource assignment, profile activation, product/price/family creation and audit commit or roll back together. Failure cleanup uses the same owners. No lifecycle, retry/lease, public API or confirmation-policy change is introduced. [Source mapping, rollback/restart verification and deployment handoff](P3_MODULE_BOUNDARY_VERIFICATION.md).
+
 Version 0.9 | 10 December 2026 | Detailed design candidate for P3-M0 owner review. Approved architecture/ADRs remain binding; new wire formats, fixture values, constraints and policies below require approval before coding.
 
 ## 1. Scope and authority

@@ -1,0 +1,88 @@
+poc3_registration_discard PostgreSQL 17.12 (Homebrew) verified, fixture counts 50|50|50|0|0|0
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/registration-discard-2026-12-29/discard-confirm-desktop.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/registration-discard-2026-12-29/discard-confirm-390px.png
+Screenshot: /Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/evidence/registration-discard-2026-12-29/discard-retry-desktop.png
+file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/registration-discard-browser.mjs:52
+    throw new Error('Timed out waiting for ' + label + ': ' + String(await evaluate('document.body?.innerText.slice(0,1200)')));
+          ^
+
+Error: Timed out waiting for enabled Register customer: Skip to content
+P
+POC
+TELECOM CRM
+MANUAL CRM
+CS
+CSR demo
+
+WORKSPACE
+
+Overview
+Customers
+Catalog
+Resources
+Analytics
+
+PLAN TOOLS
+
+Match plans
+Product Advisor
+Open existing CRM agent
+PoC 3 · CRM workspace
+Overview
+
+TRADITIONAL CRM
+
+Customer workspace
+
+Manual customer work through Core CRM, without model inference.
+
+Synthetic PoC · Demo CSR session active. This is not a signed-in user identity.
+Current context
+Customer: None selected
+Account: None selected
+Version 4
+
+Registration discarded. No customer or billing account was created by this action.
+
+CUSTOMER WORKSPACE
+
+Start with the customer.
+
+Search, review and register through the traditional CRM path. The model is not involved.
+
+Find a customer
+360°
+Quick tasks
+Manual workspace
+Find customer
+Search and select an existing record
+Register customer
+Review details and confirm explicitly
+AI Assistance
+
+Help alongside your CRM workspace
+
+Hide
+›
+
+AI ASSISTANCE
+
+One request, in context
+
+Search customers, review registration, find eligible products, investigate billing and review orders here. Trusted business actions keep their explicit review.
+
+Ready
+
+No customer selected · No account selected
+
+Registration discarded. You can ask another 
+    at until (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/registration-discard-browser.mjs:52:11)
+    at async click (file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/registration-discard-browser.mjs:65:46)
+    at async file:///Users/budhadityabiswas/Documents/Projects/AgenticCRMproto/agentic-crm-poc/integration-tests/registration-discard-browser.mjs:93:27
+
+Node.js v24.16.0
+Registration discard disposable database and services cleaned.
+registration-discard-browser failed
+
+1 !== 0
+
